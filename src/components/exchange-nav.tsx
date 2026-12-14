@@ -6,7 +6,8 @@ import {
   Globe2, CircleHelp, LayoutDashboard, Compass, CandlestickChart,
   ShieldCheck, ArrowLeftRight, CreditCard, ChartNoAxesCombined,
   Layers, Bot, Rocket, Coins, Flame, Newspaper, GraduationCap,
-  ArrowDownToLine, ArrowUpFromLine, History, Landmark, Code2
+  ArrowDownToLine, ArrowUpFromLine, History, Landmark, Code2,
+  Headphones, MessageSquare, House, TrendingUp, WalletCards
 } from "lucide-react";
 import { useState } from "react";
 
@@ -152,6 +153,13 @@ export function ExchangeNav() {
       <div className="bx-sidebar-bottom"><span className="bx-sidebar-status-dot"/><div><strong>BinX Preview</strong><small>Some services are not enabled</small></div></div>
     </aside>
     <div className="ex-announcement bx-top-announcement"><span className="ex-dot"/> BINX DEVELOPMENT PREVIEW <span className="ex-announcement-copy">· Some products are not yet enabled</span><Link href="/dashboard">Status <LayoutDashboard size={12}/></Link></div>
+    <div className="bx-mobile-appbar">
+      <Link href="/" className="bx-mobile-reward" aria-label="BinX home"><span className="ex-brand-mark">B</span></Link>
+      <Link href="/dashboard" className="bx-mobile-support" aria-label="Support"><Headphones size={21}/></Link>
+      <div className="bx-mobile-mode"><Link href="/" className="selected">Exchange</Link><Link href="/assets">Wallet</Link></div>
+      <Link href="/rewards" className="bx-mobile-rewards" aria-label="Rewards Hub"><Gift size={21}/></Link>
+      <Link href="/dashboard" className="bx-mobile-messages" aria-label="Notifications"><MessageSquare size={21}/><i/></Link>
+    </div>
     <header className="ex-header bx-header">
       <div className="ex-header-inner bx-header-inner">
         <button className="bx-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X size={20}/> : <Menu size={20}/>}</button>
@@ -168,6 +176,13 @@ export function ExchangeNav() {
         </div>
       </div>
     </header>
+    <nav className="bx-bottom-nav" aria-label="Primary mobile navigation">
+      <Link href="/" className="is-home"><House size={21}/><span>Home</span></Link>
+      <Link href="/markets"><TrendingUp size={21}/><span>Markets</span></Link>
+      <Link href="/trade"><CandlestickChart size={21}/><span>Trade</span></Link>
+      <Link href="/trade"><Layers size={21}/><span>Futures</span></Link>
+      <Link href="/assets"><WalletCards size={21}/><span>Assets</span></Link>
+    </nav>
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
       <div className="bx-mobile-drawer-grid">
