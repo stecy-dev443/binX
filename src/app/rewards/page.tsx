@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Gift, ArrowUpRight, ShieldCheck, Ticket, Trophy, GraduationCap, Users, CircleHelp, ChevronRight, Sparkles, Clock3 } from "lucide-react";
-import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
-
+import { ExchangeFooter } from "@/components/exchange-nav";
 export const metadata = { title: "Rewards Hub | BinX", description: "BinX rewards, campaigns and vouchers." };
 
 const rewardAreas = [
@@ -11,7 +10,7 @@ const rewardAreas = [
 ];
 
 export default function RewardsPage() {
-  return <main className="exchange-page bx-rewards-page"><ExchangeNav/><div className="exchange-container">
+  return <main className="exchange-page bx-rewards-page"><div className="exchange-container">
     <div className="page-breadcrumb">BinX <span>/</span> Rewards Hub</div>
     <section className="bx-rewards-layout">
       <aside className="bx-rewards-sidebar">
