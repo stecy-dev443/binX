@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
-  Activity, ArrowDownLeft, ArrowUpRight, Bell, ChevronDown, CircleHelp,
-  Command, Compass, CreditCard, LayoutDashboard, Menu, Search, Settings2,
+  Activity, Bell, ChevronDown, CircleHelp, Compass, CreditCard, LayoutDashboard, Menu, Search, Settings2,
   ShieldCheck, Star, Wallet, X
 } from "lucide-react";
 
@@ -36,6 +35,7 @@ export function ExchangeTerminal() {
   const [timeframe, setTimeframe] = useState("15");
   const [search, setSearch] = useState("");
   const [marketTab, setMarketTab] = useState("USDT");
+  const [favorites, setFavorites] = useState<string[]>([]);
   const [tradeSide, setTradeSide] = useState<"buy" | "sell">("buy");
   const [orderType, setOrderType] = useState("Limit");
   const [mobileMenu, setMobileMenu] = useState(false);
@@ -66,9 +66,9 @@ export function ExchangeTerminal() {
 
   const selected = markets.find((item) => item.symbol === symbol) ?? fallbackMarkets.find((item) => item.symbol === symbol) ?? fallbackMarkets[0];
   const filtered = useMemo(() => markets.filter((item) =>
-    item.symbol.toLowerCase().includes(search.toLowerCase()) ||
-    item.name.toLowerCase().includes(search.toLowerCase())
-  ), [markets, search]);
+    (marketTab === "USDT" || favorites.includes(item.symbol)) &&
+    (item.symbol.toLowerCase().includes(search.toLowerCase()) || item.name.toLowerCase().includes(search.toLowerCase()))
+  ), [markets, search, marketTab, favorites]);
   const chartUrl = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A${encodeURIComponent(symbol)}&interval=${timeframe}&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=%230b0e11&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&hide_top_toolbar=0&allow_symbol_change=0&details=0&hotlist=0&calendar=0`;
 
   return (
@@ -122,7 +122,7 @@ export function ExchangeTerminal() {
           </div>
 
           <div className="terminal-grid">
-            <section className="terminal-chart-card">
+            <section className="terminal-chart-card" id="spot">
               <div className="terminal-market-head">
                 <div className="terminal-pair-select">
                   <span className="terminal-coin">{symbol.startsWith("BTC") ? "₿" : symbol.startsWith("ETH") ? "◆" : symbol.startsWith("BNB") ? "B" : "◎"}</span>
@@ -155,7 +155,7 @@ export function ExchangeTerminal() {
             <div className="markets-table-header"><div><div className="exchange-kicker">DISCOVER</div><h2>Market watch</h2></div><div className="markets-search"><Search size={15}/><input value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search coin or pair"/></div></div>
             <div className="market-tabs"><button className={marketTab==="USDT"?"selected":""} onClick={()=>setMarketTab("USDT")}>USDT markets</button><button className={marketTab==="favorites"?"selected":""} onClick={()=>setMarketTab("favorites")}> <Star size={13}/> Favorites</button></div>
             <div className="market-table-scroll"><table className="market-table"><thead><tr><th>Asset / Pair</th><th>Last price</th><th>24h change</th><th>Source</th><th></th></tr></thead><tbody>
-              {filtered.map((item)=><tr key={item.symbol} className={symbol===item.symbol?"row-selected":""} onClick={()=>setSymbol(item.symbol)}><td><span className="table-coin">{item.symbol.startsWith("BTC")?"₿":item.symbol.startsWith("ETH")?"◆":item.symbol.startsWith("BNB")?"B":"◎"}</span><strong>{item.symbol.replace("USDT","")}</strong><span className="table-quote">/ USDT</span></td><td className="table-price">{money(item.price)}</td><td className={Number(item.changePercent)>=0?"positive":"negative"}>{Number(item.changePercent)>=0?"+":""}{Number(item.changePercent).toFixed(2)}%</td><td className="table-source">Binance public ticker</td><td><button className="trade-select" onClick={(event)=>{event.stopPropagation();setSymbol(item.symbol);document.getElementById("spot")?.scrollIntoView({behavior:"smooth"});}}>View chart ↗</button></td></tr>)}
+              {filtered.map((item)=><tr key={item.symbol} className={symbol===item.symbol?"row-selected":""} onClick={()=>setSymbol(item.symbol)}><td><span className="table-coin">{item.symbol.startsWith("BTC")?"₿":item.symbol.startsWith("ETH")?"◆":item.symbol.startsWith("BNB")?"B":"◎"}</span><strong>{item.symbol.replace("USDT","")}</strong><span className="table-quote">/ USDT</span></td><td className="table-price">{money(item.price)}</td><td className={Number(item.changePercent)>=0?"positive":"negative"}>{Number(item.changePercent)>=0?"+":""}{Number(item.changePercent).toFixed(2)}%</td><td className="table-source">Binance public ticker</td><td><button aria-label={favorites.includes(item.symbol) ? "Remove favorite" : "Add favorite"} className="favorite-toggle" onClick={(event)=>{event.stopPropagation();setFavorites((current)=>current.includes(item.symbol)?current.filter((value)=>value!==item.symbol):[...current,item.symbol]);}}><Star size={14} fill={favorites.includes(item.symbol)?"currentColor":"none"}/></button><button className="trade-select" onClick={(event)=>{event.stopPropagation();setSymbol(item.symbol);document.getElementById("spot")?.scrollIntoView({behavior:"smooth"});}}>View chart ↗</button></td></tr>)}
               {filtered.length===0 && <tr><td colSpan={5} className="empty-table">No matching markets found.</td></tr>}
             </tbody></table></div>
             <div className="table-footnote">Public market ticker data only. Volume, spread, market depth and executable quotes are not currently connected.</div>
