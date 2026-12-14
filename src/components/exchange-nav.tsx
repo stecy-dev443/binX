@@ -111,6 +111,15 @@ export function ExchangeNav() {
   const pathname = usePathname();
   const walletActive = pathname.startsWith("/assets") || pathname.startsWith("/dashboard");
   const tradeActive = pathname.startsWith("/trade") || pathname.startsWith("/convert");
+  const menuIsActive = (label: string) => {
+    if (label === "Buy Crypto") return pathname.startsWith("/products/buy-crypto") || pathname.startsWith("/products/card-purchases") || pathname.startsWith("/products/p2p");
+    if (label === "Markets") return pathname.startsWith("/markets");
+    if (label === "Trade") return pathname.startsWith("/trade") || pathname.startsWith("/convert") || pathname.startsWith("/products/trading-");
+    if (label === "Futures") return pathname.startsWith("/futures") || pathname.startsWith("/products/coin-m-") || pathname.startsWith("/products/options");
+    if (label === "Earn") return pathname.startsWith("/products/earn") || pathname.startsWith("/products/simple-earn") || pathname.startsWith("/products/staking") || pathname.startsWith("/products/launchpool") || pathname.startsWith("/rewards");
+    if (label === "Square") return pathname.startsWith("/products/square") || pathname.startsWith("/products/news") || pathname.startsWith("/products/academy") || pathname.startsWith("/products/live");
+    return pathname.startsWith("/products/") || pathname.startsWith("/dashboard") || pathname.startsWith("/assets");
+  };
   return <>
     <aside className="bx-sidebar" aria-label="Exchange navigation">
       <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
@@ -175,8 +184,8 @@ export function ExchangeNav() {
     </header>
     <nav className="bx-product-nav" aria-label="BinX products">
       {menus.map(menu => (
-        <details className="bx-nav-menu" key={menu.label}>
-          <summary>{menu.label}<ChevronDown size={13}/></summary>
+        <details className={`bx-nav-menu${menuIsActive(menu.label) ? " is-current" : ""}`} key={menu.label}>
+          <summary aria-current={menuIsActive(menu.label) ? "page" : undefined}><span>{menu.label}</span><ChevronDown size={13}/></summary>
           <div className="bx-mega-menu">
             {menu.groups.map(group => (
               <section className="bx-mega-group" key={group.title}>
