@@ -13,7 +13,7 @@
  --bx-text-secondary:#B7BDC6;
  --bx-muted:#848E9C;
  --bx-accent:#F0B90B;
- --bx-accent-hover:#F8D12F;
+ --bx-accent-hover:#F0B90B;
  --bx-accent-soft:#F0B90B18;
  --bx-positive:#0ECB81;
  --bx-negative:#F6465D;
@@ -125,7 +125,7 @@ input::placeholder{color:#707A86}
 .bx-reward-area-status,.bx-reward-area-link{color:var(--bx-accent)}
 .bx-rewards-banner-copy>a{background:var(--bx-accent);color:#181A20}
 .bx-rewards-orbit{border-color:#F0B90B35}
-.bx-rewards-gift{background:linear-gradient(145deg,#F8D12F,#D9A900);color:#181A20}
+.bx-rewards-gift{background:var(--bx-accent);color:#181A20}
 .bx-rewards-spark{color:var(--bx-accent)}
 .bx-reward-area-icon{background:var(--bx-accent-soft)}
 .bx-home-wrap .bx-home-promo-card,.bx-home-wrap .bx-promo-card{border-color:var(--bx-border)}
