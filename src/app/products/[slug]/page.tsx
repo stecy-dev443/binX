@@ -44,7 +44,7 @@ const products: Record<string, ProductInfo> = {
   support: { title: "Help Center", category: "Support", summary: "A central place for account, security and product support.", status: "Preview", detail: "Support workflows are being prepared. Never share passwords, one-time codes or private keys with anyone claiming to represent BinX.", capabilities: ["Account access and security guidance", "Product availability and troubleshooting", "Verified announcements and contact channels"], nextHref: "/dashboard", nextLabel: "Open account dashboard" }
 };
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+export function generateStaticParams() {\n  return Object.keys(products).map((slug) => ({ slug }));\n}\n\nexport async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = products[slug];
   return { title: product ? `${product.title} | BinX` : "Product | BinX", robots: { index: false, follow: false } };
