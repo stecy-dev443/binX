@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowUpRight, ChevronDown, Clock3, Info, Layers3, ShieldCheck, SlidersHorizontal } from "lucide-react";
-import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import { ExchangeFooter } from "@/components/exchange-nav";
 import "./futures.css";
 
 type Level = [string, string];
@@ -83,7 +83,7 @@ export default function FuturesPage() {
   const chartUrl = "https://s.tradingview.com/widgetembed/?frameElementId=binx_futures_chart&symbol=BINANCE%3A" + encodeURIComponent(symbol + ".P") + "&interval=15&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=%230b0e11&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&allow_symbol_change=0&details=0&hotlist=0&calendar=0";
 
   return <main className="bx-futures-page">
-    <ExchangeNav/>
+    
     <div className="bx-futures-wrap">
       <div className="bx-futures-breadcrumb"><Link href="/">BinX</Link><span>/</span><Link href="/trade">Trade</Link><span>/</span>USDⓈ-M Futures</div>
       <header className="bx-futures-top">
