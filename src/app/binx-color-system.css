@@ -147,3 +147,32 @@ input::placeholder{color:#707A86}
 .icon-action{color:var(--bx-text-secondary);text-decoration:none}
 .icon-action:hover{color:var(--bx-accent)}
 @media(max-width:760px){.bx-global-search{display:none}}
+
+
+/* Route changes feel like opening a new workspace, not scrolling a long page. */
+@keyframes bx-workspace-enter {
+  from { opacity: .72; transform: translate3d(0, 7px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.exchange-home,.exchange-page,.exchange-shell,.bx-trade-shell {
+  animation: bx-workspace-enter .22s cubic-bezier(.2,.7,.25,1) both;
+}
+.bx-mobile-mode a {
+  transition: color .16s ease, background-color .16s ease, box-shadow .16s ease;
+}
+.bx-mobile-mode a.selected {
+  background: var(--bx-accent);
+  color: #181A20;
+  box-shadow: 0 2px 10px #F0B90B22;
+}
+.exchange-main-nav a,.exchange-sidebar .sidebar-link {
+  transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+}
+.exchange-main-nav a.active {
+  color: var(--bx-accent);
+  border-bottom-color: var(--bx-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .exchange-home,.exchange-page,.exchange-shell,.bx-trade-shell { animation: none; }
+  .bx-mobile-mode a,.exchange-main-nav a,.exchange-sidebar .sidebar-link { transition: none; }
+}
