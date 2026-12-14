@@ -9,11 +9,15 @@ export default async function AdminSecurityPage() {
   try { session = await createSupabaseServerClient(); } catch { redirect("/auth?error=configuration"); }
   const { data: { user } } = await session.auth.getUser();
   if (!user) redirect("/auth");
+  let profile;
   try {
     const admin = createSupabaseAdminClient();
-    const { data: profile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (!profile || !["finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
-  } catch { redirect("/dashboard"); }
+    const result = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    profile = result.data;
+  } catch {
+    redirect("/dashboard");
+  }
+  if (!profile || !["finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
 
   return <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
     <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
