@@ -5,7 +5,7 @@
 - Dedicated Supabase project: `glzxngqjdszdvlvuqfob` (`Binx.com's Project`, region `eu-west-1`, PostgreSQL 17).
 - Vercel project: `binx`, linked to `stecy-dev443/binX` on production branch `main`.
 - Vercel Git integration automatically built commit `dbae8e4` from `main` as a production-target deployment; the build reached READY. SSO protection is enabled for default Vercel domains (`all_except_custom_domains`). No custom domain is attached and this is not a public production launch.
-- New commits to `main` may trigger additional production-target builds. Treat `main` as the production branch until Vercel's production-branch settings are deliberately changed.
+- Added `vercel.json` with `git.deploymentEnabled.main = false`; future pushes to `main` are not automatically deployed. Other branches retain normal preview deployments. Production releases must be created deliberately after acceptance gates pass.
 - Public Supabase URL and publishable key are configured in Vercel for Preview, Production and Development.
 - Do not reuse another product's database.
 
