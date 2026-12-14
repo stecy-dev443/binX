@@ -116,7 +116,7 @@ function MenuItem({ item }: { item: MenuItemData }) {
 export function ExchangeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
-  const walletActive = pathname.startsWith("/assets");
+  const walletActive = pathname.startsWith("/assets") || pathname.startsWith("/dashboard");
   return <>
     <aside className="bx-sidebar" aria-label="Exchange navigation">
       <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
