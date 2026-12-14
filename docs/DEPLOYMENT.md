@@ -22,7 +22,7 @@ All eight migrations below have been applied successfully to the dedicated BinX 
 7. `20261214000700_fix_journal_entry_immutability.sql`
 8. `20261214000800_api_grants_and_fk_indexes.sql`
 
-The first seven migrations pass against a fresh local Supabase PostgreSQL database in CI. The eighth migration adds server-only API grants and foreign-key indexes; its new 12-assertion permission test is awaiting CI. The dedicated project currently contains schema and reference currency/ledger configuration only; no customer or payment data has been loaded.
+The first seven migrations pass against a fresh local Supabase PostgreSQL database in CI. The eighth migration adds server-only API grants and foreign-key indexes. Its 12-assertion API permission and RLS test passed in GitHub Actions run [#56](https://github.com/stecy-dev443/binX/actions/runs/49244426716). The dedicated project currently contains schema and reference currency/ledger configuration only; no customer or payment data has been loaded.
 
 ## 3. Configure Preview environment
 
