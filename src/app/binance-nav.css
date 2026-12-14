@@ -94,3 +94,64 @@
  .bx-mobile-drawer-foot a{flex:1;text-align:center;padding:11px;border-radius:5px;background:#f0b90b;color:#17191d;font-size:11px;font-weight:800}
  .bx-mobile-drawer-foot a:first-child{background:#272e36;color:#eaecef;border:1px solid #3b444e}
 }
+
+
+/* Rewards Hub workspace */
+.bx-rewards-layout{display:grid;grid-template-columns:205px minmax(0,1fr);gap:28px;padding:16px 0 48px}
+.bx-rewards-sidebar{align-self:start;position:sticky;top:20px;background:#14191f;border:1px solid #2b323b;border-radius:8px;padding:13px}
+.bx-rewards-sidebar-title{display:flex;align-items:center;gap:9px;padding:9px 8px 15px;border-bottom:1px solid #2b323b;color:#f0b90b;font-size:13px}
+.bx-rewards-sidebar>a{display:flex;align-items:center;gap:9px;padding:11px 9px;margin-top:5px;border-radius:5px;color:#9da7b1;font-size:11px}
+.bx-rewards-sidebar>a:hover,.bx-rewards-sidebar>a.active{background:#292617;color:#f0b90b}
+.bx-rewards-sidebar-help{margin-top:28px;padding:12px 9px;border-top:1px solid #2b323b;color:#87919b}
+.bx-rewards-sidebar-help strong{display:block;color:#dce1e5;font-size:11px;margin-top:8px}
+.bx-rewards-sidebar-help p{font-size:10px;line-height:1.6}
+.bx-rewards-sidebar-help a{display:inline-flex;align-items:center;gap:5px;color:#f0b90b;font-size:10px}
+.bx-rewards-content{min-width:0}
+.bx-rewards-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:7px 0 22px}
+.bx-rewards-heading h1{font-size:30px;letter-spacing:-1px;margin:7px 0}
+.bx-rewards-heading p{font-size:11px;color:#909aa4;margin:0}
+.bx-rewards-user{display:flex;align-items:center;gap:10px;padding:9px 11px;background:#14191f;border:1px solid #2b323b;border-radius:6px}
+.bx-rewards-avatar{width:31px;height:31px;display:grid;place-items:center;background:#f0b90b;color:#15191e;border-radius:50%;font-weight:900}
+.bx-rewards-user strong,.bx-rewards-user small{display:block}
+.bx-rewards-user strong{font-size:10px;color:#eaecef}
+.bx-rewards-user small{font-size:9px;color:#87919b;margin-top:4px}
+.bx-rewards-user>a{display:flex;align-items:center;gap:4px;color:#f0b90b;font-size:10px;margin-left:8px}
+.bx-rewards-banner{position:relative;display:flex;justify-content:space-between;align-items:center;min-height:230px;padding:30px 38px;overflow:hidden;border:1px solid #554719;border-radius:9px;background:radial-gradient(ellipse at 80% 40%,#51421b 0%,#272315 32%,#171a1d 78%)}
+.bx-rewards-banner-copy{position:relative;z-index:2;max-width:470px}
+.bx-rewards-banner-kicker{display:inline-flex;align-items:center;gap:6px;color:#f0c43b;font-size:9px;font-weight:800;letter-spacing:1px}
+.bx-rewards-banner h2{font-size:34px;line-height:1.05;letter-spacing:-1.4px;margin:12px 0}
+.bx-rewards-banner p{max-width:420px;color:#b5ad93;font-size:11px;line-height:1.7}
+.bx-rewards-banner-copy>a{display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:10px 13px;border-radius:5px;background:#f0b90b;color:#17191d;font-size:10px;font-weight:800}
+.bx-rewards-art{position:absolute;right:8%;top:50%;width:220px;height:200px;transform:translateY(-50%);display:grid;place-items:center}
+.bx-rewards-orbit{position:absolute;border:1px solid #f0c43b55;border-radius:50%;transform:rotate(-22deg)}
+.bx-rewards-orbit.orbit-a{width:195px;height:100px}
+.bx-rewards-orbit.orbit-b{width:140px;height:185px;transform:rotate(35deg)}
+.bx-rewards-gift{width:112px;height:112px;display:grid;place-items:center;border-radius:28px;background:linear-gradient(145deg,#f8d85a,#b98312);color:#242018;box-shadow:0 15px 45px #0008;transform:rotate(-8deg)}
+.bx-rewards-spark{position:absolute;color:#f5d56a;font-size:25px}.bx-rewards-spark.spark-a{top:20px;right:22px}.bx-rewards-spark.spark-b{bottom:19px;left:18px}
+.bx-rewards-status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:13px 0 30px}
+.bx-rewards-status-grid article{padding:15px 17px;background:#14191f;border:1px solid #2b323b;border-radius:7px}
+.bx-rewards-status-grid article>span,.bx-rewards-status-grid article>strong,.bx-rewards-status-grid article>small{display:block}
+.bx-rewards-status-grid article>span{font-size:9px;color:#89939e}
+.bx-rewards-status-grid article>strong{font-size:15px;color:#eaecef;margin:8px 0}
+.bx-rewards-status-grid article>small{display:flex;align-items:center;gap:5px;font-size:9px;color:#89939e}
+.bx-rewards-section{padding:8px 0 24px}
+.bx-rewards-section-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:15px}
+.bx-rewards-section-head h2{font-size:19px;margin:6px 0}
+.bx-rewards-section-head p{font-size:10px;color:#89939e;margin:0}
+.bx-rewards-muted-tag{padding:6px 8px;border:1px solid #343b43;border-radius:4px;color:#89939e;font-size:9px}
+.bx-reward-area-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.bx-reward-area-grid article{position:relative;min-height:165px;padding:16px;background:#14191f;border:1px solid #2b323b;border-radius:7px}
+.bx-reward-area-icon{width:35px;height:35px;display:grid;place-items:center;border-radius:7px;background:#292515;color:#f0b90b}
+.bx-reward-area-status{position:absolute;right:12px;top:16px;color:#c1a54b;font-size:8px;text-transform:uppercase}
+.bx-reward-area-grid h3{font-size:12px;margin:14px 0 6px}
+.bx-reward-area-grid p{min-height:44px;font-size:9px;line-height:1.6;color:#89939e;margin:0}
+.bx-reward-area-link{display:inline-flex;align-items:center;gap:3px;margin-top:10px;color:#7f8994;font-size:9px}
+.bx-vouchers-section{padding:8px 0 5px}
+.bx-vouchers-section .bx-rewards-section-head>svg{color:#f0b90b}
+.bx-vouchers-empty{min-height:175px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:#14191f;border:1px dashed #3a424c;border-radius:7px;color:#7e8994}
+.bx-vouchers-empty>svg{color:#f0b90b;margin-bottom:10px}
+.bx-vouchers-empty strong{font-size:12px;color:#dce1e5}
+.bx-vouchers-empty p{max-width:410px;font-size:10px;line-height:1.6}
+.bx-vouchers-empty a{display:inline-flex;align-items:center;gap:5px;color:#f0b90b;font-size:10px}
+@media(max-width:850px){.bx-rewards-layout{grid-template-columns:1fr;gap:16px}.bx-rewards-sidebar{position:static;display:flex;align-items:center;gap:4px;overflow:auto;padding:7px}.bx-rewards-sidebar-title{border:0;padding:8px;white-space:nowrap}.bx-rewards-sidebar>a{white-space:nowrap;margin:0}.bx-rewards-sidebar-help{display:none}.bx-rewards-art{right:2%}}
+@media(max-width:600px){.bx-rewards-heading{align-items:flex-start;flex-direction:column}.bx-rewards-user{width:100%}.bx-rewards-banner{min-height:270px;padding:23px}.bx-rewards-banner h2{font-size:29px}.bx-rewards-banner-copy{max-width:75%}.bx-rewards-art{right:-35px;opacity:.55;transform:translateY(-50%) scale(.8)}.bx-rewards-status-grid{grid-template-columns:1fr}.bx-reward-area-grid{grid-template-columns:1fr}.bx-reward-area-grid article{min-height:0}.bx-reward-area-grid p{min-height:0}.bx-rewards-section-head{align-items:flex-start;flex-direction:column}.bx-rewards-sidebar{margin:0 -12px;border-radius:0}.bx-rewards-sidebar-title{display:none}.bx-rewards-sidebar>a{padding:10px 12px}}
