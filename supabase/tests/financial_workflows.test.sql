@@ -56,7 +56,8 @@ begin
 
   select * into v_balance from public.get_wallet_balances(v_customer) where currency_code = 'KES';
   if v_balance.posted_balance_minor <> '10000' or v_balance.available_minor <> '10000' then
-    raise exception 'Verified deposit should credit exactly 10000 minor KES units';
+    raise exception 'Verified deposit balance mismatch: posted %, reserved %, available %',
+      v_balance.posted_balance_minor, v_balance.reserved_minor, v_balance.available_minor;
   end if;
 
   perform public.set_withdrawal_fee('KES', 100, true, v_admin);
