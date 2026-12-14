@@ -80,7 +80,7 @@ export function ExchangeTerminal() {
       if (disposed) return;
       setDepthStatus('connecting');
       socket = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + streamSymbol + '@depth20@100ms/' + streamSymbol + '@trade');
-      socket.onopen = () => { if (!disposed) setDepthStatus('live'); };
+      socket.onopen = () => { if (!disposed) { setDepthStatus('live'); setBids([]); setAsks([]); setRecentTrades([]); } };
       socket.onmessage = (event) => {
         if (disposed) return;
         try {
@@ -95,7 +95,7 @@ export function ExchangeTerminal() {
       socket.onerror = () => { if (!disposed) setDepthStatus('reconnecting'); };
       socket.onclose = () => { if (!disposed) { setDepthStatus('reconnecting'); retryTimer = window.setTimeout(connect, 1800); } };
     };
-    setBids([]); setAsks([]); setRecentTrades([]); connect();
+    connect();
     return () => { disposed = true; if (retryTimer !== undefined) window.clearTimeout(retryTimer); socket?.close(); };
   }, [symbol]);
   const selected = markets.find((item) => item.symbol === symbol) ?? fallbackMarkets.find((item) => item.symbol === symbol) ?? fallbackMarkets[0];
