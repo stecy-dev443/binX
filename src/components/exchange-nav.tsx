@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import {
-  ChevronDown, Search, UserRound, Wallet, Gift, Menu, X, Download,
+  ChevronDown, Search, UserRound, Wallet, Gift, Menu, X,
   Globe2, CircleHelp, LayoutDashboard, Compass, CandlestickChart,
-  ShieldCheck, ArrowLeftRight, CreditCard
+  ShieldCheck, ArrowLeftRight, CreditCard, ChartNoAxesCombined,
+  Layers, Bot, Rocket, Coins, Flame, Newspaper, GraduationCap,
+  ArrowDownToLine, ArrowUpFromLine, History, Landmark, Code2
 } from "lucide-react";
 import { useState } from "react";
 
@@ -112,62 +114,68 @@ function MenuItem({ item }: { item: MenuItemData }) {
 export function ExchangeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   return <>
-    <div className="ex-announcement"><span className="ex-dot"/> BINX DEVELOPMENT PREVIEW <span className="ex-announcement-copy">· Some products are not yet enabled</span><Link href="/dashboard">Account <LayoutDashboard size={12}/></Link></div>
+    <aside className="bx-sidebar" aria-label="Exchange navigation">
+      <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
+      <div className="bx-sidebar-search"><Search size={15}/><span>Search products</span><kbd>/</kbd></div>
+      <nav className="bx-sidebar-nav">
+        <div className="bx-sidebar-section-label">OVERVIEW</div>
+        <Link href="/" className="bx-sidebar-link"><Compass size={16}/>Home</Link>
+        <Link href="/markets" className="bx-sidebar-link"><ChartNoAxesCombined size={16}/>Markets</Link>
+        <div className="bx-sidebar-section-label">TRADE</div>
+        <Link href="/trade" className="bx-sidebar-link"><CandlestickChart size={16}/>Spot</Link>
+        <Link href="/trade" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
+        <details className="bx-sidebar-group"><summary><span><Layers size={16}/>Derivatives</span><ChevronDown size={14}/></summary><div>
+          <Link href="/trade">USDⓈ-M Futures <em>Preview</em></Link><Link href="/trade">COIN-M Futures <em>Preview</em></Link><Link href="/trade">Options <em>Preview</em></Link>
+        </div></details>
+        <Link href="/trade" className="bx-sidebar-link"><Bot size={16}/>Trading Bots <em>Preview</em></Link>
+        <div className="bx-sidebar-section-label">GROW</div>
+        <Link href="/rewards" className="bx-sidebar-link"><Gift size={16}/>Rewards Hub</Link>
+        <Link href="/rewards" className="bx-sidebar-link"><Rocket size={16}/>Launchpool <em>Preview</em></Link>
+        <Link href="/rewards" className="bx-sidebar-link"><Coins size={16}/>Earn <em>Preview</em></Link>
+        <div className="bx-sidebar-section-label">DISCOVER</div>
+        <Link href="/markets" className="bx-sidebar-link"><Flame size={16}/>Trending</Link>
+        <Link href="/markets" className="bx-sidebar-link"><Newspaper size={16}/>Square <em>Preview</em></Link>
+        <Link href="/markets" className="bx-sidebar-link"><GraduationCap size={16}/>Academy <em>Preview</em></Link>
+        <Link href="/markets" className="bx-sidebar-link"><ChartNoAxesCombined size={16}/>Market Data</Link>
+        <div className="bx-sidebar-section-label">ASSETS & ACCOUNT</div>
+        <Link href="/assets" className="bx-sidebar-link"><Wallet size={16}/>Overview</Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><ArrowDownToLine size={16}/>Deposit</Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><ArrowUpFromLine size={16}/>Withdraw</Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><History size={16}/>Transaction History</Link>
+        <Link href="/auth" className="bx-sidebar-link"><UserRound size={16}/>Account & Security</Link>
+        <div className="bx-sidebar-section-label">MORE</div>
+        <Link href="/dashboard" className="bx-sidebar-link"><CreditCard size={16}/>BinX Pay <em>Preview</em></Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><Landmark size={16}/>Institutional <em>Preview</em></Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><Code2 size={16}/>API <em>Preview</em></Link>
+        <Link href="/dashboard" className="bx-sidebar-link"><CircleHelp size={16}/>Help Center</Link>
+      </nav>
+      <div className="bx-sidebar-bottom"><span className="bx-sidebar-status-dot"/><div><strong>BinX Preview</strong><small>Some services are not enabled</small></div></div>
+    </aside>
+    <div className="ex-announcement bx-top-announcement"><span className="ex-dot"/> BINX DEVELOPMENT PREVIEW <span className="ex-announcement-copy">· Some products are not yet enabled</span><Link href="/dashboard">Status <LayoutDashboard size={12}/></Link></div>
     <header className="ex-header bx-header">
       <div className="ex-header-inner bx-header-inner">
         <button className="bx-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X size={20}/> : <Menu size={20}/>}</button>
-        <Link href="/" className="ex-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
-        <nav className="ex-primary-nav bx-primary-nav" aria-label="Main navigation">
-          {menus.map(menu => <details className="bx-nav-menu" key={menu.label}>
-            <summary>{menu.label}<ChevronDown size={13}/></summary>
-            <div className="bx-mega-menu">
-              {menu.groups.map(group => <section className="bx-mega-group" key={group.title}>
-                <h3>{group.title}</h3>
-                {group.items.map(item => <MenuItem item={item} key={item.title}/>)}
-              </section>)}
-            </div>
-          </details>)}
-        </nav>
+        <Link href="/" className="ex-brand bx-mobile-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
+        <div className="bx-global-search"><Search size={16}/><span>Search coins, trading pairs, products</span><kbd>/</kbd></div>
         <div className="bx-header-tools">
-          <Link href="/markets" aria-label="Search markets"><Search size={18}/></Link>
-          <Link href="/markets" className="bx-apps-link"><Download size={15}/> Apps</Link>
+          <Link href="/markets" aria-label="Markets"><ChartNoAxesCombined size={17}/></Link>
           <details className="bx-locale-menu"><summary><Globe2 size={16}/><span>EN</span></summary><div className="bx-locale-popover"><strong>Language & region</strong><span>English · USD reference</span><small>Regional settings will be configurable before launch.</small></div></details>
-          <details className="bx-profile-menu"><summary aria-label="Account menu"><UserRound size={18}/></summary>
-            <div className="bx-profile-popover">
-              <div className="bx-profile-heading"><strong>Welcome to BinX</strong><span>Manage your account and services</span></div>
-              <Link href="/auth">Log in / Register</Link>
-              <Link href="/dashboard"><LayoutDashboard size={15}/> Account dashboard</Link>
-              <Link href="/assets"><Wallet size={15}/> Wallet & assets</Link>
-              <Link href="/rewards"><Gift size={15}/> Rewards Hub</Link>
-              <Link href="/dashboard"><ShieldCheck size={15}/> Security & verification</Link>
-              <Link href="/dashboard"><CircleHelp size={15}/> Help & support</Link>
-            </div>
-          </details>
-          <Link href="/auth" className="ex-login">Log in</Link>
-          <Link href="/auth" className="ex-register">Sign up</Link>
+          <details className="bx-profile-menu"><summary aria-label="Account menu"><UserRound size={18}/></summary><div className="bx-profile-popover">
+            <div className="bx-profile-heading"><strong>Welcome to BinX</strong><span>Manage your account and services</span></div>
+            <Link href="/auth">Log in / Register</Link><Link href="/dashboard"><LayoutDashboard size={15}/> Account dashboard</Link><Link href="/assets"><Wallet size={15}/> Wallet & assets</Link><Link href="/rewards"><Gift size={15}/> Rewards Hub</Link><Link href="/dashboard"><ShieldCheck size={15}/> Security & verification</Link><Link href="/dashboard"><CircleHelp size={15}/> Help & support</Link>
+          </div></details>
+          <Link href="/auth" className="ex-login">Log in</Link><Link href="/auth" className="ex-register">Sign up</Link>
         </div>
       </div>
     </header>
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
       <div className="bx-mobile-drawer-grid">
-        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link>
-        <Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link>
-        <Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link>
-        <Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link>
-        <Link href="/dashboard" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link>
-        <Link href="/dashboard" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
+        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link><Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link><Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link><Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
       </div>
       <div className="bx-mobile-drawer-section"><span>Products</span>{menus.map(menu => <details key={menu.label}><summary>{menu.label}<ChevronDown size={14}/></summary><div>{menu.groups.flatMap(group => group.items).map(item => item.href ? <Link key={item.title} href={item.href} onClick={() => setMobileOpen(false)}>{item.title}</Link> : <span key={item.title} className="is-unavailable">{item.title} · {item.badge ?? "Coming soon"}</span>)}</div></details>)}</div>
       <div className="bx-mobile-drawer-foot"><Link href="/auth" onClick={() => setMobileOpen(false)}>Log in</Link><Link href="/auth" onClick={() => setMobileOpen(false)}>Create account</Link></div>
     </div>}
-    <nav className="bx-mobile-nav" aria-label="Quick navigation">
-      <Link href="/"><Compass size={17}/>Home</Link>
-      <Link href="/markets"><Search size={17}/>Markets</Link>
-      <Link href="/trade"><CandlestickChart size={17}/>Trade</Link>
-      <Link href="/rewards"><Gift size={17}/>Rewards</Link>
-      <Link href="/assets"><Wallet size={17}/>Assets</Link>
-    </nav>
   </>;
 }
 
