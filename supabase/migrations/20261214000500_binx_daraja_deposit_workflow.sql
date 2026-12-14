@@ -34,7 +34,10 @@ begin
   if p_owner_id is null
      or p_amount_minor is null or p_amount_minor < 100
      or pg_catalog.mod(p_amount_minor, 100) <> 0
-     or p_phone_number is null or p_phone_number !~ '^254(7|1)[0-9]{8}
+     or p_phone_number is null or pg_catalog.length(p_phone_number) <> 12
+     or pg_catalog.left(p_phone_number, 3) <> '254'
+     or pg_catalog.substring(p_phone_number from 4 for 1) not in ('7','1')
+     or pg_catalog.translate(p_phone_number, '0123456789', '') <> ''
      or p_idempotency_key is null or length(p_idempotency_key) < 8 or length(p_idempotency_key) > 128 then
     raise exception 'Invalid KES deposit request';
   end if;

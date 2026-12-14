@@ -36,7 +36,8 @@ export async function POST(request: NextRequest) {
       .maybeSingle();
 
     // Unknown callbacks are acknowledged but never create or credit a deposit.
-    if (error || !intent) return acknowledgement();
+    if (error) return NextResponse.json({ error: "Deposit intent lookup is temporarily unavailable." }, { status: 503 });
+    if (!intent) return acknowledgement();
 
     const { error: callbackSaveError } = await admin.from("deposit_intents").update({
       callback_received_at: new Date().toISOString(),
