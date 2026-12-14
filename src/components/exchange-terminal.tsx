@@ -116,8 +116,8 @@ export function ExchangeTerminal() {
           </nav>
         </div>
         <div className="exchange-header-actions">
-          <button className="icon-action" aria-label="Help"><CircleHelp size={18}/></button>
-          <button className="icon-action" aria-label="Notifications"><Bell size={18}/></button>
+          <Link className="icon-action" href="/dashboard#support" aria-label="Help and support"><CircleHelp size={18}/></Link>
+          <Link className="icon-action" href="/dashboard#activity" aria-label="Account activity"><Bell size={18}/></Link>
           <Link className="exchange-login" href="/auth">Log in</Link>
           <Link className="exchange-register" href="/auth">Sign up</Link>
         </div>
@@ -158,11 +158,12 @@ export function ExchangeTerminal() {
           <div className="terminal-grid">
             <section className="terminal-chart-card" id="spot">
               <div className="terminal-market-head">
-                <div className="terminal-pair-select">
+                <label className="terminal-pair-select" aria-label="Select trading pair">
                   <span className="terminal-coin">{symbol.startsWith("BTC") ? "₿" : symbol.startsWith("ETH") ? "◆" : symbol.startsWith("BNB") ? "B" : "◎"}</span>
-                  <div><strong>{symbol.replace("USDT", "")}<small>/ USDT</small></strong><span>{selected?.name ?? "Digital asset"}</span></div>
+                  <span className="terminal-pair-copy"><strong>{symbol.replace("USDT", "")}<small>/ USDT</small></strong><span>{selected?.name ?? "Digital asset"}</span></span>
+                  <select aria-label="Choose market pair" value={symbol} onChange={event=>setSymbol(event.target.value)}>{markets.map(item=><option key={item.symbol} value={item.symbol}>{item.symbol.replace("USDT","")} / USDT</option>)}</select>
                   <ChevronDown size={16}/>
-                </div>
+                </label>
                 <div className="terminal-price-block"><strong>{money(selected?.price ?? "—")}</strong><span className={Number(selected?.changePercent) >= 0 ? "positive" : "negative"}>{Number(selected?.changePercent) >= 0 ? "+" : ""}{Number(selected?.changePercent ?? 0).toFixed(2)}%</span></div>
               </div>
               <div className="chart-toolbar"><div className="chart-timeframes">{[["1","1m"],["5","5m"],["15","15m"],["60","1h"],["240","4h"],["D","1D"],["W","1W"]].map(([value,label])=><button key={value} className={timeframe===value?"selected":""} onClick={()=>setTimeframe(value)}>{label}</button>)}</div><span className="chart-utc">UTC <ChevronDown size={12}/></span></div>
