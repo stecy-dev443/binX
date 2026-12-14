@@ -95,14 +95,19 @@ declare
   v_configured_fee bigint;
   v_request_id uuid;
   v_existing_phone text;
+  v_digit_index integer;
 begin
-  if p_destination_phone is null
-     or pg_catalog.length(p_destination_phone) <> 12
+  if p_destination_phone is null or pg_catalog.length(p_destination_phone) <> 12
      or pg_catalog.left(p_destination_phone, 3) <> '254'
-     or pg_catalog.substr(p_destination_phone, 4, 1) not in ('7','1')
-     or pg_catalog.translate(p_destination_phone, '0123456789', '') <> '' then
+     or pg_catalog.substr(p_destination_phone, 4, 1) not in ('7','1') then
     raise exception 'Invalid Kenyan M-Pesa destination number';
   end if;
+  for v_digit_index in 5..12 loop
+    if pg_catalog.substr(p_destination_phone, v_digit_index, 1) < '0'
+       or pg_catalog.substr(p_destination_phone, v_digit_index, 1) > '9' then
+      raise exception 'Invalid Kenyan M-Pesa destination number';
+    end if;
+  end loop;
 
   if not exists (
     select 1 from public.wallet_accounts

@@ -30,16 +30,29 @@ as $$
 declare
   v_existing public.deposit_intents%rowtype;
   v_id uuid;
+  v_digit_index integer;
 begin
-  if p_owner_id is null
-     or p_amount_minor is null or p_amount_minor < 100 or p_amount_minor > 15000000
-     or pg_catalog.mod(p_amount_minor, 100) <> 0
-     or p_phone_number is null or pg_catalog.length(p_phone_number) <> 12
+  if p_owner_id is null then
+    raise exception 'Invalid deposit owner';
+  end if;
+  if p_amount_minor is null or p_amount_minor < 100
+     or p_amount_minor > 15000000 or pg_catalog.mod(p_amount_minor, 100) <> 0 then
+    raise exception 'Invalid KES deposit amount';
+  end if;
+  if p_phone_number is null or pg_catalog.length(p_phone_number) <> 12
      or pg_catalog.left(p_phone_number, 3) <> '254'
-     or pg_catalog.substr(p_phone_number, 4, 1) not in ('7','1')
-     or pg_catalog.translate(p_phone_number, '0123456789', '') <> ''
-     or p_idempotency_key is null or length(p_idempotency_key) < 8 or length(p_idempotency_key) > 128 then
-    raise exception 'Invalid KES deposit request';
+     or pg_catalog.substr(p_phone_number, 4, 1) not in ('7','1') then
+    raise exception 'Invalid KES deposit phone number';
+  end if;
+  for v_digit_index in 5..12 loop
+    if pg_catalog.substr(p_phone_number, v_digit_index, 1) < '0'
+       or pg_catalog.substr(p_phone_number, v_digit_index, 1) > '9' then
+      raise exception 'Invalid KES deposit phone number';
+    end if;
+  end loop;
+  if p_idempotency_key is null or pg_catalog.length(p_idempotency_key) < 8
+     or pg_catalog.length(p_idempotency_key) > 128 then
+    raise exception 'Invalid deposit idempotency key';
   end if;
   if not exists (select 1 from public.profiles where id = p_owner_id) then
     raise exception 'Customer profile does not exist';
