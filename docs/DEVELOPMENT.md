@@ -53,3 +53,14 @@ No real-money operation is enabled. Daraja sandbox credentials, exchange-rate pr
 - Linked Vercel project `binx` to GitHub repository `stecy-dev443/binX` on production branch `main`, with deployment explicitly disabled during project creation.
 - Configured the public Supabase project URL and publishable key in Vercel across Preview, Production and Development. No service-role key or Daraja secret was added.
 - No Vercel deployment has been created. Authentication, server-side service-role calls and Daraja remain untested end-to-end.
+
+
+## API permission hardening and deployment status — 2026-12-14
+
+- Applied migration `20261214000800_api_grants_and_fk_indexes.sql`; Supabase migration history records eight successful migrations.
+- A live privilege audit found that API roles had no direct table privileges. The migration now grants server-only CRUD access to `service_role`, and grants authenticated users SELECT only on tables protected by existing RLS policies. Anonymous users cannot read profiles. Direct PostgreSQL checks confirm the expected privileges.
+- Added 17 foreign-key indexes. The Supabase unindexed-foreign-key findings are cleared. Six informational RLS-without-policy findings remain intentional for private ledger, audit, payment and fee tables.
+- Added `supabase/tests/api_permissions.test.sql` with 12 pgTAP assertions. The CI run for the new test suite is pending.
+- Vercel Git integration automatically created a production-target deployment for commit `dbae8e4`; the build reached READY. SSO protection is enabled on default Vercel domains. No custom domain or public production launch is configured.
+- Supabase project URL and publishable key are configured in Vercel. The server-only service-role key and Daraja secrets are not configured.
+- End-to-end Supabase Auth, service-role-backed API calls and Daraja sandbox flows remain untested until the missing secrets and Auth redirect settings are configured.
