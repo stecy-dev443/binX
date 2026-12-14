@@ -330,3 +330,9 @@ body{background:#0b0e11;color:#eaecef}
 @media(min-width:761px){
   .bx-mobile-appbar,.bx-bottom-nav{display:none!important}
 }
+
+
+/* Shared authenticated and sign-in workspaces */
+.bx-account-shell{width:min(1100px,calc(100% - 280px));max-width:none;margin-left:258px;margin-right:22px}
+@media(max-width:1050px){.bx-account-shell{width:calc(100% - 252px);margin-left:230px;margin-right:22px}}
+@media(max-width:760px){.bx-account-shell{width:calc(100% - 28px);max-width:560px;margin:0 auto;padding-top:24px!important;padding-bottom:35px!important}.bx-account-shell .market-card{width:100%!important}.bx-account-shell .section-head{align-items:flex-start;flex-direction:column;gap:12px}.bx-account-shell .feature-grid{grid-template-columns:1fr}.bx-account-shell>section{margin-top:28px!important}.bx-account-shell>section:first-of-type{margin-top:18px!important}}
