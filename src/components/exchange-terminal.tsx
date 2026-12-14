@@ -112,7 +112,7 @@ export function ExchangeTerminal() {
           <button className="mobile-menu-button" onClick={() => setMobileMenu(!mobileMenu)} aria-label="Toggle menu">{mobileMenu ? <X size={20}/> : <Menu size={20}/>}</button>
           <Link href="/" className="exchange-brand"><span className="exchange-brand-mark">B</span><span>Bin<span>X</span></span></Link>
           <nav className="exchange-main-nav">
-            <a className="active" href="#markets">Markets</a><a href="#spot">Trade</a><Link href="/dashboard">Wallets</Link><a href="#activity">Orders</a>
+            <Link className="active" href="/markets">Markets</Link><Link href="/trade">Trade</Link><Link href="/assets">Wallet</Link><Link href="/dashboard">Orders</Link>
           </nav>
         </div>
         <div className="exchange-header-actions">
@@ -130,19 +130,19 @@ export function ExchangeTerminal() {
         <div className="ticker-disclaimer">Prices are informational, not executable quotes.</div>
       </div>
 
-      {mobileMenu && <div className="mobile-menu-panel"><Link href="/dashboard"><Wallet size={17}/> Wallet overview</Link><Link href="/auth"><ShieldCheck size={17}/> Account & security</Link><a href="#markets" onClick={() => setMobileMenu(false)}><Compass size={17}/> Markets</a></div>}
+      {mobileMenu && <div className="mobile-menu-panel"><Link href="/assets"><Wallet size={17}/> Wallet overview</Link><Link href="/auth"><ShieldCheck size={17}/> Account & security</Link><Link href="/markets" onClick={() => setMobileMenu(false)}><Compass size={17}/> Markets</Link></div>}
 
       <div className="exchange-layout">
         <aside className="exchange-sidebar">
           <div className="sidebar-label">WORKSPACE</div>
-          <a className="sidebar-link active" href="#markets"><LayoutDashboard size={17}/> Overview</a>
-          <a className="sidebar-link" href="#spot"><Activity size={17}/> Spot trading</a>
-          <Link className="sidebar-link" href="/dashboard"><Wallet size={17}/> Assets & wallet</Link>
-          <a className="sidebar-link" href="#activity"><CreditCard size={17}/> Orders</a>
+          <Link className="sidebar-link" href="/markets"><LayoutDashboard size={17}/> Markets overview</Link>
+          <Link className="sidebar-link" href="/trade"><Activity size={17}/> Spot trading</Link>
+          <Link className="sidebar-link" href="/assets"><Wallet size={17}/> Assets & wallet</Link>
+          <Link className="sidebar-link" href="/dashboard"><CreditCard size={17}/> Orders</Link>
           <div className="sidebar-divider"/>
           <div className="sidebar-label">PREFERENCES</div>
-          <a className="sidebar-link" href="#security"><Settings2 size={17}/> Settings</a>
-          <a className="sidebar-link" href="#security"><ShieldCheck size={17}/> Security</a>
+          <Link className="sidebar-link" href="/dashboard"><Settings2 size={17}/> Settings</Link>
+          <Link className="sidebar-link" href="/dashboard"><ShieldCheck size={17}/> Security</Link>
           <div className="sidebar-bottom"><div className="sidebar-status-icon"><ShieldCheck size={16}/></div><strong>Security first</strong><p>BinX preview environment. Trading and transfers are not enabled.</p></div>
         </aside>
 
@@ -198,7 +198,7 @@ export function ExchangeTerminal() {
             <div className="markets-table-header"><div><div className="exchange-kicker">DISCOVER</div><h2>Market watch</h2></div><div className="markets-search"><Search size={15}/><input value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search coin or pair"/></div></div>
             <div className="market-tabs"><button className={marketTab==="USDT"?"selected":""} onClick={()=>setMarketTab("USDT")}>USDT markets</button><button className={marketTab==="favorites"?"selected":""} onClick={()=>setMarketTab("favorites")}> <Star size={13}/> Favorites</button></div>
             <div className="market-table-scroll"><table className="market-table"><thead><tr><th>Asset / Pair</th><th>Last price</th><th>24h change</th><th>24h volume</th><th>Source</th><th></th></tr></thead><tbody>
-              {filtered.map((item)=><tr key={item.symbol} className={symbol===item.symbol?"row-selected":""} onClick={()=>setSymbol(item.symbol)}><td><span className="table-coin">{item.symbol.startsWith("BTC")?"₿":item.symbol.startsWith("ETH")?"◆":item.symbol.startsWith("BNB")?"B":"◎"}</span><strong>{item.symbol.replace("USDT","")}</strong><span className="table-quote">/ USDT</span></td><td className="table-price">{money(item.price)}</td><td className={Number(item.changePercent)>=0?"positive":"negative"}>{Number(item.changePercent)>=0?"+":""}{Number(item.changePercent).toFixed(2)}%</td><td className="table-price">{item.quoteVolume ? Number(item.quoteVolume).toLocaleString("en-US",{maximumFractionDigits:0}) : "—"}</td><td className="table-source">Binance public ticker</td><td><button aria-label={favorites.includes(item.symbol) ? "Remove favorite" : "Add favorite"} className="favorite-toggle" onClick={(event)=>{event.stopPropagation();setFavorites((current)=>current.includes(item.symbol)?current.filter((value)=>value!==item.symbol):[...current,item.symbol]);}}><Star size={14} fill={favorites.includes(item.symbol)?"currentColor":"none"}/></button><button className="trade-select" onClick={(event)=>{event.stopPropagation();setSymbol(item.symbol);document.getElementById("spot")?.scrollIntoView({behavior:"smooth"});}}>View chart ↗</button></td></tr>)}
+              {filtered.map((item)=><tr key={item.symbol} className={symbol===item.symbol?"row-selected":""} onClick={()=>setSymbol(item.symbol)}><td><span className="table-coin">{item.symbol.startsWith("BTC")?"₿":item.symbol.startsWith("ETH")?"◆":item.symbol.startsWith("BNB")?"B":"◎"}</span><strong>{item.symbol.replace("USDT","")}</strong><span className="table-quote">/ USDT</span></td><td className="table-price">{money(item.price)}</td><td className={Number(item.changePercent)>=0?"positive":"negative"}>{Number(item.changePercent)>=0?"+":""}{Number(item.changePercent).toFixed(2)}%</td><td className="table-price">{item.quoteVolume ? Number(item.quoteVolume).toLocaleString("en-US",{maximumFractionDigits:0}) : "—"}</td><td className="table-source">Binance public ticker</td><td><button aria-label={favorites.includes(item.symbol) ? "Remove favorite" : "Add favorite"} className="favorite-toggle" onClick={(event)=>{event.stopPropagation();setFavorites((current)=>current.includes(item.symbol)?current.filter((value)=>value!==item.symbol):[...current,item.symbol]);}}><Star size={14} fill={favorites.includes(item.symbol)?"currentColor":"none"}/></button><button className="trade-select" onClick={(event)=>{event.stopPropagation();setSymbol(item.symbol);}}>View chart ↗</button></td></tr>)}
               {filtered.length===0 && <tr><td colSpan={6} className="empty-table">No matching markets found.</td></tr>}
             </tbody></table></div>
             <div className="table-footnote">Public market ticker data only. Volume, spread, market depth and executable quotes are not currently connected.</div>
