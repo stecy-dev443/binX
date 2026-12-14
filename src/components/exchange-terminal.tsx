@@ -12,6 +12,9 @@ type Market = {
   changePercent: string; observedAt: string;
 };
 type MarketResponse = { source: string; fetchedAt: string; markets: Market[] };
+type DepthLevel = [string, string];
+type TradePrint = { price: string; qty: string; time: number; isBuyerMaker: boolean };
+type CombinedPacket = { stream: string; data: { bids?: DepthLevel[]; asks?: DepthLevel[]; p?: string; q?: string; T?: number; m?: boolean } };
 
 const fallbackMarkets = [
   { symbol: "BTCUSDT", name: "Bitcoin", quote: "USDT", price: "—", changePercent: "0", observedAt: "" },
@@ -28,6 +31,10 @@ const money = (value: string) => {
 
 export function ExchangeTerminal() {
   const [markets, setMarkets] = useState<Market[]>(fallbackMarkets);
+  const [bids, setBids] = useState<DepthLevel[]>([]);
+  const [asks, setAsks] = useState<DepthLevel[]>([]);
+  const [recentTrades, setRecentTrades] = useState<TradePrint[]>([]);
+  const [depthStatus, setDepthStatus] = useState("connecting");
   const [sourceTime, setSourceTime] = useState("");
   const [source, setSource] = useState("Connecting to public market feed");
   const [feedError, setFeedError] = useState(false);
@@ -64,6 +71,33 @@ export function ExchangeTerminal() {
     return () => { active = false; window.clearInterval(timer); };
   }, []);
 
+  useEffect(() => {
+    let disposed = false;
+    let socket: WebSocket | undefined;
+    let retryTimer: number | undefined;
+    const streamSymbol = symbol.toLowerCase();
+    const connect = () => {
+      if (disposed) return;
+      setDepthStatus('connecting');
+      socket = new WebSocket('wss://stream.binance.com:9443/stream?streams=' + streamSymbol + '@depth20@100ms/' + streamSymbol + '@trade');
+      socket.onopen = () => { if (!disposed) setDepthStatus('live'); };
+      socket.onmessage = (event) => {
+        if (disposed) return;
+        try {
+          const packet = JSON.parse(String(event.data)) as CombinedPacket;
+          if (packet.stream.includes('@depth')) {
+            if (Array.isArray(packet.data.bids) && Array.isArray(packet.data.asks)) { setBids(packet.data.bids); setAsks(packet.data.asks); }
+          } else if (packet.stream.includes('@trade') && packet.data.p && packet.data.q && packet.data.T) {
+            setRecentTrades((current) => [{ price: packet.data.p!, qty: packet.data.q!, time: packet.data.T!, isBuyerMaker: Boolean(packet.data.m) }, ...current].slice(0, 12));
+          }
+        } catch { setDepthStatus('error'); }
+      };
+      socket.onerror = () => { if (!disposed) setDepthStatus('reconnecting'); };
+      socket.onclose = () => { if (!disposed) { setDepthStatus('reconnecting'); retryTimer = window.setTimeout(connect, 1800); } };
+    };
+    setBids([]); setAsks([]); setRecentTrades([]); connect();
+    return () => { disposed = true; if (retryTimer !== undefined) window.clearTimeout(retryTimer); socket?.close(); };
+  }, [symbol]);
   const selected = markets.find((item) => item.symbol === symbol) ?? fallbackMarkets.find((item) => item.symbol === symbol) ?? fallbackMarkets[0];
   const filtered = useMemo(() => markets.filter((item) =>
     (marketTab === "USDT" || favorites.includes(item.symbol)) &&
@@ -137,8 +171,15 @@ export function ExchangeTerminal() {
             </section>
 
             <aside className="order-panel">
-              <div className="panel-heading"><strong>Order book</strong><span className="preview-tag">NOT CONNECTED</span></div>
-              <div className="order-book-empty"><div className="order-book-icon"><Activity size={22}/></div><strong>Live depth unavailable</strong><p>BinX does not yet have a connected matching engine or verified order-book feed. We won't display invented liquidity.</p></div>
+              <div className="panel-heading"><strong>Order book</strong><span className={"depth-status " + depthStatus}><span className="depth-status-dot"/>{depthStatus === "live" ? "LIVE · BINANCE" : depthStatus.toUpperCase()}</span></div>
+              <div className="depth-columns"><span>Price (USDT)</span><span>Amount ({symbol.replace("USDT","")})</span></div>
+              <div className="depth-side asks">{asks.slice(0,8).reverse().map((level,index)=><div className="depth-row" key={"ask-"+index}><strong>{money(level[0])}</strong><span>{Number(level[1]).toFixed(5)}</span></div>)}{asks.length===0 && <div className="depth-loading">Waiting for public depth stream…</div>}</div>
+              <div className="depth-spread"><strong>{asks[0] && bids[0] ? money(String(Number(asks[0][0])-Number(bids[0][0]))) : "—"}</strong><span>Spread</span></div>
+              <div className="depth-side bids">{bids.slice(0,8).map((level,index)=><div className="depth-row" key={"bid-"+index}><strong>{money(level[0])}</strong><span>{Number(level[1]).toFixed(5)}</span></div>)}{bids.length===0 && <div className="depth-loading">Connecting to market depth…</div>}</div>
+              <div className="order-panel-divider"/>
+              <div className="panel-heading recent-trades-heading"><strong>Recent trades</strong><span className="depth-status"><span className="depth-status-dot"/> Live prints</span></div>
+              <div className="recent-trades-head"><span>Price (USDT)</span><span>Amount</span><span>Time</span></div>
+              <div className="recent-trades-list">{recentTrades.slice(0,6).map((trade,index)=><div className="recent-trade-row" key={trade.time+"-"+index}><strong className={trade.isBuyerMaker ? "negative" : "positive"}>{money(trade.price)}</strong><span>{Number(trade.qty).toFixed(5)}</span><time>{new Date(trade.time).toLocaleTimeString()}</time></div>)}{recentTrades.length===0 && <div className="depth-loading">Waiting for trades…</div>}</div>
               <div className="order-panel-divider"/>
               <div className="panel-heading"><strong>Place order</strong><span className="preview-tag">PREVIEW</span></div>
               <div className="trade-side-switch"><button className={tradeSide==="buy"?"buy-active":""} onClick={()=>setTradeSide("buy")}>Buy</button><button className={tradeSide==="sell"?"sell-active":""} onClick={()=>setTradeSide("sell")}>Sell</button></div>
