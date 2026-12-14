@@ -16,18 +16,24 @@
 - [x] Daraja OAuth, STK Push, STK Query, callback correlation and verified KES deposit posting path written.
 - [x] KES withdrawal request API, destination capture and owner-controlled fee schedule written.
 - [x] Committed npm lockfile and locked CI installation.
-- [x] npm audit: zero reported vulnerabilities.
-- [x] TypeScript, six financial unit tests, ESLint and Next.js production build pass.
-- [x] All seven migrations apply successfully to a fresh local Supabase PostgreSQL database.
-- [x] Local database integration test passes: verified deposit, duplicate protection, withdrawal reservation, admin approval, payout ledger posting and per-currency balance reconciliation.
+- [x] npm audit: zero reported vulnerabilities in the verified CI run.
+- [x] TypeScript, six financial unit tests, ESLint and Next.js production build passed in the verified CI run.
+- [x] All seven migrations apply successfully to a fresh local Supabase PostgreSQL database in CI.
+- [x] Local pgTAP integration test passes for deposit posting, duplicate protection, withdrawal reservation, admin approval, payout posting and per-currency reconciliation.
 - [x] Journal immutability corrected: draft entries can post; posted entries cannot be edited or deleted.
+- [x] Dedicated BinX Supabase project created and verified ACTIVE_HEALTHY.
+- [x] All seven repository migrations applied to the dedicated BinX Supabase project and recorded in migration history.
+- [x] Expected public tables verified; RLS is enabled on all public application tables.
+- [x] Supabase security, performance and health checks queried after migration; informational findings recorded for follow-up.
+- [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`, without creating a deployment.
+- [x] Supabase project URL and publishable key configured as Vercel environment variables for Preview, Production and Development.
 
 ## Database and provider integration — outstanding
-- [ ] Dedicated BinX Supabase project connected.
-- [ ] Migrations applied and verified in the dedicated BinX project.
 - [ ] Supabase registration, email confirmation, sign-in, sign-out and session refresh tested end-to-end.
-- [ ] Customer/admin RLS and role separation tested against the dedicated project.
+- [ ] Customer/admin RLS and role separation tested with real Auth identities.
 - [ ] Admin role provisioning and TOTP/AAL2 flow tested against Supabase Auth.
+- [ ] Server-only `SUPABASE_SERVICE_ROLE_KEY` configured in Vercel encrypted environment settings.
+- [ ] Supabase Auth site URL, email confirmation and allowed redirect URLs configured for the eventual preview domain.
 - [ ] Daraja sandbox credentials configured.
 - [ ] STK Push success, cancellation, failure and timeout tested against Safaricom sandbox.
 - [ ] Callback persistence, provider status query and duplicate callback protection tested end-to-end.
