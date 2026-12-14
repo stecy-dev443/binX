@@ -50,7 +50,7 @@ See [`.env.example`](.env.example). Never commit real secrets. Never put a Supab
 
 ## Verification status
 
-The latest GitHub Actions run passed locked dependency installation, npm audit (zero reported vulnerabilities), TypeScript, all six deterministic financial unit tests, ESLint and Next.js production compilation. The database migrations have not been applied to a BinX Supabase project and payment flows have not been executed end-to-end. BinX is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
+The latest GitHub Actions run passed locked dependency installation, npm audit (zero reported vulnerabilities), TypeScript, all six deterministic financial unit tests, ESLint, all seven migrations on a fresh local Supabase PostgreSQL instance, the deposit/withdrawal accounting integration test and Next.js production compilation. The migrations have not been applied to a dedicated BinX Supabase project and no real Daraja payment has been executed. BinX is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
 
 See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md), [docs/DARAJA.md](docs/DARAJA.md), [docs/DEPOSITS.md](docs/DEPOSITS.md), [docs/WITHDRAWALS.md](docs/WITHDRAWALS.md), [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 

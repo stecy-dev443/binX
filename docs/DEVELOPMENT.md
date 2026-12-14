@@ -61,3 +61,12 @@ This workspace has repository access but no confirmed BinX Supabase project refe
 - Local PostgreSQL integration testing exposed that the posted-entry immutability trigger returned OLD on draft UPDATE operations, preventing a legitimate draft-to-posted transition.
 - Added migration `20261214000700_fix_journal_entry_immutability.sql`: draft updates now return NEW; posted journal entries remain immutable.
 - Re-running the deposit and withdrawal accounting integration test to verify posted balances and payout reconciliation.
+
+
+## Local PostgreSQL acceptance milestone — 2026-12-14
+
+- All seven migrations apply successfully to a fresh Supabase local database in CI.
+- The composite pgTAP workflow test passes for KES deposit posting, duplicate deposit idempotency, withdrawal reservation, duplicate withdrawal idempotency, admin approval, payout posting, duplicate payout completion and final per-currency ledger reconciliation.
+- The test exposed and drove a fix to the draft journal entry update trigger; posted entries remain immutable.
+- Full latest CI passed: `npm ci`, `npm audit --audit-level=high` (zero reported vulnerabilities), TypeScript, six unit tests, ESLint, Supabase migration/integration test and Next.js production build.
+- This is local CI database verification only. A dedicated BinX Supabase project and real Daraja sandbox credentials are still required for provider integration testing.

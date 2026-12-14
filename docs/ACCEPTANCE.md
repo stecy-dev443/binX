@@ -1,6 +1,6 @@
 # BinX acceptance checklist
 
-## Verified repository baseline
+## Verified repository and local CI baseline
 - [x] Repository inspected; it was empty before development.
 - [x] Next.js 16 / TypeScript application foundation committed.
 - [x] Responsive black-and-yellow BinX homepage.
@@ -15,22 +15,24 @@
 - [x] Admin withdrawal queue and AAL2/TOTP guard implemented.
 - [x] Daraja OAuth, STK Push, STK Query, callback correlation and verified KES deposit posting path written.
 - [x] KES withdrawal request API, destination capture and owner-controlled fee schedule written.
-- [x] Committed npm lockfile.
-- [x] Latest CI: npm ci, npm audit (zero reported vulnerabilities), TypeScript, 6 finance tests, ESLint and production build all passed.
+- [x] Committed npm lockfile and locked CI installation.
+- [x] npm audit: zero reported vulnerabilities.
+- [x] TypeScript, six financial unit tests, ESLint and Next.js production build pass.
+- [x] All seven migrations apply successfully to a fresh local Supabase PostgreSQL database.
+- [x] Local database integration test passes: verified deposit, duplicate protection, withdrawal reservation, admin approval, payout ledger posting and per-currency balance reconciliation.
+- [x] Journal immutability corrected: draft entries can post; posted entries cannot be edited or deleted.
 
-## Database and integration acceptance — outstanding
+## Database and provider integration — outstanding
 - [ ] Dedicated BinX Supabase project connected.
-- [ ] All migrations applied to a disposable development database.
-- [ ] SQL routines executed and tested against PostgreSQL.
+- [ ] Migrations applied and verified in the dedicated BinX project.
 - [ ] Supabase registration, email confirmation, sign-in, sign-out and session refresh tested end-to-end.
-- [ ] Wallet creation and real ledger balances tested against the database.
-- [ ] Withdrawal reservation concurrency and idempotency tested against PostgreSQL.
+- [ ] Customer/admin RLS and role separation tested against the dedicated project.
 - [ ] Admin role provisioning and TOTP/AAL2 flow tested against Supabase Auth.
 - [ ] Daraja sandbox credentials configured.
-- [ ] STK Push success, cancellation, failure and timeout tested.
-- [ ] Callback persistence, provider status query and duplicate callback protection tested.
-- [ ] Verified deposit posting and settlement reconciliation tested.
-- [ ] Daraja B2C payout integration and provider-confirmed payout reconciliation implemented.
+- [ ] STK Push success, cancellation, failure and timeout tested against Safaricom sandbox.
+- [ ] Callback persistence, provider status query and duplicate callback protection tested end-to-end.
+- [ ] Verified deposit posting and settlement reconciliation tested against sandbox payments.
+- [ ] Daraja B2C payout integration and provider-confirmed payout reconciliation implemented and tested.
 - [ ] Live FX quote provider with approved terms and transaction quote locking implemented.
 - [ ] Cross-currency customer conversions and fee accounting implemented.
 - [ ] Spot order lifecycle, matching, fees, balances and execution settlement implemented.
