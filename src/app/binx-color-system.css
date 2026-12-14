@@ -283,3 +283,8 @@ input::placeholder{color:#707A86}
  .bx-welcome-bottom>a{margin-left:61px}
 }
 @media(prefers-reduced-motion:reduce){.bx-welcome-primary,.bx-welcome-secondary,.bx-welcome-discovery-card{transition:none}}
+
+
+/* Explicitly unavailable products remain visible without pretending to navigate. */
+.bx-sidebar-group>div .bx-sidebar-unavailable{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;color:var(--bx-muted);font-size:11px;opacity:.72;cursor:not-allowed}
+.bx-sidebar-group>div .bx-sidebar-unavailable em{font-size:8px;font-style:normal;color:var(--bx-muted);white-space:nowrap}
