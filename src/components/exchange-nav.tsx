@@ -184,7 +184,7 @@ export function ExchangeNav() {
       <Link href="/markets" className={pathname.startsWith("/markets") ? "is-active" : ""} aria-current={pathname.startsWith("/markets") ? "page" : undefined}><TrendingUp size={21}/><span>Markets</span></Link>
       <Link href="/trade" className={pathname.startsWith("/trade") ? "is-active" : ""} aria-current={pathname.startsWith("/trade") ? "page" : undefined}><CandlestickChart size={21}/><span>Trade</span></Link>
       <Link href="/rewards" className={pathname.startsWith("/rewards") ? "is-active" : ""} aria-current={pathname.startsWith("/rewards") ? "page" : undefined}><Gift size={21}/><span>Rewards</span></Link>
-      <Link href="/assets" className={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "is-active" : ""} aria-current={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "page" : undefined}><WalletCards size={21}/><span>Assets</span></Link>
+      <Link href="/assets" className={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "is-active" : ""} aria-current={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "page" : undefined}><WalletCards size={21}/><span>Wallet</span></Link>
     </nav>
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
