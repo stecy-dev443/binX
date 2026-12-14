@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowLeftRight, ArrowUpRight, ArrowUpRightFromSquare, BarChart3, ChevronRight, CircleHelp, Globe2, LockKeyhole, ShieldCheck, Wallet, Zap } from "lucide-react";
+import { ArrowLeftRight, ArrowUpRight, ChevronRight, Globe2, LockKeyhole, ShieldCheck, Wallet, Zap } from "lucide-react";
 import { MarketWatch } from "@/components/market-watch";
 import { CurrencyConverter } from "@/components/currency-converter";
 
@@ -45,7 +45,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bx-market-strip" id="markets">
+      <section className="bx-market-strip" id="market-intro">
         <div className="bx-container bx-market-strip-inner"><div><span className="bx-section-label">MARKET ACCESS</span><h2>See the market.<br/><span>Know what you're seeing.</span></h2></div><p>Explore public crypto market information with clear source labels. Market data is informational only — not an executable quote or an order book.</p></div>
       </section>
 
