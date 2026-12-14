@@ -10,6 +10,7 @@ import {
   Headphones, MessageSquare, House, TrendingUp, WalletCards
 } from "lucide-react";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 
 type MenuItemData = { title: string; description: string; href?: string; badge?: string };
 type MenuGroup = { title: string; items: MenuItemData[] };
@@ -114,6 +115,8 @@ function MenuItem({ item }: { item: MenuItemData }) {
 
 export function ExchangeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+  const walletActive = pathname.startsWith("/assets");
   return <>
     <aside className="bx-sidebar" aria-label="Exchange navigation">
       <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
@@ -156,7 +159,7 @@ export function ExchangeNav() {
     <div className="bx-mobile-appbar">
       <Link href="/" className="bx-mobile-reward" aria-label="BinX home"><span className="ex-brand-mark">B</span></Link>
       <Link href="/dashboard" className="bx-mobile-support" aria-label="Support"><Headphones size={21}/></Link>
-      <div className="bx-mobile-mode"><Link href="/" className="selected">Exchange</Link><Link href="/assets">Wallet</Link></div>
+      <div className="bx-mobile-mode" aria-label="Choose workspace"><Link href="/" className={!walletActive ? "selected" : ""} aria-current={!walletActive ? "page" : undefined}>Exchange</Link><Link href="/assets" className={walletActive ? "selected" : ""} aria-current={walletActive ? "page" : undefined}>Wallet</Link></div>
       <Link href="/rewards" className="bx-mobile-rewards" aria-label="Rewards Hub"><Gift size={21}/></Link>
       <Link href="/dashboard" className="bx-mobile-messages" aria-label="Notifications"><MessageSquare size={21}/><i/></Link>
     </div>
