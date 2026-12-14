@@ -23,7 +23,7 @@ export default function FuturesPage() {
   const [indexPrice, setIndexPrice] = useState("—");
   const [funding, setFunding] = useState("—");
   const [fundingAt, setFundingAt] = useState(0);
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(0);
   const [bids, setBids] = useState<Level[]>([]);
   const [asks, setAsks] = useState<Level[]>([]);
   const [prints, setPrints] = useState<Print[]>([]);
@@ -47,9 +47,8 @@ export default function FuturesPage() {
     const pair = symbol.toLowerCase();
     const connect = () => {
       if (disposed) return;
-      setFeed("connecting");
       socket = new WebSocket("wss://fstream.binance.com/stream?streams=" + pair + "@depth20@100ms/" + pair + "@trade/" + pair + "@markPrice@1s/" + pair + "@ticker");
-      socket.onopen = () => { if (!disposed) setFeed("live"); };
+      socket.onopen = () => { if (!disposed) { setFeed("live"); setBids([]); setAsks([]); setPrints([]); setLastPrice("—"); setMarkPrice("—"); setIndexPrice("—"); setFunding("—"); setFundingAt(0); } };
       socket.onmessage = event => {
         if (disposed) return;
         try {
@@ -75,8 +74,6 @@ export default function FuturesPage() {
       socket.onerror = () => { if (!disposed) setFeed("reconnecting"); };
       socket.onclose = () => { if (!disposed) { setFeed("reconnecting"); retry = window.setTimeout(connect, 1800); } };
     };
-    setBids([]); setAsks([]); setPrints([]);
-    setLastPrice("—"); setMarkPrice("—"); setIndexPrice("—"); setFunding("—");
     connect();
     return () => { disposed = true; if (retry !== undefined) window.clearTimeout(retry); socket?.close(); };
   }, [symbol]);
