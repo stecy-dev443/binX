@@ -3,10 +3,9 @@
 -- No client role receives direct write access to ledger tables.
 
 create extension if not exists pgcrypto;
-
 create schema if not exists private;
 
-create type public.ledger_entry_status as enum ('draft', 'posted', 'reversed');
+create type public.ledger_entry_status as enum ('draft', 'posted');
 create type public.wallet_account_status as enum ('active', 'frozen', 'closed');
 
 create table public.profiles (
@@ -24,7 +23,6 @@ create table public.currencies (
   enabled boolean not null default false,
   created_at timestamptz not null default now()
 );
-
 insert into public.currencies(code,name,minor_unit,enabled) values
  ('KES','Kenyan Shilling',2,true),('USD','US Dollar',2,true),('EUR','Euro',2,true),
  ('GBP','Pound Sterling',2,true),('CAD','Canadian Dollar',2,false),('AUD','Australian Dollar',2,false),
@@ -78,55 +76,61 @@ create table public.journal_lines (
   created_at timestamptz not null default now(),
   check ((debit_minor > 0 and credit_minor = 0) or (credit_minor > 0 and debit_minor = 0))
 );
-
 create index journal_lines_entry_idx on public.journal_lines(entry_id);
 create index journal_lines_account_idx on public.journal_lines(ledger_account_id, currency_code);
 create index journal_entries_external_ref_idx on public.journal_entries(external_reference);
 
--- Journal rows are append-only. A correction is a new compensating journal entry.
-create or replace function private.prevent_posted_journal_mutation()
+-- Block inserts, updates and deletes against a posted journal.
+create or replace function private.prevent_posted_journal_line_mutation()
 returns trigger language plpgsql set search_path = '' as $$
-declare entry_status public.ledger_entry_status;
+declare target_entry_id uuid; entry_status public.ledger_entry_status;
 begin
-  select status into entry_status from public.journal_entries where id = coalesce(old.entry_id, new.entry_id);
-  if entry_status = 'posted' then
-    raise exception 'Posted journal lines are immutable';
-  end if;
-  return coalesce(new, old);
+  if tg_op = 'DELETE' then target_entry_id := old.entry_id;
+  else target_entry_id := new.entry_id; end if;
+  select status into entry_status from public.journal_entries where id = target_entry_id;
+  if entry_status = 'posted' then raise exception 'Posted journal lines are immutable'; end if;
+  if tg_op = 'DELETE' then return old; else return new; end if;
 end;
 $$;
-
 create trigger journal_lines_immutable
-before update or delete on public.journal_lines
-for each row execute function private.prevent_posted_journal_mutation();
+before insert or update or delete on public.journal_lines
+for each row execute function private.prevent_posted_journal_line_mutation();
+
+create or replace function private.prevent_posted_journal_entry_mutation()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if old.status = 'posted' then raise exception 'Posted journal entries are immutable'; end if;
+  return old;
+end;
+$$;
+create trigger journal_entries_immutable
+before update or delete on public.journal_entries
+for each row execute function private.prevent_posted_journal_entry_mutation();
 
 create or replace function private.validate_posted_journal()
 returns trigger language plpgsql set search_path = '' as $$
-declare line_count integer; unbalanced_count integer;
+declare currency_count integer; unbalanced_count integer;
 begin
   if new.status = 'posted' and old.status <> 'posted' then
     select count(*), count(*) filter (where totals.debits <> totals.credits)
-      into line_count, unbalanced_count
+      into currency_count, unbalanced_count
     from (
       select currency_code, sum(debit_minor) debits, sum(credit_minor) credits
       from public.journal_lines where entry_id = new.id group by currency_code
     ) totals;
-    if line_count = 0 or unbalanced_count <> 0 then
+    if currency_count = 0 or unbalanced_count <> 0 then
       raise exception 'Cannot post an empty or unbalanced journal entry';
     end if;
     if exists (
       select 1 from public.journal_lines jl
       join public.ledger_accounts la on la.id = jl.ledger_account_id
       where jl.entry_id = new.id and jl.currency_code <> la.currency_code
-    ) then
-      raise exception 'Journal line currency does not match ledger account currency';
-    end if;
+    ) then raise exception 'Journal line currency does not match ledger account currency'; end if;
     new.posted_at := now();
   end if;
   return new;
 end;
 $$;
-
 create trigger journal_posting_guard
 before update of status on public.journal_entries
 for each row execute function private.validate_posted_journal();
@@ -205,8 +209,6 @@ create table public.audit_events (
   created_at timestamptz not null default now()
 );
 
--- RLS: all public-schema tables are protected by default. Policies are added
--- only as the relevant customer/admin workflows are implemented and reviewed.
 alter table public.profiles enable row level security;
 alter table public.currencies enable row level security;
 alter table public.wallet_accounts enable row level security;
@@ -226,9 +228,6 @@ create policy "deposits_read_self" on public.deposit_intents for select to authe
 create policy "withdrawals_read_self" on public.withdrawal_requests for select to authenticated using ((select auth.uid()) = owner_id);
 create policy "rates_read_recent" on public.exchange_rate_snapshots for select to authenticated using (expires_at > now());
 
--- No authenticated/anon INSERT/UPDATE/DELETE policies are granted on financial tables.
--- A trusted server-side service layer and narrowly scoped transactional RPCs must
--- be added before any money movement can be enabled.
 revoke all on public.ledger_accounts, public.journal_entries, public.journal_lines,
   public.payment_events, public.audit_events from anon, authenticated;
 revoke insert, update, delete on public.wallet_accounts, public.deposit_intents,
