@@ -53,7 +53,7 @@ const menus: MenuData[] = [
     { title: "Orders & tools", items: [
       { title: "Open Orders", description: "Your active order records.", href: "/trade" },
       { title: "Order History", description: "Review completed order records.", href: "/trade" },
-      { title: "Trading Fees", description: "Fee schedule will be published before launch.", badge: "Coming soon" }
+      { title: "Trading Fees", description: "Fee schedule and maker/taker tiers will be published before launch.", href: "/products/trading-fees", badge: "Coming soon" }
     ]}
   ]},
   { label: "Futures", groups: [
@@ -101,7 +101,7 @@ const menus: MenuData[] = [
       { title: "BinX Pay", description: "Digital asset payments and transfers.", href: "/products/pay", badge: "Coming soon" },
       { title: "API", description: "Developer API access and documentation.", href: "/products/api", badge: "Coming soon" },
       { title: "Proof of Reserves", description: "Platform transparency and reserve reporting.", href: "/products/proof-of-reserves", badge: "Coming soon" },
-      { title: "Support Center", description: "Get help with your account.", href: "/dashboard" }
+      { title: "Support Center", description: "Get help with your account.", href: "/products/support" }
     ]}
   ]}
 ];
@@ -123,7 +123,7 @@ export function ExchangeNav() {
         <Link href="/trade" className="bx-sidebar-link"><CandlestickChart size={16}/>Spot</Link>
         <Link href="/convert" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
         <details className="bx-sidebar-group"><summary><span><Layers size={16}/>Derivatives</span><ChevronDown size={14}/></summary><div>
-          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><div className="bx-sidebar-unavailable" aria-disabled="true">COIN-M Futures <em>Coming soon</em></div><Link href="/products/options">Options <em>Coming soon</em></Link>
+          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><Link href="/products/coin-m-futures">COIN-M Futures <em>Coming soon</em></Link><Link href="/products/options">Options <em>Coming soon</em></Link>
         </div></details>
         <Link href="/products/trading-bots" className="bx-sidebar-link"><Bot size={16}/>Trading Bots <em>Coming soon</em></Link>
         <div className="bx-sidebar-section-label">GROW</div>
@@ -210,7 +210,7 @@ export function ExchangeNav() {
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
       <div className="bx-mobile-drawer-grid">
-        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link><Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link><Link href="/futures" onClick={() => setMobileOpen(false)}><Layers size={18}/> USDⓈ-M Futures</Link><Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link><Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link><Link href="/convert" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
+        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link><Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link><Link href="/futures" onClick={() => setMobileOpen(false)}><Layers size={18}/> USDⓈ-M Futures</Link><Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link><Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link><Link href="/products/buy-crypto" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link><Link href="/convert" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
       </div>
       <div className="bx-mobile-drawer-section"><span>Products</span>{menus.map(menu => <details key={menu.label}><summary>{menu.label}<ChevronDown size={14}/></summary><div>{menu.groups.flatMap(group => group.items).map(item => item.href ? <Link key={item.title} href={item.href} onClick={() => setMobileOpen(false)}>{item.title}</Link> : <span key={item.title} className="is-unavailable">{item.title} · {item.badge ?? "Coming soon"}</span>)}</div></details>)}</div>
       <div className="bx-mobile-drawer-foot"><Link href="/auth" onClick={() => setMobileOpen(false)}>Log in</Link><Link href="/auth" onClick={() => setMobileOpen(false)}>Create account</Link></div>
