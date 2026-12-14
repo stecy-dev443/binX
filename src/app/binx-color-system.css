@@ -1,173 +1,137 @@
-/* BinX signature colour system — warm graphite, forest and champagne.
-   One semantic palette shared by every route and responsive breakpoint. */
+/* BinX visual system — informed by exchange conventions, with original BinX branding.
+   Layering is neutral-first: midnight canvas, graphite panels, fine separators.
+   Yellow is the single brand accent; green/red are reserved for market direction. */
 :root {
-  color-scheme: dark;
-  --bx-bg: #171B19;
-  --bx-surface: #1E2521;
-  --bx-surface-raised: #252D28;
-  --bx-surface-deep: #121714;
-  --bx-border: #343D36;
-  --bx-border-soft: #2A332D;
-  --bx-text: #EEE9DF;
-  --bx-text-secondary: #C2C2B6;
-  --bx-muted: #92998F;
-  --bx-forest: #315B49;
-  --bx-forest-hover: #3D6C56;
-  --bx-forest-soft: #315B4926;
-  --bx-brass: #C3A875;
-  --bx-brass-soft: #C3A8751C;
-  --bx-terracotta: #C87962;
-  --bx-positive: #35B982;
-  --bx-negative: #D97870;
-  --bg: var(--bx-bg);
-  --panel: var(--bx-surface);
-  --panel-soft: var(--bx-surface-raised);
-  --line: var(--bx-border);
-  --muted: var(--bx-muted);
-  --text: var(--bx-text);
-  --yellow: var(--bx-brass);
-  --green: var(--bx-positive);
-  --red: var(--bx-negative);
+ color-scheme:dark;
+ --bx-bg:#0B0E11;
+ --bx-surface:#15191E;
+ --bx-surface-raised:#1E2329;
+ --bx-surface-deep:#0B0E11;
+ --bx-border:#2B3139;
+ --bx-border-soft:#222830;
+ --bx-text:#EAECEF;
+ --bx-text-secondary:#B7BDC6;
+ --bx-muted:#848E9C;
+ --bx-accent:#F0B90B;
+ --bx-accent-hover:#F8D12F;
+ --bx-accent-soft:#F0B90B18;
+ --bx-positive:#0ECB81;
+ --bx-negative:#F6465D;
+ --bg:var(--bx-bg);
+ --panel:var(--bx-surface);
+ --panel-soft:var(--bx-surface-raised);
+ --line:var(--bx-border);
+ --muted:var(--bx-muted);
+ --text:var(--bx-text);
+ --yellow:var(--bx-accent);
+ --green:var(--bx-positive);
+ --red:var(--bx-negative);
 }
-html, body { background: var(--bx-bg); color: var(--bx-text); }
-body { font-family: Inter, "Helvetica Neue", Arial, sans-serif; }
-::selection { background: var(--bx-forest); color: #fffaf0; }
-a { text-decoration-color: color-mix(in srgb, var(--bx-brass) 45%, transparent); }
-:focus-visible { outline-color: var(--bx-brass); }
+html,body{background:var(--bx-bg);color:var(--bx-text)}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+::selection{background:#F0B90B;color:#181A20}
+:focus-visible{outline:2px solid var(--bx-accent);outline-offset:2px}
+a{color:inherit}
+button{color:inherit}
+input,select{color:var(--bx-text)}
+input::placeholder{color:#707A86}
 
-/* Shared exchange chrome */
-.exchange-shell, .exchange-home, .exchange-page,
-.bx-trade-shell, .bx-account-shell { background: var(--bx-bg); color: var(--bx-text); }
-.exchange-header, .bx-header, .bx-sidebar, .bx-mobile-appbar,
-.bx-bottom-nav, .bx-mobile-nav { background: var(--bx-surface-deep); border-color: var(--bx-border); }
-.exchange-ticker, .exchange-footer, .bx-sidebar-bottom { border-color: var(--bx-border); }
-.exchange-sidebar, .bx-sidebar { border-color: var(--bx-border); }
-.bx-sidebar-link, .bx-sidebar-group>summary { color: #BEC5BB; }
-.bx-sidebar-link:hover, .bx-sidebar-group>summary:hover,
-.bx-sidebar-group[open]>summary { background: var(--bx-surface-raised); color: var(--bx-text); }
-.bx-sidebar-link:hover svg, .bx-sidebar-group>summary:hover svg,
-.bx-sidebar-group>div a:hover { color: var(--bx-brass); }
-.bx-sidebar-group>div a { color: var(--bx-text-secondary); }
-.bx-sidebar-brand>span:last-child>span,
-.bx-mobile-brand>span:last-child>span { color: var(--bx-brass); }
-.bx-sidebar-brand .ex-brand-mark, .ex-brand-mark,
-.exchange-brand-mark, .brand-mark { background: var(--bx-forest); color: #F7F2E8; }
-.exchange-brand > span:last-child > span { color: var(--bx-brass); }
-.bx-sidebar-search, .bx-global-search, .bx-profile-popover,
-.bx-locale-popover { background: var(--bx-surface); border-color: var(--bx-border); }
-.bx-header-tools { color: var(--bx-text-secondary); }
-.bx-header-tools>a:hover, .bx-locale-menu>summary:hover,
-.bx-profile-menu>summary:hover { color: var(--bx-brass); }
-.bx-profile-heading strong, .bx-profile-popover>a:hover,
-.bx-locale-menu>summary:hover { color: var(--bx-brass) !important; }
-.bx-menu-item:hover, .bx-profile-popover>a:hover { background: var(--bx-surface-raised) !important; }
-.bx-mobile-mode { background: var(--bx-surface-raised); }
-.bx-mobile-mode a { color: var(--bx-muted); }
-.bx-mobile-mode a.selected { background: var(--bx-forest); color: #F8F5EC; box-shadow: 0 1px 3px #0005; }
-.bx-mobile-messages i { background: var(--bx-terracotta); border-color: var(--bx-bg); }
-.bx-bottom-nav a { color: var(--bx-muted); }
-.bx-bottom-nav a:hover, .bx-bottom-nav a.is-home { color: var(--bx-brass); }
-.bx-mobile-nav a { color: var(--bx-text-secondary); }
-.bx-mobile-nav a:hover { color: var(--bx-brass); }
-.bx-mobile-drawer { background: var(--bx-surface); border-color: var(--bx-border); }
+/* Header, mega navigation and account surfaces */
+.bx-header,.ex-header,.exchange-header,.bx-mobile-appbar,.bx-bottom-nav,.bx-mobile-nav,
+.bx-sidebar,.exchange-sidebar{background:var(--bx-bg);border-color:var(--bx-border)}
+.bx-top-announcement,.ex-announcement{background:#11161C;border-color:var(--bx-border);color:var(--bx-text-secondary)}
+.bx-sidebar-link,.bx-sidebar-group>summary,.bx-header-tools,.bx-mobile-nav a{color:var(--bx-text-secondary)}
+.bx-sidebar-link:hover,.bx-sidebar-group>summary:hover,.bx-sidebar-group[open]>summary,
+.bx-mobile-nav a:hover{background:var(--bx-surface);color:var(--bx-accent)}
+.bx-sidebar-group>div a{color:var(--bx-text-secondary)}
+.bx-sidebar-group>div a:hover{color:var(--bx-accent)}
+.bx-sidebar-section-label{color:var(--bx-muted)}
+.bx-sidebar-bottom,.bx-sidebar-search,.bx-global-search,.bx-profile-popover,.bx-locale-popover,
+.bx-mobile-drawer{background:var(--bx-surface);border-color:var(--bx-border)}
+.bx-profile-heading,.bx-profile-heading strong{color:var(--bx-text)}
+.bx-profile-popover>a{color:var(--bx-text-secondary)}
+.bx-profile-popover>a:hover,.bx-locale-menu>summary:hover,.bx-header-tools>a:hover{background:var(--bx-surface-raised);color:var(--bx-accent)}
+.bx-sidebar-search input,.bx-global-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--bx-text);font:inherit;font-size:12px}
+.bx-sidebar-search input::placeholder,.bx-global-search input::placeholder{color:var(--bx-muted)}
+.bx-sidebar-search:focus-within,.bx-global-search:focus-within{border-color:var(--bx-accent);box-shadow:0 0 0 2px #F0B90B20}
+.bx-mobile-mode{background:var(--bx-surface)}
+.bx-mobile-mode a{color:var(--bx-muted)}
+.bx-mobile-mode a.selected{background:var(--bx-accent);color:#181A20}
+.bx-bottom-nav a{color:var(--bx-muted)}
+.bx-bottom-nav a:hover,.bx-bottom-nav a.is-home{color:var(--bx-accent)}
+.bx-mobile-drawer-grid a:hover,.bx-mobile-drawer-section details[open]>summary{color:var(--bx-accent)}
 
-/* Primary actions use forest; brass is a deliberate highlight, not a page wash. */
-.ex-register, .exchange-register, .btn-primary,
-.exchange-home .primary-action, .exchange-page .primary-action,
-.exchange-home .ex-register, .exchange-page .ex-register,
-.bx-home-hero-actions .primary-action, .bx-home-hero-actions .ex-register {
-  background: var(--bx-forest) !important;
-  border-color: var(--bx-forest) !important;
-  color: #F8F5EC !important;
+/* Accent discipline: yellow highlights primary actions; it is not a background colour. */
+.ex-register,.exchange-register,.btn-primary,.primary-action,
+.exchange-home .primary-action,.exchange-page .primary-action,
+.bx-home-hero-actions .primary-action,.bx-home-hero-actions .ex-register{
+ background:var(--bx-accent)!important;border-color:var(--bx-accent)!important;color:#181A20!important
 }
-.ex-register:hover, .exchange-register:hover, .btn-primary:hover,
-.exchange-home .primary-action:hover, .exchange-page .primary-action:hover {
-  background: var(--bx-forest-hover) !important;
-  border-color: var(--bx-forest-hover) !important;
+.ex-register:hover,.exchange-register:hover,.btn-primary:hover,.primary-action:hover{
+ background:var(--bx-accent-hover)!important;border-color:var(--bx-accent-hover)!important;color:#181A20!important
 }
-.exchange-login, .btn-ghost, .exchange-home .secondary-action,
-.exchange-page .secondary-action { background: var(--bx-surface-raised); border-color: var(--bx-border); color: var(--bx-text); }
-.ex-eyebrow, .exchange-home>.exchange-container .ex-eyebrow,
-.exchange-page>.exchange-container .ex-eyebrow,
-.exchange-kicker, .eyebrow, .bx-home-section-heading .eyebrow { color: var(--bx-brass); }
-.exchange-home .exchange-hero-copy h1 span, h1 span { color: var(--bx-brass); }
-.exchange-home .exchange-product-icon, .exchange-page .asset-overview-icon,
-.bx-sidebar-status-dot, .bx-sidebar-status-icon {
-  color: var(--bx-brass); background: var(--bx-brass-soft);
+.exchange-login,.btn-ghost,.outline-action,.secondary-action{
+ background:var(--bx-surface-raised);border-color:var(--bx-border);color:var(--bx-text)
 }
-.exchange-home .exchange-product-tag, .exchange-home .exchange-card-link,
-.exchange-page .live-source-pill { color: var(--bx-brass); }
-.exchange-home .exchange-safety, .exchange-page .notice-strip,
-.notice, .pill, .preview-tag { border-color: #746447; background: var(--bx-brass-soft); color: var(--bx-brass); }
-.bx-sidebar a:focus-visible, .bx-header a:focus-visible { outline: 1px solid var(--bx-brass); }
+.ex-eyebrow,.exchange-kicker,.eyebrow,.bx-home-overline,.bx-home-section-heading .eyebrow,
+.exchange-home .ex-eyebrow,.exchange-page .ex-eyebrow{color:var(--bx-accent)}
+.exchange-home .exchange-hero-copy h1 span,h1 span{color:var(--bx-accent)}
+.ex-brand>span:last-child>span,.exchange-brand>span:last-child>span{color:var(--bx-accent)}
+.ex-brand-mark,.exchange-brand-mark,.brand-mark{background:var(--bx-accent);color:#181A20}
+.ex-dot,.ticker-live-dot{background:var(--bx-accent);box-shadow:none}
+.pill,.notice,.preview-tag,.market-overview-badge,.bx-home-wrap .bx-home-overline{
+ color:var(--bx-accent);background:var(--bx-accent-soft);border-color:#F0B90B40
+}
 
-/* Cards, tables, panels and forms across Home, Markets, Rewards, Assets and Trade */
-.market-card, .feature, .market-stat, .terminal-chart-card, .order-panel,
-.markets-table-card, .activity-preview, .bx-rewards-user,
-.bx-rewards-status-grid article, .bx-reward-area-grid article,
-.bx-vouchers-empty, .bx-home-hero-panel, .bx-home-market-card,
-.bx-home-service-card, .bx-home-feature-card, .asset-overview-card,
-.bx-account-shell .market-card {
-  background: var(--bx-surface);
-  border-color: var(--bx-border);
+/* Cards and layered workspaces */
+.market-card,.feature,.market-stat,.terminal-chart-card,.order-panel,.markets-table-card,
+.activity-preview,.asset-overview-card,.bx-home-hero-panel,.bx-home-market-card,
+.bx-home-service-card,.bx-home-feature-card,.bx-rewards-user,.bx-rewards-status-grid article,
+.bx-reward-area-grid article,.bx-vouchers-empty{
+ background:var(--bx-surface);border-color:var(--bx-border);box-shadow:none
 }
-.market-stat, .terminal-chart-card, .order-panel, .markets-table-card,
-.activity-preview, .bx-rewards-status-grid article,
-.bx-reward-area-grid article, .bx-vouchers-empty { border-color: var(--bx-border-soft); }
-.market-stat strong, .terminal-pair-select strong,
-.bx-rewards-user strong, .bx-vouchers-empty strong { color: var(--bx-text); }
-.market-stat>span, .market-stat small, .muted,
-.market-table th, .market-stat em { color: var(--bx-muted); }
-.terminal-market-head, .chart-toolbar, .chart-source-note,
-.market-tabs, .market-table td, .table-footnote,
-.order-panel-divider, .market-head, .pair, .footer { border-color: var(--bx-border); }
-.chart-frame, .trade-side-switch, .order-field, .markets-search {
-  background: var(--bx-surface-deep); border-color: var(--bx-border);
+.exchange-home,.exchange-page,.exchange-shell,.bx-account-shell,.bx-home-wrap{background:var(--bx-bg);color:var(--bx-text)}
+.exchange-hero-market,.exchange-home .exchange-hero-market{background:var(--bx-surface);border-color:var(--bx-border);box-shadow:none}
+.market-head,.market-stat,.terminal-market-head,.chart-toolbar,.market-tabs,
+.market-table td,.table-footnote,.order-panel-divider,.market-head,.pair,.footer,
+.exchange-ticker,.exchange-footer{border-color:var(--bx-border-soft)}
+.market-stat strong,.terminal-pair-select strong,.bx-rewards-user strong,
+.bx-vouchers-empty strong,.exchange-page h2,.exchange-home h2{color:var(--bx-text)}
+.market-stat>span,.market-stat small,.muted,.market-table th,.market-stat em{color:var(--bx-muted)}
+.chart-frame,.trade-side-switch,.order-field,.markets-search,.market-search,
+.bx-home-search{background:#0B0E11;border-color:var(--bx-border)}
+.chart-timeframes button:hover,.chart-timeframes button.selected,.order-type-tabs button.selected,
+.market-tabs button.selected{color:var(--bx-accent)}
+.chart-timeframes button.selected,.market-tabs button.selected{border-color:var(--bx-accent)}
+.market-table tbody tr:hover,.market-table tbody tr.row-selected{background:#F0B90B0D}
+.coin-icon,.table-coin,.terminal-coin,.feature-icon{background:var(--bx-surface-raised);color:var(--bx-accent)}
+.positive,.market-up,.price small{color:var(--bx-positive)!important}
+.negative,.market-down{color:var(--bx-negative)!important}
+.trade-side-switch button.buy-active{background:#0ECB811A;color:var(--bx-positive)}
+.trade-side-switch button.sell-active{background:#F6465D1A;color:var(--bx-negative)}
+.place-order-disabled.buy{background:var(--bx-positive)}
+.place-order-disabled.sell{background:var(--bx-negative)}
+.order-disabled-note{color:var(--bx-muted)}
+.exchange-home .exchange-safety,.exchange-page .notice-strip,.notice-strip{
+ background:#15191E;border-color:var(--bx-border);color:var(--bx-text-secondary)
 }
-.chart-timeframes button:hover, .chart-timeframes button.selected,
-.order-type-tabs button.selected, .market-tabs button.selected { color: var(--bx-brass); }
-.chart-timeframes button.selected, .market-tabs button.selected { border-color: var(--bx-brass); }
-.market-table tbody tr:hover, .market-table tbody tr.row-selected { background: var(--bx-brass-soft); }
-.coin-icon, .table-coin, .terminal-coin { background: var(--bx-surface-raised); color: var(--bx-brass); }
-.positive, .price small { color: var(--bx-positive) !important; }
-.negative { color: var(--bx-negative) !important; }
-.trade-side-switch button.buy-active { background: #35B98220; color: var(--bx-positive); }
-.trade-side-switch button.sell-active { background: #D9787020; color: var(--bx-negative); }
-.place-order-disabled.buy { background: var(--bx-positive); }
-.place-order-disabled.sell { background: var(--bx-negative); }
-.order-disabled-note { color: var(--bx-brass); }
-.market-overview-badge { border-color: #315B49; background: #315B491A; }
-.exchange-home .exchange-trust svg, .exchange-page .notice-strip svg { color: var(--bx-brass); }
+.exchange-home .exchange-safety svg,.exchange-page .notice-strip svg{color:var(--bx-accent)}
 
-/* Rewards should feel crafted and tactile, not neon or metallic-gold overload. */
-.bx-rewards-avatar { background: var(--bx-forest); color: #F8F5EC; }
-.bx-rewards-banner {
-  border-color: #526B58;
-  background: linear-gradient(115deg, #24382E 0%, #1D2922 58%, #282B24 100%);
-}
-.bx-rewards-banner-kicker, .bx-rewards-section-head>svg,
-.bx-reward-area-icon, .bx-rewards-user>a, .bx-vouchers-empty>svg,
-.bx-vouchers-empty a { color: var(--bx-brass); }
-.bx-rewards-banner-copy>a { background: var(--bx-forest); color: #F8F5EC; }
-.bx-rewards-orbit { border-color: #C3A87555; }
-.bx-rewards-gift { background: linear-gradient(145deg, #D4BD91, #9E8454); color: #25251F; }
-.bx-rewards-spark { color: var(--bx-brass); }
-.bx-reward-area-icon { background: var(--bx-brass-soft); }
-.bx-reward-area-status { color: var(--bx-brass); }
-
-/* Homepage legacy and mobile-first blocks */
-.bx-home-wrap { color: var(--bx-text); }
-.bx-home-wrap .bx-home-promo-card,
-.bx-home-wrap .bx-promo-card { border-color: var(--bx-border); }
-.bx-home-wrap .bx-home-section-heading h2,
-.bx-home-wrap h2, .exchange-home h2, .exchange-page h2 { color: var(--bx-text); }
-.exchange-home .market-card, .exchange-page .market-card { box-shadow: 0 18px 55px #0004; }
-.bx-top-announcement { background: var(--bx-surface-deep); border-color: var(--bx-border); }
-
-/* Keep responsive layouts on the same palette at every breakpoint. */
-@media (max-width: 760px) {
-  body { background: var(--bx-bg); color: var(--bx-text); }
-  .bx-mobile-appbar, .bx-header { background: var(--bx-surface-deep); }
-  .bx-global-search { background: var(--bx-surface); color: var(--bx-muted); }
-  .bx-bottom-nav { background: var(--bx-surface-deep); border-color: var(--bx-border); }
+/* Rewards Hub: neutral cards, yellow accents only where they aid navigation. */
+.bx-rewards-avatar{background:var(--bx-accent);color:#181A20}
+.bx-rewards-banner{background:linear-gradient(110deg,#1B2027,#15191E 65%,#20252B);border-color:var(--bx-border)}
+.bx-rewards-banner-kicker,.bx-rewards-section-head>svg,.bx-reward-area-icon,
+.bx-rewards-user>a,.bx-vouchers-empty>svg,.bx-vouchers-empty a,
+.bx-reward-area-status,.bx-reward-area-link{color:var(--bx-accent)}
+.bx-rewards-banner-copy>a{background:var(--bx-accent);color:#181A20}
+.bx-rewards-orbit{border-color:#F0B90B35}
+.bx-rewards-gift{background:linear-gradient(145deg,#F8D12F,#D9A900);color:#181A20}
+.bx-rewards-spark{color:var(--bx-accent)}
+.bx-reward-area-icon{background:var(--bx-accent-soft)}
+.bx-home-wrap .bx-home-promo-card,.bx-home-wrap .bx-promo-card{border-color:var(--bx-border)}
+.bx-top-announcement{background:#11161C;border-color:var(--bx-border)}
+@media(max-width:760px){
+ body,.exchange-home,.exchange-page{background:var(--bx-bg);color:var(--bx-text)}
+ .bx-mobile-appbar,.bx-header,.bx-bottom-nav{background:var(--bx-bg);border-color:var(--bx-border)}
+ .bx-global-search{background:var(--bx-surface)}
 }
