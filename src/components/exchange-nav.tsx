@@ -129,7 +129,7 @@ export function ExchangeNav() {
         <Link href="/trade" className="bx-sidebar-link"><CandlestickChart size={16}/>Spot</Link>
         <Link href="/convert" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
         <details className="bx-sidebar-group"><summary><span><Layers size={16}/>Derivatives</span><ChevronDown size={14}/></summary><div>
-          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><Link href="/futures">COIN-M Futures <em>Preview</em></Link><Link href="/trade">Options <em>Preview</em></Link>
+          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><div className="bx-sidebar-unavailable" aria-disabled="true">COIN-M Futures <em>Coming soon</em></div><Link href="/trade">Options <em>Preview</em></Link>
         </div></details>
         <Link href="/trade" className="bx-sidebar-link"><Bot size={16}/>Trading Bots <em>Preview</em></Link>
         <div className="bx-sidebar-section-label">GROW</div>
