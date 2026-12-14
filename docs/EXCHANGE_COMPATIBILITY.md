@@ -49,3 +49,4 @@ Keep the exchange on a protected Preview deployment. Do not enable order submiss
 - USDⓈ-M Futures navigation now opens the dedicated preview workspace. COIN-M and Options remain unavailable products and must not be represented as active.
 - Corrected Spot depth stream parsing to consume Binance's documented `b` (bids) and `a` (asks) payload fields; the earlier parser expected non-existent `bids` and `asks` fields.
 - Both workspaces keep order submission disabled. Public Binance order-book/trade data is never described as BinX liquidity or customer activity.
+- Expanded market discovery with All, Favorites, Hot (top quote-volume view), Gainers, Losers and 24h Volume filters; favorite pairs persist in the browser. No unsupported market-cap or listing metrics are fabricated.
