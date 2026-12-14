@@ -63,7 +63,7 @@ export async function POST(request: NextRequest) {
         p_checkout_request_id: stk.checkoutRequestId
       });
       if (attachError) {
-        return NextResponse.json({ error: "Daraja accepted the request but the reference could not be saved. Contact support; do not retry this deposit." }, { status: 503 });
+        return NextResponse.json({ error: "Daraja accepted the request but the reference could not be saved. Contact support; do not retry this deposit.", depositIntentId: intentId }, { status: 503 });
       }
       return NextResponse.json({
         depositIntentId: intentId,

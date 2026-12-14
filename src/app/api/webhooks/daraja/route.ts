@@ -38,17 +38,25 @@ export async function POST(request: NextRequest) {
     // Unknown callbacks are acknowledged but never create or credit a deposit.
     if (error || !intent) return acknowledgement();
 
-    await admin.from("deposit_intents").update({
+    const { error: callbackSaveError } = await admin.from("deposit_intents").update({
       callback_received_at: new Date().toISOString(),
       provider_result_code: String(callback?.ResultCode ?? "unknown")
     }).eq("id", intent.id);
+    if (callbackSaveError) return NextResponse.json({ error: "Callback could not be durably recorded." }, { status: 503 });
 
-    if (Number(callback?.ResultCode) !== 0) {
-      await admin.rpc("fail_deposit_intent", {
+    // The callback result is a notification only. Query Daraja for the saved
+    // CheckoutRequestID before accepting success or failure as authoritative.
+    const status = await queryStkPush(checkoutId);
+    if (status.responseCode !== "0" || status.resultCode === null) {
+      return NextResponse.json({ error: "Provider status verification is temporarily unavailable." }, { status: 503 });
+    }
+    if (status.resultCode !== "0") {
+      const { error: failError } = await admin.rpc("fail_deposit_intent", {
         p_deposit_intent_id: intent.id,
-        p_reason: callback?.ResultDesc ?? "M-Pesa payment was not completed",
-        p_result_code: String(callback?.ResultCode ?? "unknown")
+        p_reason: status.resultDescription ?? "Provider query did not confirm payment",
+        p_result_code: status.resultCode
       });
+      if (failError) return NextResponse.json({ error: "Failed payment status could not be recorded." }, { status: 503 });
       return acknowledgement();
     }
 
@@ -62,25 +70,9 @@ export async function POST(request: NextRequest) {
         amountMinor !== Number(intent.requested_amount_minor) ||
         phoneNumber !== intent.phone_number ||
         !receiptNumber) {
-      await admin.rpc("fail_deposit_intent", {
-        p_deposit_intent_id: intent.id,
-        p_reason: "Callback metadata did not match the stored deposit intent",
-        p_result_code: "metadata_mismatch"
-      });
-      return acknowledgement();
-    }
-
-    const status = await queryStkPush(checkoutId);
-    if (status.responseCode !== "0") {
-      return NextResponse.json({ error: "Provider status verification is temporarily unavailable." }, { status: 503 });
-    }
-    if (status.resultCode !== "0") {
-      await admin.rpc("fail_deposit_intent", {
-        p_deposit_intent_id: intent.id,
-        p_reason: status.resultDescription ?? "Provider query did not confirm payment",
-        p_result_code: status.resultCode ?? "unconfirmed"
-      });
-      return acknowledgement();
+      // Do not let an unauthenticated callback mark a real deposit failed.
+      // Keep it pending for manual reconciliation and never credit it.
+      return NextResponse.json({ error: "Callback metadata mismatch; manual reconciliation required." }, { status: 503 });
     }
 
     const { error: postingError } = await admin.rpc("record_verified_deposit", {
