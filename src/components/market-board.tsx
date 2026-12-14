@@ -51,7 +51,8 @@ export function MarketBoard(){
     if(category==="Favorites")list=list.filter(m=>favorites.includes(m.symbol));
     if(category==="Gainers")list=list.filter(m=>Number(m.changePercent)>0).sort((a,b)=>Number(b.changePercent)-Number(a.changePercent));
     else if(category==="Losers")list=list.filter(m=>Number(m.changePercent)<0).sort((a,b)=>Number(a.changePercent)-Number(b.changePercent));
-    else if(category==="Hot"||category==="24h Vol")list=list.slice().sort((a,b)=>Number(b.quoteVolume??0)-Number(a.quoteVolume??0));
+    else if(category==="Hot")list=list.slice().sort((a,b)=>Number(b.quoteVolume??0)-Number(a.quoteVolume??0)).slice(0,5);
+    else if(category==="24h Vol")list=list.slice().sort((a,b)=>Number(b.quoteVolume??0)-Number(a.quoteVolume??0));
     return list;
   },[data,query,category,favorites]);
 
