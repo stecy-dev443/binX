@@ -239,3 +239,34 @@ h2 { font-size: 28px; letter-spacing: -1px; margin: 9px 0 0; }
 
 .favorite-toggle { vertical-align: middle; margin-right: 9px; border: 0; background: transparent; color: #77838e; padding: 5px; cursor: pointer; }
 .favorite-toggle:hover { color: #f0b90b; }
+
+
+/* Live public Binance market depth and tape */
+.depth-status { display:inline-flex; align-items:center; gap:5px; color:#929ca6; font-size:8px; font-weight:700; letter-spacing:.3px; white-space:nowrap; }
+.depth-status.live { color:#0ecb81; }
+.depth-status.reconnecting,.depth-status.error { color:#e0ad4c; }
+.depth-status-dot { width:6px; height:6px; display:inline-block; border-radius:50%; background:#0ecb81; }
+.depth-status.reconnecting .depth-status-dot,.depth-status.error .depth-status-dot { background:#e0ad4c; }
+.depth-columns,.recent-trades-head { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 0 7px; color:#737e88; font-size:9px; }
+.depth-columns span:last-child,.recent-trades-head span:nth-child(n+2) { text-align:right; }
+.depth-side { display:flex; flex-direction:column; gap:2px; }
+.depth-row { min-height:22px; display:grid; grid-template-columns:1fr 1fr; align-items:center; gap:8px; padding:3px 7px; border-radius:3px; position:relative; overflow:hidden; font-variant-numeric:tabular-nums; }
+.depth-row strong { font-size:10px; font-weight:600; }
+.depth-row span { text-align:right; color:#a9b1ba; font-size:9px; }
+.depth-side.asks .depth-row strong { color:#f6465d; }
+.depth-side.bids .depth-row strong { color:#0ecb81; }
+.depth-side.asks .depth-row { background:linear-gradient(90deg,transparent 55%,#f6465d0d); }
+.depth-side.bids .depth-row { background:linear-gradient(90deg,transparent 55%,#0ecb810d); }
+.depth-spread { display:flex; justify-content:center; align-items:center; gap:8px; padding:8px 0; margin:4px 0; border-top:1px solid #252d34; border-bottom:1px solid #252d34; }
+.depth-spread strong { font-size:13px; }
+.depth-spread span { color:#77838e; font-size:9px; }
+.depth-loading { text-align:center; padding:13px 4px; color:#737e88; font-size:9px; }
+.recent-trades-heading { margin-top:2px; }
+.recent-trades-head { grid-template-columns:1fr 1fr 62px; padding-top:10px; }
+.recent-trades-list { display:flex; flex-direction:column; gap:2px; }
+.recent-trade-row { display:grid; grid-template-columns:1fr 1fr 62px; align-items:center; gap:8px; padding:5px 0; font-variant-numeric:tabular-nums; }
+.recent-trade-row strong { font-size:9px; }
+.recent-trade-row span,.recent-trade-row time { color:#a9b1ba; font-size:9px; text-align:right; }
+@media (max-width:850px) {
+  .order-panel { display:block; }
+}
