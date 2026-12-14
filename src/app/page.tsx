@@ -1,6 +1,6 @@
 import Link from "next/link";
 import {
-  ArrowRight, ArrowUpRight, ChartNoAxesCombined, Gift, Sparkles,
+  ArrowRight, ArrowUpRight, ChartNoAxesCombined, Gift, Sparkles, CandlestickChart, WalletCards, Layers, ArrowLeftRight,
   ShieldCheck, GraduationCap, Rocket, Flame
 } from "lucide-react";
 import { ExchangeFooter } from "@/components/exchange-nav";
@@ -33,6 +33,18 @@ export default function Home() {
           <div className="bx-welcome-coin bx-coin-main">B<span>X</span></div>
           <div className="bx-welcome-float bx-float-top"><span>MARKET DISCOVERY</span><strong>Find your next focus</strong></div>
           <div className="bx-welcome-float bx-float-bottom"><Sparkles size={15}/><span>Built around your journey</span></div>
+        </div>
+      </section>
+
+      <section className="bx-welcome-shortcuts" aria-label="Quick access">
+        <div className="bx-welcome-shortcuts-head"><span className="bx-home-overline">QUICK ACCESS</span><span>Jump straight into BinX</span></div>
+        <div className="bx-welcome-shortcuts-grid">
+          <Link href="/markets"><span><ChartNoAxesCombined size={19}/></span><strong>Markets</strong><small>Explore assets</small></Link>
+          <Link href="/trade"><span><CandlestickChart size={19}/></span><strong>Spot</strong><small>Trading workspace</small></Link>
+          <Link href="/futures"><span><Layers size={19}/></span><strong>Futures</strong><small>Perpetual preview</small></Link>
+          <Link href="/assets"><span><WalletCards size={19}/></span><strong>Wallet</strong><small>Assets overview</small></Link>
+          <Link href="/convert"><span><ArrowLeftRight size={19}/></span><strong>Convert</strong><small>Conversion preview</small></Link>
+          <Link href="/rewards"><span><Gift size={19}/></span><strong>Rewards</strong><small>Campaign hub</small></Link>
         </div>
       </section>
 
