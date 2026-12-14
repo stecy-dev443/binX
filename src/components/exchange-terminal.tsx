@@ -56,6 +56,8 @@ export function ExchangeTerminal() {
         const payload = await response.json() as MarketResponse;
         if (!active) return;
         setMarkets(payload.markets);
+        const requestedSymbol = new URLSearchParams(window.location.search).get("symbol")?.toUpperCase();
+        if (requestedSymbol && payload.markets.some((item) => item.symbol === requestedSymbol)) setSymbol(requestedSymbol);
         setSource(payload.source);
         setSourceTime(payload.fetchedAt);
         setFeedError(false);
