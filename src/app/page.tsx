@@ -1,7 +1,7 @@
 import Link from "next/link";
 import {
   ArrowRight, ArrowUpRight, ChartNoAxesCombined, Gift, Sparkles,
-  ShieldCheck, Compass, GraduationCap, Newspaper, Rocket, Flame
+  ShieldCheck, GraduationCap, Rocket, Flame
 } from "lucide-react";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import { MarketPulse } from "@/components/market-pulse";
@@ -55,7 +55,7 @@ export default function Home() {
       </section>
 
       <section className="bx-home-market-section bx-welcome-markets">
-        <div className="bx-welcome-section-head"><div><span className="bx-home-overline">A LOOK AT THE MARKET</span><h2>What's moving today?</h2><p>Explore selected crypto market references and follow the assets you care about.</p></div><Link href="/markets">View all markets <ArrowUpRight size={14}/></Link></div>
+        <div className="bx-welcome-section-head"><div><span className="bx-home-overline">A LOOK AT THE MARKET</span><h2>What&apos;s moving today?</h2><p>Explore selected crypto market references and follow the assets you care about.</p></div><Link href="/markets">View all markets <ArrowUpRight size={14}/></Link></div>
         <div className="bx-home-section-heading"><span>FEATURED ASSETS</span><span>LAST PRICE / 24H CHANGE</span></div>
         <MarketPulse/>
         <div className="bx-home-data-disclaimer">External public market references · Not BinX customer liquidity or executable quotes.</div>
@@ -63,7 +63,7 @@ export default function Home() {
 
       <section className="bx-welcome-bottom">
         <div className="bx-welcome-bottom-icon"><Rocket size={21}/></div>
-        <div><span className="bx-home-overline">THE BINX JOURNEY</span><h2>We're building what's next.</h2><p>BinX is currently in development preview. We'll clearly announce products and campaigns as they become available. Trading, deposits, withdrawals and reward issuance are not yet enabled.</p></div>
+        <div><span className="bx-home-overline">THE BINX JOURNEY</span><h2>We&apos;re building what&apos;s next.</h2><p>BinX is currently in development preview. We&apos;ll clearly announce products and campaigns as they become available. Trading, deposits, withdrawals and reward issuance are not yet enabled.</p></div>
         <Link href="/dashboard">Platform status <ArrowUpRight size={14}/></Link>
       </section>
     </div>
