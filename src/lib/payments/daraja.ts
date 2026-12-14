@@ -1,0 +1,186 @@
+type DarajaEnvironment = "sandbox" | "production";
+
+type DarajaConfig = {
+  environment: DarajaEnvironment;
+  baseUrl: string;
+  consumerKey: string;
+  consumerSecret: string;
+  shortcode: string;
+  passkey: string;
+  callbackUrl: string;
+};
+
+type TokenResponse = { access_token?: string; expires_in?: string };
+
+let tokenCache: { token: string; expiresAt: number; baseUrl: string } | null = null;
+
+function getConfig(): DarajaConfig {
+  const environment = (process.env.DARAJA_ENVIRONMENT ?? "sandbox") as DarajaEnvironment;
+  if (environment !== "sandbox" && environment !== "production") {
+    throw new Error("DARAJA_ENVIRONMENT must be sandbox or production.");
+  }
+  const consumerKey = process.env.DARAJA_CONSUMER_KEY;
+  const consumerSecret = process.env.DARAJA_CONSUMER_SECRET;
+  const shortcode = process.env.DARAJA_SHORTCODE;
+  const passkey = process.env.DARAJA_PASSKEY;
+  const callbackUrl = process.env.DARAJA_CALLBACK_URL;
+  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackUrl) {
+    throw new Error("Daraja is not configured. Add the required server-side credentials and HTTPS callback URL.");
+  }
+  const callback = new URL(callbackUrl);
+  if (callback.protocol !== "https:" || callback.hostname === "localhost" || callback.hostname === "127.0.0.1") {
+    throw new Error("Daraja callback URL must be a public HTTPS endpoint.");
+  }
+  return {
+    environment,
+    baseUrl: environment === "production" ? "https://api.safaricom.co.ke" : "https://sandbox.safaricom.co.ke",
+    consumerKey,
+    consumerSecret,
+    shortcode,
+    passkey,
+    callbackUrl
+  };
+}
+
+export function formatDarajaTimestamp(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+  const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+  return values.year + values.month + values.day + values.hour + values.minute + values.second;
+}
+
+export function buildStkPassword(shortcode: string, passkey: string, timestamp: string): string {
+  return Buffer.from(shortcode + passkey + timestamp, "utf8").toString("base64");
+}
+
+async function getAccessToken(config: DarajaConfig): Promise<string> {
+  if (tokenCache && tokenCache.baseUrl === config.baseUrl && tokenCache.expiresAt > Date.now() + 60_000) {
+    return tokenCache.token;
+  }
+  const credentials = Buffer.from(config.consumerKey + ":" + config.consumerSecret, "utf8").toString("base64");
+  const response = await fetch(config.baseUrl + "/oauth/v1/generate?grant_type=client_credentials", {
+    headers: { Authorization: "Basic " + credentials },
+    cache: "no-store",
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error("Daraja OAuth authentication failed.");
+  const payload = await response.json() as TokenResponse;
+  if (!payload.access_token) throw new Error("Daraja did not return an access token.");
+  const lifetime = Math.max(60, Number(payload.expires_in ?? 3600));
+  tokenCache = { token: payload.access_token, expiresAt: Date.now() + lifetime * 1000, baseUrl: config.baseUrl };
+  return payload.access_token;
+}
+
+function validateStkInput(input: {
+  phoneNumber: string;
+  amountKes: number;
+  accountReference: string;
+  transactionDesc: string;
+}) {
+  if (!/^254(?:7|1)\d{8}$/.test(input.phoneNumber)) {
+    throw new Error("Phone number must use Kenyan international format, for example 2547XXXXXXXX.");
+  }
+  if (!Number.isSafeInteger(input.amountKes) || input.amountKes < 1) {
+    throw new Error("M-Pesa STK amount must be a positive whole number of KES.");
+  }
+  if (!/^[A-Za-z0-9_-]{1,12}$/.test(input.accountReference)) {
+    throw new Error("Account reference must be 1–12 letters, numbers, underscores or hyphens.");
+  }
+  if (!/^[A-Za-z0-9 ._-]{1,13}$/.test(input.transactionDesc)) {
+    throw new Error("Transaction description must be 1–13 safe characters.");
+  }
+}
+
+type StkPushResponse = {
+  ResponseCode?: string;
+  ResponseDescription?: string;
+  MerchantRequestID?: string;
+  CheckoutRequestID?: string;
+  CustomerMessage?: string;
+};
+
+export async function initiateStkPush(input: {
+  phoneNumber: string;
+  amountKes: number;
+  accountReference: string;
+  transactionDesc: string;
+}): Promise<{ merchantRequestId: string; checkoutRequestId: string; customerMessage: string }> {
+  validateStkInput(input);
+  const config = getConfig();
+  const timestamp = formatDarajaTimestamp();
+  const token = await getAccessToken(config);
+  const payload = {
+    BusinessShortCode: config.shortcode,
+    Password: buildStkPassword(config.shortcode, config.passkey, timestamp),
+    Timestamp: timestamp,
+    TransactionType: "CustomerPayBillOnline",
+    Amount: input.amountKes,
+    PartyA: input.phoneNumber,
+    PartyB: config.shortcode,
+    PhoneNumber: input.phoneNumber,
+    CallBackURL: config.callbackUrl,
+    AccountReference: input.accountReference,
+    TransactionDesc: input.transactionDesc
+  };
+  const response = await fetch(config.baseUrl + "/mpesa/stkpush/v1/processrequest", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+    cache: "no-store",
+    signal: AbortSignal.timeout(12_000)
+  });
+  const result = await response.json() as StkPushResponse;
+  if (!response.ok || result.ResponseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
+    throw new Error("Daraja did not accept the STK Push request. No customer balance has been credited.");
+  }
+  return {
+    merchantRequestId: result.MerchantRequestID,
+    checkoutRequestId: result.CheckoutRequestID,
+    customerMessage: result.CustomerMessage ?? "STK Push request accepted; payment is still pending."
+  };
+}
+
+export async function queryStkPush(checkoutRequestId: string): Promise<{
+  responseCode: string | null;
+  responseDescription: string | null;
+  resultCode: string | null;
+  resultDescription: string | null;
+}> {
+  if (!/^.{5,128}$/.test(checkoutRequestId)) throw new Error("Invalid CheckoutRequestID.");
+  const config = getConfig();
+  const timestamp = formatDarajaTimestamp();
+  const token = await getAccessToken(config);
+  const response = await fetch(config.baseUrl + "/mpesa/stkpushquery/v1/query", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      BusinessShortCode: config.shortcode,
+      Password: buildStkPassword(config.shortcode, config.passkey, timestamp),
+      Timestamp: timestamp,
+      CheckoutRequestID: checkoutRequestId
+    }),
+    cache: "no-store",
+    signal: AbortSignal.timeout(12_000)
+  });
+  const result = await response.json() as {
+    ResponseCode?: string;
+    ResponseDescription?: string;
+    ResultCode?: string;
+    ResultDesc?: string;
+  };
+  if (!response.ok) throw new Error("Daraja STK status query failed.");
+  return {
+    responseCode: result.ResponseCode ?? null,
+    responseDescription: result.ResponseDescription ?? null,
+    resultCode: result.ResultCode ?? null,
+    resultDescription: result.ResultDesc ?? null
+  };
+}
