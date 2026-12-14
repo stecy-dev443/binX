@@ -63,3 +63,8 @@ See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY
 - Withdrawal requests reserve funds atomically; rejection releases the reservation.
 - A payout is complete only after provider confirmation and reconciliation.
 - Administrative actions are attributable and audited.
+
+
+## Exchange compatibility
+
+See [Exchange Compatibility and Release Gates](docs/EXCHANGE_COMPATIBILITY.md) for the current market-data capabilities, explicit non-implemented trading components, validation evidence, and production blockers.
