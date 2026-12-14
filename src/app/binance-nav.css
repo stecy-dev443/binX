@@ -443,3 +443,15 @@ body { padding-bottom: 132px !important; }
 @media (prefers-reduced-motion:reduce) {
   .bx-bottom-nav,.bx-bottom-nav a { transition:none !important; }
 }
+
+
+/* Full desktop product navigation — persistent Binance-style discovery bar */
+.bx-product-nav{margin-left:232px;width:calc(100% - 232px);min-height:42px;display:flex;align-items:stretch;padding:0 24px;border-bottom:1px solid #292d34;background:#11151a;position:relative;z-index:29;gap:4px}
+.bx-product-nav .bx-nav-menu{height:42px}
+.bx-product-nav .bx-nav-menu>summary{padding:0 12px;font-size:12px}
+.bx-product-nav .bx-mega-menu{top:100%;left:0;width:min(620px,calc(100vw - 270px));grid-template-columns:repeat(2,minmax(0,1fr));}
+.bx-product-nav .bx-menu-item{padding:11px 10px 10px;min-height:64px}
+.bx-product-nav .bx-menu-item-title{padding-right:70px}
+.bx-product-nav .bx-menu-item-desc{display:block}
+@media(max-width:1050px){.bx-product-nav{padding:0 12px}.bx-product-nav .bx-nav-menu>summary{padding:0 8px;font-size:11px}}
+@media(max-width:760px){.bx-product-nav{display:none}}
