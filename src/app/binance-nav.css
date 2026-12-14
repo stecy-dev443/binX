@@ -393,3 +393,53 @@ body { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
  .market-card:hover,.bx-home-market-card:hover,.bx-home-service-card:hover,.bx-home-feature-card:hover,
  .asset-action-grid article:hover,.bx-reward-area-grid article:hover {transform:none}
 }
+
+
+/* Floating global dock: persistent above scrolling content on every viewport. */
+body { padding-bottom: 132px !important; }
+.bx-bottom-nav {
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(20px, env(safe-area-inset-bottom)) !important;
+  transform: translateX(-50%) !important;
+  z-index: 999 !important;
+  display: grid !important;
+  grid-template-columns: repeat(5,minmax(76px,1fr));
+  width: min(560px,calc(100% - 40px)) !important;
+  height: 68px !important;
+  padding: 7px 10px !important;
+  border: 1px solid rgba(132,142,156,.35) !important;
+  border-radius: 18px !important;
+  background: rgba(21,25,30,.88) !important;
+  box-shadow: 0 12px 44px rgba(0,0,0,.48),0 2px 10px rgba(0,0,0,.25) !important;
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+.bx-bottom-nav a { border-radius: 12px; }
+.bx-bottom-nav a:hover { background:rgba(255,255,255,.045); }
+.bx-bottom-nav a.is-active { background:color-mix(in srgb,var(--bx-accent) 11%,transparent); }
+@media (min-width:761px) {
+  .bx-bottom-nav { width:min(560px,calc(100% - 48px)) !important; }
+}
+@media (max-width:760px) {
+  body { padding-bottom:calc(116px + env(safe-area-inset-bottom)) !important; }
+  .bx-bottom-nav {
+    left:50% !important;
+    right:auto !important;
+    bottom:max(14px,env(safe-area-inset-bottom)) !important;
+    transform:translateX(-50%) !important;
+    width:calc(100% - 28px) !important;
+    max-width:480px;
+    height:66px !important;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    padding:6px 7px !important;
+    border:1px solid rgba(132,142,156,.38) !important;
+    border-radius:17px !important;
+  }
+  .bx-bottom-nav a { gap:4px;font-size:9px; }
+  .bx-bottom-nav svg { width:19px;height:19px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .bx-bottom-nav,.bx-bottom-nav a { transition:none !important; }
+}
