@@ -1,4 +1,3 @@
-begin;
 create extension if not exists pgtap with schema extensions;
 select plan(1);
 
@@ -117,4 +116,3 @@ $$;
 
 select pass('KES deposit, idempotency, withdrawal reservation, admin review and payout ledger reconcile');
 select * from finish();
-rollback;

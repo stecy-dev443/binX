@@ -29,3 +29,6 @@ jobs:
       - run: supabase db reset --no-seed
       - run: supabase test db
       - run: npm run build
+      - name: Stop local Supabase stack
+        if: always()
+        run: supabase stop --no-backup || true
