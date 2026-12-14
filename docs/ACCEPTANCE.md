@@ -30,6 +30,7 @@
 - [x] Supabase security, performance and health checks queried after migration; informational findings recorded for follow-up.
 - [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`.
 - [x] Initial Git-triggered production-target deployment reached READY; SSO protection is enabled for default Vercel domains. This is not a public production launch.
+- [x] Added `vercel.json` to disable automatic Git deployments from `main`; non-main branches can still create previews.
 - [x] Supabase project URL and publishable key configured as Vercel environment variables for Preview, Production and Development.
 
 ## Database and provider integration — outstanding
