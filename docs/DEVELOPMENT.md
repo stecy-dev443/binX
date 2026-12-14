@@ -23,3 +23,15 @@
 ## Current limitations
 
 This workspace has repository access but no confirmed BinX Supabase project reference, Daraja sandbox credentials, exchange-rate provider contract, KYC vendor, custody partner or regulatory approvals. No real-money operation is enabled.
+
+
+## Additional milestones — 2026-12-14
+
+- Added email/password auth, confirmation callback, session refresh and protected customer dashboard.
+- Added public Binance 24-hour crypto ticker and daily reference FX pair endpoint.
+- Added exact integer minor-unit money conversion and ledger arithmetic tests.
+- Added Daraja sandbox-first OAuth, STK Push and STK Query adapter; production mode requires an explicit live-enable switch.
+- Added wallet account creation, balance read and withdrawal reservation/review/completion database routines.
+- Added MFA/AAL2-protected admin withdrawal queue and TOTP enrollment page.
+- GitHub Actions has passed TypeScript, deterministic finance tests, lint and Next.js production build on the application baseline.
+- No BinX Supabase project is currently connected; migrations and live integrations remain untested against a database.
