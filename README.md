@@ -16,7 +16,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform being engine
 
 ## Implemented application
 
-- Responsive BinX black-and-yellow homepage.
+- Responsive BinX black-and-yellow homepage and Binance-inspired exchange terminal.
 - Email/password registration, sign-in and email confirmation callback.
 - Protected customer dashboard and sign-out.
 - Multi-currency wallet opening and ledger-backed balance read APIs.
@@ -27,6 +27,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform being engine
 - MFA/AAL2-protected administrator withdrawal review queue.
 - Daraja sandbox-first STK Push, status query, callback correlation and verified KES deposit posting path.
 - Public crypto market watch and daily reference currency converter.
+- Public Binance reference depth/trade stream for display only; this is not BinX liquidity.
 - Health endpoint, committed npm lockfile and CI pipeline.
 
 ## Requirements
@@ -38,33 +39,29 @@ BinX is a multi-currency wallet and digital-asset exchange platform being engine
 ## Local setup
 
 1. Copy `.env.example` to `.env.local`.
-2. Add the Supabase project URL, anon key and server-only service-role key.
+2. Add the Supabase project URL, publishable key and server-only service-role key.
 3. Install the locked dependencies: `npm ci`.
-4. Start development: `npm run dev`.
-5. Apply migrations in `supabase/migrations` to a disposable development project only after review.
-6. Run checks: `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build`.
+4. Check configuration presence: `npm run check:env` (the script never prints secret values).
+5. Start development: `npm run dev`.
+6. Apply migrations in `supabase/migrations` to a disposable development project only after review.
+7. Run checks: `npm run typecheck`, `npm run test`, `npm run lint`, `npm run build`.
 
 ## Environment
 
-See [`.env.example`](.env.example). Never commit real secrets. Never put a Supabase service-role key, Daraja secret, or private signing key in a `NEXT_PUBLIC_*` variable. Prefer adding production secrets directly to the hosting provider's encrypted environment settings.
+See [`.env.example`](.env.example), [Owner Setup Checklist](docs/OWNER-SETUP-CHECKLIST.md) and [Owner-Controlled Inputs](docs/OWNER-INPUT.md). Never commit real secrets. Never put a Supabase service-role key, Daraja secret, or private signing key in a `NEXT_PUBLIC_*` variable. Prefer adding production secrets directly to the hosting provider's encrypted environment settings.
 
 ## Verification status
 
-The previously verified GitHub Actions run passed locked dependency installation, npm audit (zero reported vulnerabilities), TypeScript, all six deterministic financial unit tests, ESLint, all seven initial migrations on a fresh local Supabase PostgreSQL instance, the deposit/withdrawal accounting integration test and Next.js production compilation. Eight migrations are now applied to the dedicated BinX Supabase project, including the API-role grants and foreign-key indexes. The new 12-assertion pgTAP test suite for API privileges and RLS passed in GitHub Actions run [#56](https://github.com/stecy-dev443/binX/actions/runs/49244426716). Vercel's Git integration automatically created a production-target deployment for commit dbae8e4, and its build reached READY. Vercel SSO protection is enabled on default deployment domains; this is not a public production launch. Automatic Git deployments from `main` are now disabled by `vercel.json`; feature branches can still generate previews. Supabase Auth/RLS end-to-end tests and Daraja sandbox tests remain outstanding. BinX is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
+The verified GitHub Actions baseline passed locked dependency installation, npm audit (zero reported vulnerabilities), TypeScript, financial unit tests, ESLint, local Supabase migrations and database tests, and Next.js production compilation. Eight migrations are applied to the dedicated BinX Supabase project, including API-role grants and foreign-key indexes. The 12-assertion pgTAP suite for API privileges and RLS passed in GitHub Actions run [#56](https://github.com/stecy-dev443/binX/actions/runs/49244426716). Vercel Preview builds have reached READY. Supabase Auth/RLS and Daraja sandbox end-to-end tests remain outstanding until owner credentials and callback configuration are supplied. BinX is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md), [docs/DARAJA.md](docs/DARAJA.md), [docs/DEPOSITS.md](docs/DEPOSITS.md), [docs/WITHDRAWALS.md](docs/WITHDRAWALS.md), [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md), [docs/DARAJA.md](docs/DARAJA.md), [docs/DEPOSITS.md](docs/DEPOSITS.md), [docs/WITHDRAWALS.md](docs/WITHDRAWALS.md), [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md), [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md), and [docs/EXCHANGE_COMPATIBILITY.md](docs/EXCHANGE_COMPATIBILITY.md).
 
 ## Non-negotiable financial controls
 
-- All amounts use integer minor units plus an explicit ISO currency code.
+- All amounts use integer minor units plus an explicit currency code.
 - Posted journal entries balance to zero per currency.
 - No client-side balance writes.
 - Payment callbacks are correlated to stored intents and verified against provider status.
 - Withdrawal requests reserve funds atomically; rejection releases the reservation.
 - A payout is complete only after provider confirmation and reconciliation.
 - Administrative actions are attributable and audited.
-
-
-## Exchange compatibility
-
-See [Exchange Compatibility and Release Gates](docs/EXCHANGE_COMPATIBILITY.md) for the current market-data capabilities, explicit non-implemented trading components, validation evidence, and production blockers.
