@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 
@@ -56,7 +57,7 @@ export function AdminMfaSetup() {
     <h2 style={{marginTop:0}}>Administrator authenticator</h2>
     <p className="hero-copy" style={{fontSize:13}}>A verified TOTP authenticator is required before any privileged financial action is available.</p>
     <button className="btn btn-primary" type="button" disabled={busy} onClick={enrollOrUseExisting}>{busy?"Please wait…":"Set up / use authenticator"}</button>
-    {qrCode && <div style={{marginTop:20}}><img src={qrCode} alt="Authenticator enrollment QR code" width={190} height={190}/></div>}
+    {qrCode && <div style={{marginTop:20}}><Image src={qrCode} alt="Authenticator enrollment QR code" width={190} height={190} unoptimized/></div>}
     {secret && <p style={{fontSize:12,overflowWrap:"anywhere"}}>Manual setup key: <strong>{secret}</strong></p>}
     {factorId && <div style={{display:"grid",gap:10,marginTop:20}}>
       <label style={{fontSize:12,color:"var(--muted)"}}>Six-digit authenticator code

@@ -35,7 +35,19 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     } catch { /* Keep last known history. */ }
   }
 
-  useEffect(() => { void loadHistory(); }, []);
+  useEffect(() => {
+    let active = true;
+    async function initialLoad() {
+      try {
+        const response = await fetch("/api/withdrawals", { cache: "no-store" });
+        if (!response.ok) return;
+        const result = await response.json();
+        if (active) setItems(result.withdrawals ?? []);
+      } catch { /* Keep the empty state when history cannot be loaded. */ }
+    }
+    void initialLoad();
+    return () => { active = false; };
+  }, []);
 
   async function submit() {
     if (!kesWallet) { setMessage("Open a KES wallet before requesting an M-Pesa withdrawal."); return; }
