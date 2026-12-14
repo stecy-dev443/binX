@@ -232,3 +232,8 @@ body{background:#0b0e11;color:#eaecef}
  .exchange-home>.ex-footer,.exchange-page>.ex-footer{margin-left:0}
 }
 @media(max-width:480px){.bx-header-tools>a[aria-label="Markets"]{display:none}.bx-global-search{max-width:145px}}
+
+.bx-trade-shell{margin-left:232px;min-width:0}
+.bx-trade-shell .exchange-shell{min-height:100vh}
+@media(max-width:1050px){.bx-trade-shell{margin-left:210px}}
+@media(max-width:760px){.bx-trade-shell{margin-left:0}}
