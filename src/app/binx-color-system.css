@@ -288,3 +288,16 @@ input::placeholder{color:#707A86}
 /* Explicitly unavailable products remain visible without pretending to navigate. */
 .bx-sidebar-group>div .bx-sidebar-unavailable{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;color:var(--bx-muted);font-size:11px;opacity:.72;cursor:not-allowed}
 .bx-sidebar-group>div .bx-sidebar-unavailable em{font-size:8px;font-style:normal;color:var(--bx-muted);white-space:nowrap}
+
+
+/* Binance-inspired quick-access service shortcuts for the BinX homepage. */
+.bx-welcome-shortcuts{padding:22px 0 27px;border-bottom:1px solid #282e35}
+.bx-welcome-shortcuts-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.bx-welcome-shortcuts-head>span:last-child{font-size:10px;color:#89939e}
+.bx-welcome-shortcuts-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.bx-welcome-shortcuts-grid>a{display:flex;min-width:0;align-items:center;flex-direction:column;gap:7px;padding:15px 8px 13px;border:1px solid #292f36;border-radius:10px;background:#14191e;text-align:center;transition:transform .18s,border-color .18s,background .18s}
+.bx-welcome-shortcuts-grid>a:hover{transform:translateY(-2px);border-color:#776640;background:#191f25}
+.bx-welcome-shortcuts-grid>a>span{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:color-mix(in srgb,var(--bx-accent) 11%,transparent);color:var(--bx-accent)}
+.bx-welcome-shortcuts-grid strong{font-size:11px;color:#eaecef}
+.bx-welcome-shortcuts-grid small{font-size:9px;color:#89939e;line-height:1.3}
+@media(max-width:760px){.bx-welcome-shortcuts{padding:16px 0 20px}.bx-welcome-shortcuts-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.bx-welcome-shortcuts-grid>a{padding:13px 5px 11px;border-radius:11px}.bx-welcome-shortcuts-grid>a>span{width:35px;height:35px}.bx-welcome-shortcuts-grid strong{font-size:10px}.bx-welcome-shortcuts-grid small{font-size:8px}}
