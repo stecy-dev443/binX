@@ -14,7 +14,7 @@ type Market = {
 type MarketResponse = { source: string; fetchedAt: string; markets: Market[] };
 type DepthLevel = [string, string];
 type TradePrint = { price: string; qty: string; time: number; isBuyerMaker: boolean };
-type CombinedPacket = { stream: string; data: { bids?: DepthLevel[]; asks?: DepthLevel[]; p?: string; q?: string; T?: number; m?: boolean } };
+type CombinedPacket = { stream: string; data: { b?: DepthLevel[]; a?: DepthLevel[]; p?: string; q?: string; T?: number; m?: boolean } };
 
 const fallbackMarkets = [
   { symbol: "BTCUSDT", name: "Bitcoin", quote: "USDT", price: "—", changePercent: "0", observedAt: "" },
@@ -86,7 +86,7 @@ export function ExchangeTerminal() {
         try {
           const packet = JSON.parse(String(event.data)) as CombinedPacket;
           if (packet.stream.includes('@depth')) {
-            if (Array.isArray(packet.data.bids) && Array.isArray(packet.data.asks)) { setBids(packet.data.bids); setAsks(packet.data.asks); }
+            if (Array.isArray(packet.data.b) && Array.isArray(packet.data.a)) { setBids(packet.data.b); setAsks(packet.data.a); }
           } else if (packet.stream.includes('@trade') && packet.data.p && packet.data.q && packet.data.T) {
             setRecentTrades((current) => [{ price: packet.data.p!, qty: packet.data.q!, time: packet.data.T!, isBuyerMaker: Boolean(packet.data.m) }, ...current].slice(0, 12));
           }
