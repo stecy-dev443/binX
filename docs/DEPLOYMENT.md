@@ -4,13 +4,14 @@
 
 - Dedicated Supabase project: `glzxngqjdszdvlvuqfob` (`Binx.com's Project`, region `eu-west-1`, PostgreSQL 17).
 - Vercel project: `binx`, linked to `stecy-dev443/binX` on production branch `main`.
-- The Vercel project was linked without creating a deployment. Do not deploy until the preview environment is fully configured and code checks are clean.
+- Vercel Git integration automatically built commit `dbae8e4` from `main` as a production-target deployment; the build reached READY. SSO protection is enabled for default Vercel domains (`all_except_custom_domains`). No custom domain is attached and this is not a public production launch.
+- New commits to `main` may trigger additional production-target builds. Treat `main` as the production branch until Vercel's production-branch settings are deliberately changed.
 - Public Supabase URL and publishable key are configured in Vercel for Preview, Production and Development.
 - Do not reuse another product's database.
 
 ## 2. Database migration status
 
-All seven migrations below have been applied successfully to the dedicated BinX Supabase project and verified in migration history:
+All eight migrations below have been applied successfully to the dedicated BinX Supabase project and verified in migration history:
 
 1. `20261214000100_binx_financial_core.sql`
 2. `20261214000200_binx_wallet_withdrawal_rpcs.sql`
@@ -19,8 +20,9 @@ All seven migrations below have been applied successfully to the dedicated BinX 
 5. `20261214000500_binx_daraja_deposit_workflow.sql`
 6. `20261214000600_binx_mpesa_withdrawal_requests.sql`
 7. `20261214000700_fix_journal_entry_immutability.sql`
+8. `20261214000800_api_grants_and_fk_indexes.sql`
 
-The migrations also pass against a fresh local Supabase PostgreSQL database in CI. The dedicated project currently contains schema and reference currency/ledger configuration only; no customer or payment data has been loaded.
+The first seven migrations pass against a fresh local Supabase PostgreSQL database in CI. The eighth migration adds server-only API grants and foreign-key indexes; its new 12-assertion permission test is awaiting CI. The dedicated project currently contains schema and reference currency/ledger configuration only; no customer or payment data has been loaded.
 
 ## 3. Configure Preview environment
 
@@ -39,7 +41,7 @@ Still required in Vercel encrypted environment settings:
 - `DARAJA_CALLBACK_URL=https://<preview-domain>/api/webhooks/daraja`
 - `EXCHANGE_RATE_PROVIDER_URL=https://open.er-api.com/v6/latest`
 
-After the preview domain is known, add it to Supabase Auth's site URL and allowed redirect URLs. Configure the same HTTPS callback URL in the Daraja sandbox application.
+After the intended deployment URL is selected, add it to Supabase Auth's site URL and allowed redirect URLs. Configure the same HTTPS callback URL in the Daraja sandbox application.
 
 Never send secrets in chat or commit them to GitHub.
 
