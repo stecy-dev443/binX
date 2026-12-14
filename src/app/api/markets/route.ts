@@ -29,16 +29,35 @@ type BinanceTicker = {
 
 export async function GET() {
   try {
-    const url = new URL("https://api.binance.com/api/v3/ticker/24hr");
-    url.searchParams.set("symbols", JSON.stringify(SYMBOLS));
-    const response = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(7000)
-    });
-    if (!response.ok) throw new Error("Market provider returned HTTP " + response.status);
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload)) throw new Error("Market provider returned an invalid payload.");
+    const providers = [
+      { base: "https://api.binance.com", label: "Binance public 24-hour ticker" },
+      { base: "https://data-api.binance.vision", label: "Binance public market-data mirror" }
+    ];
+    let payload: unknown;
+    let source = "";
+    let lastError = "No public market provider responded.";
 
+    for (const provider of providers) {
+      try {
+        const url = new URL(provider.base + "/api/v3/ticker/24hr");
+        url.searchParams.set("symbols", JSON.stringify(SYMBOLS));
+        const response = await fetch(url, {
+          cache: "no-store",
+          signal: AbortSignal.timeout(6000)
+        });
+        if (!response.ok) {
+          lastError = provider.label + " returned HTTP " + response.status;
+          continue;
+        }
+        payload = await response.json();
+        source = provider.label;
+        break;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : "Unknown market provider error";
+      }
+    }
+
+    if (!payload || !Array.isArray(payload)) throw new Error(lastError);
     const markets = (payload as BinanceTicker[]).map((row) => {
       const price = Number(row.lastPrice);
       const changePercent = Number(row.priceChangePercent);
@@ -61,11 +80,12 @@ export async function GET() {
     }).sort((a,b) => Number(b.quoteVolume) - Number(a.quoteVolume));
 
     return NextResponse.json({
-      source: "Binance public 24-hour ticker",
+      source,
       fetchedAt: new Date().toISOString(),
       markets
     }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    console.error("BinX public market feed unavailable:", error instanceof Error ? error.message : "unknown error");
     return NextResponse.json(
       { error: "The public crypto market feed is temporarily unavailable." },
       { status: 503, headers: { "Cache-Control": "no-store" } }
