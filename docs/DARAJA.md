@@ -16,6 +16,7 @@ The adapter does not expose credentials to the browser. It is not yet wired to a
 ## Required environment
 
 - `DARAJA_ENVIRONMENT=sandbox`
+- `DARAJA_LIVE_ENABLED=false` — production mode is blocked unless the owner explicitly changes this after all provider and legal approvals.
 - `DARAJA_CONSUMER_KEY`
 - `DARAJA_CONSUMER_SECRET`
 - `DARAJA_SHORTCODE`

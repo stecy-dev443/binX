@@ -19,6 +19,9 @@ function getConfig(): DarajaConfig {
   if (environment !== "sandbox" && environment !== "production") {
     throw new Error("DARAJA_ENVIRONMENT must be sandbox or production.");
   }
+  if (environment === "production" && process.env.DARAJA_LIVE_ENABLED !== "true") {
+    throw new Error("Live Daraja transactions are disabled until explicit production approval is recorded.");
+  }
   const consumerKey = process.env.DARAJA_CONSUMER_KEY;
   const consumerSecret = process.env.DARAJA_CONSUMER_SECRET;
   const shortcode = process.env.DARAJA_SHORTCODE;
@@ -74,7 +77,8 @@ async function getAccessToken(config: DarajaConfig): Promise<string> {
   if (!response.ok) throw new Error("Daraja OAuth authentication failed.");
   const payload = await response.json() as TokenResponse;
   if (!payload.access_token) throw new Error("Daraja did not return an access token.");
-  const lifetime = Math.max(60, Number(payload.expires_in ?? 3600));
+  const reportedLifetime = Number(payload.expires_in ?? 3600);
+  const lifetime = Number.isFinite(reportedLifetime) ? Math.max(60, reportedLifetime) : 3600;
   tokenCache = { token: payload.access_token, expiresAt: Date.now() + lifetime * 1000, baseUrl: config.baseUrl };
   return payload.access_token;
 }
