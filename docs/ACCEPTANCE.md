@@ -25,7 +25,7 @@
 - [x] All eight repository migrations applied to the dedicated BinX Supabase project and recorded in migration history.
 - [x] Server-only `service_role` has direct CRUD privileges; authenticated browser users have only RLS-protected SELECT grants; anonymous profile access is denied.
 - [x] Seventeen foreign-key indexes added and verified.
-- [x] Added 12 pgTAP assertions for API role privileges and RLS; latest CI run is pending.
+- [x] Added 12 pgTAP assertions for API role privileges and RLS; all 12 passed in GitHub Actions run #56.
 - [x] Expected public tables verified; RLS is enabled on all public application tables.
 - [x] Supabase security, performance and health checks queried after migration; informational findings recorded for follow-up.
 - [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`.
