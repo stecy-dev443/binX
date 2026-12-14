@@ -270,3 +270,5 @@ h2 { font-size: 28px; letter-spacing: -1px; margin: 9px 0 0; }
 @media (max-width:850px) {
   .order-panel { display:block; }
 }
+
+.depth-disclaimer { color:#7d8792; font-size:8px; line-height:1.4; margin:8px 0 0; }
