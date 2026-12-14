@@ -204,7 +204,7 @@ body{background:#0b0e11;color:#eaecef}
 .exchange-home>.exchange-container .ex-eyebrow,.exchange-page>.exchange-container .ex-eyebrow{color:var(--bx-accent)}
 .exchange-home .primary-action,.exchange-page .primary-action,.exchange-home .ex-register,.exchange-page .ex-register{background:var(--bx-accent);border-color:var(--bx-accent);color:#15171b}
 .exchange-home .exchange-hero-copy h1 span{color:var(--bx-accent)}
-.exchange-home .exchange-product-icon,.exchange-page .asset-overview-icon{color:var(--bx-accent);background:var(--bx-accent)12}
+.exchange-home .exchange-product-icon,.exchange-page .asset-overview-icon{color:var(--bx-accent);background:var(--bx-accent-soft)}
 .exchange-home .exchange-product-tag,.exchange-home .exchange-card-link,.exchange-page .live-source-pill{color:var(--bx-accent)}
 .exchange-home .exchange-safety,.exchange-page .notice-strip{border-color:#39352b;background:#15171b}
 .exchange-home .exchange-trust svg,.exchange-page .notice-strip svg{color:var(--bx-accent)}
