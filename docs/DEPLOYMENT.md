@@ -1,16 +1,16 @@
 # BinX deployment runbook
 
-## 1. Create isolated infrastructure
+## 1. Connected infrastructure
 
-- Create a dedicated Supabase project for BinX. Do not reuse another product's database.
-- Configure Supabase Auth email provider and allowed redirect URLs.
-- Configure a Vercel project connected to `stecy-dev443/binX`.
-- Use separate Preview and Production environment variables.
-- Keep the application in development/preview mode until the acceptance gates are met.
+- Dedicated Supabase project: `glzxngqjdszdvlvuqfob` (`Binx.com's Project`, region `eu-west-1`, PostgreSQL 17).
+- Vercel project: `binx`, linked to `stecy-dev443/binX` on production branch `main`.
+- The Vercel project was linked without creating a deployment. Do not deploy until the preview environment is fully configured and code checks are clean.
+- Public Supabase URL and publishable key are configured in Vercel for Preview, Production and Development.
+- Do not reuse another product's database.
 
-## 2. Apply database migrations
+## 2. Database migration status
 
-Apply these files in order to a disposable development project first:
+All seven migrations below have been applied successfully to the dedicated BinX Supabase project and verified in migration history:
 
 1. `20261214000100_binx_financial_core.sql`
 2. `20261214000200_binx_wallet_withdrawal_rpcs.sql`
@@ -20,14 +20,15 @@ Apply these files in order to a disposable development project first:
 6. `20261214000600_binx_mpesa_withdrawal_requests.sql`
 7. `20261214000700_fix_journal_entry_immutability.sql`
 
-Do not apply to production before reviewing the schema and passing database tests. These migrations have not yet been executed against a BinX database.
+The migrations also pass against a fresh local Supabase PostgreSQL database in CI. The dedicated project currently contains schema and reference currency/ledger configuration only; no customer or payment data has been loaded.
 
 ## 3. Configure Preview environment
 
-Set these in Vercel's encrypted environment settings:
-
+Already configured in Vercel for all three targets (Preview, Production, Development):
 - `NEXT_PUBLIC_SUPABASE_URL`
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` (Supabase publishable key)
+
+Still required in Vercel encrypted environment settings:
 - `SUPABASE_SERVICE_ROLE_KEY` — server-only, never exposed to the browser
 - `DARAJA_ENVIRONMENT=sandbox`
 - `DARAJA_LIVE_ENABLED=false`
@@ -38,9 +39,21 @@ Set these in Vercel's encrypted environment settings:
 - `DARAJA_CALLBACK_URL=https://<preview-domain>/api/webhooks/daraja`
 - `EXCHANGE_RATE_PROVIDER_URL=https://open.er-api.com/v6/latest`
 
-After the preview domain is known, add it to Supabase Auth's allowed redirect URLs and configure the same HTTPS callback URL in the Daraja sandbox application.
+After the preview domain is known, add it to Supabase Auth's site URL and allowed redirect URLs. Configure the same HTTPS callback URL in the Daraja sandbox application.
 
-## 4. Provision administrator access
+Never send secrets in chat or commit them to GitHub.
+
+## 4. Configure Supabase Auth
+
+- Enable the intended email confirmation policy.
+- Set the production site URL only when the production domain is approved.
+- Add exact preview and production callback URLs to allowed redirect URLs.
+- Test registration, confirmation, sign-in, sign-out and session refresh.
+- Test customer isolation and admin role separation with separate accounts.
+- Provision admin roles only through a trusted owner-controlled database process, never user-editable metadata.
+- Enroll TOTP and verify AAL2 before admin access.
+
+## 5. Provision administrator access
 
 1. Create the owner account through Supabase Auth.
 2. Confirm the email and sign in.
@@ -49,16 +62,14 @@ After the preview domain is known, add it to Supabase Auth's allowed redirect UR
 5. Visit `/admin/security` and enroll a TOTP authenticator.
 6. Verify AAL2 before accessing the admin withdrawal queue.
 
-Never grant roles through user-editable metadata or the public browser client.
-
-## 5. Configure withdrawal fees
+## 6. Configure withdrawal fees
 
 The fee schedule is disabled by default. No fee has been invented. An authorized owner/admin must approve the KES fee and enable it through the server-only fee configuration routine before customer withdrawal requests can be reserved.
 
-## 6. Verification before public launch
+## 7. Verification before public launch
 
 - Run CI: dependency audit, typecheck, financial unit tests, lint and production build.
-- Run Supabase database tests for all migrations and RPCs.
+- Run Supabase database tests for all migrations and RPCs against the dedicated project.
 - Test Auth and RLS with customer, support and finance-admin accounts.
 - Test STK Push success, cancellation, failure, timeout, duplicate callbacks and reconciliation.
 - Test withdrawal reservation races, rejection release, approval and provider-confirmed payout.
@@ -66,7 +77,7 @@ The fee schedule is disabled by default. No fee has been invented. An authorized
 - Verify backups and recovery.
 - Complete legal, regulatory, KYC/AML, custody, liquidity and provider approvals.
 
-## 7. Production gates
+## 8. Production gates
 
 Do not set `DARAJA_ENVIRONMENT=production` or `DARAJA_LIVE_ENABLED=true` until Safaricom production approval, legal authorization, settlement controls, reserve reconciliation, custody arrangements and incident response have been verified. Live spot trading is not implemented and must remain disabled.
 
