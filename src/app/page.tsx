@@ -1,18 +1,62 @@
 import Link from "next/link";
-import {ArrowDownToLine,ArrowLeftRight,ArrowUpRight,CandlestickChart,ChartNoAxesCombined,ShieldCheck,Wallet,BookOpen,Globe2} from "lucide-react";
-import {ExchangeNav,ExchangeFooter} from "@/components/exchange-nav";
-import {MarketWatch} from "@/components/market-watch";
-const products=[
-{icon:ChartNoAxesCombined,title:"Markets",desc:"Track public crypto prices, market changes and your favourite pairs.",href:"/markets",tag:"MARKET DATA"},
-{icon:CandlestickChart,title:"Spot trading",desc:"Explore the charting terminal, market depth and recent trade reference stream.",href:"/trade",tag:"TRADING PREVIEW"},
-{icon:Wallet,title:"Assets & wallet",desc:"Access your authenticated multi-currency wallet and ledger balances.",href:"/assets",tag:"ACCOUNT"},
-{icon:ArrowLeftRight,title:"Convert",desc:"Review indicative reference rates with source and timestamp information.",href:"#convert",tag:"REFERENCE RATES"},
-{icon:ArrowDownToLine,title:"Deposit & withdraw",desc:"See the supported funding workflows and their current availability.",href:"/dashboard",tag:"RESTRICTED"},
-{icon:BookOpen,title:"Learn & support",desc:"Product guidance and account support as the exchange ecosystem grows.",href:"#learn",tag:"COMING SOON"}
+import { ArrowRight, ArrowUpRight, Bitcoin, ChartNoAxesCombined, CircleHelp, Gift, Globe2, ShieldCheck, Sparkles, Wallet, Zap } from "lucide-react";
+import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import { MarketWatch } from "@/components/market-watch";
+
+const quickMarkets = [
+  { pair: "BTC / USDT", name: "Bitcoin", price: "Public market feed", change: "+", tone: "neutral", mark: "₿" },
+  { pair: "ETH / USDT", name: "Ethereum", price: "Public market feed", change: "+", tone: "neutral", mark: "Ξ" },
+  { pair: "BNB / USDT", name: "BNB", price: "Public market feed", change: "+", tone: "neutral", mark: "◆" },
+  { pair: "SOL / USDT", name: "Solana", price: "Public market feed", change: "+", tone: "neutral", mark: "◎" },
 ];
-export default function Home(){return <main className="exchange-home"><ExchangeNav/><div className="exchange-container"><section className="exchange-hero"><div className="exchange-hero-copy"><div className="ex-eyebrow"><span className="ex-dot"/> DIGITAL ASSET EXCHANGE</div><h1>Markets move.<br/><span>Move with clarity.</span></h1><p>Explore digital asset markets, manage your multi-currency wallet and access your financial workspace — with clear information at every step.</p><div className="exchange-hero-actions"><Link className="primary-action" href="/markets">Explore markets <ArrowUpRight size={16}/></Link><Link className="outline-action" href="/auth">Create your account</Link></div><div className="exchange-trust"><span><ShieldCheck size={15}/> Ledger-first architecture</span><span><Globe2 size={15}/> Multi-currency foundation</span></div></div><div className="exchange-hero-market"><div className="exchange-card-heading"><div><span>MARKET SNAPSHOT</span><small>Public 24-hour ticker data</small></div><Link href="/markets">View markets <ArrowUpRight size={13}/></Link></div><MarketWatch/><div className="exchange-data-note">External market data · Not BinX liquidity or an execution quote</div></div></section>
-<section className="exchange-stats"><div><span>Markets tracked</span><strong>20 <small>USDT pairs</small></strong></div><div><span>Market data</span><strong>Public live reference</strong></div><div><span>Trading engine</span><strong className="status-off">Not connected</strong></div><div><span>Environment</span><strong className="status-preview">Development preview</strong></div></section>
-<section className="exchange-products" id="products"><div className="section-title-row"><div><div className="ex-eyebrow">EXPLORE BINX</div><h2>Your exchange workspace</h2><p>Navigate the core parts of the platform. Availability is labelled honestly while integrations are completed.</p></div><Link className="text-action" href="/markets">All markets <ArrowUpRight size={15}/></Link></div><div className="exchange-product-grid">{products.map(p=>{const Icon=p.icon;return <Link href={p.href} className="exchange-product-card" key={p.title}><div className="exchange-product-top"><span className="exchange-product-icon"><Icon size={20}/></span><span className="exchange-product-tag">{p.tag}</span></div><h3>{p.title}</h3><p>{p.desc}</p><span className="exchange-card-link">Open workspace <ArrowUpRight size={14}/></span></Link>})}</div></section>
-<section className="exchange-convert" id="convert"><div><div className="ex-eyebrow">MULTI-CURRENCY</div><h2>Built around your assets.</h2><p>Manage supported currency accounts through an authenticated wallet. Reference rates are informational and are not executable conversion quotes.</p><Link href="/assets" className="outline-action">Explore assets <ArrowUpRight size={15}/></Link></div><div className="exchange-convert-visual"><div className="currency-orbit orbit-one">USD</div><div className="currency-orbit orbit-two">KES</div><div className="currency-orbit orbit-three">EUR</div><div className="orbit-center"><ArrowLeftRight size={25}/></div></div></section>
-<section className="exchange-safety" id="security"><div className="safety-icon"><ShieldCheck size={23}/></div><div><span className="ex-eyebrow">SAFETY & TRANSPARENCY</span><h2>Clear status. No false promises.</h2><p>BinX uses ledger-backed wallet accounting and server-side controls. This preview does not accept live deposits, withdrawals or trades. No synthetic order books, balances or transaction history are displayed.</p></div><span className="pill-disabled">DEVELOPMENT MODE</span></section>
-<section className="exchange-learn" id="learn"><div><div className="ex-eyebrow">BUILT WITH CARE</div><h2>Start with confidence.</h2><p>Learn how account access, wallet balances, funding workflows and market data work before using financial services.</p></div><Link className="outline-action" href="/auth">Access your account <ArrowUpRight size={15}/></Link></section></div><ExchangeFooter/></main>;}
+
+const serviceCards = [
+  { icon: ChartNoAxesCombined, title: "Spot", desc: "Explore markets and the trading terminal.", href: "/trade", label: "MARKETS" },
+  { icon: ArrowRight, title: "Convert", desc: "Review indicative conversion references.", href: "/markets", label: "CONVERSION" },
+  { icon: Wallet, title: "Wallet", desc: "View your authenticated asset accounts.", href: "/assets", label: "ASSETS" },
+  { icon: Gift, title: "Rewards Hub", desc: "Discover campaigns and voucher updates.", href: "/rewards", label: "REWARDS" },
+];
+
+export default function Home() {
+  return <main className="exchange-home bx-home-v2">
+    <ExchangeNav />
+    <div className="bx-home-wrap">
+      <section className="bx-home-hero">
+        <div className="bx-home-hero-copy">
+          <div className="bx-home-kicker"><span/> THE DIGITAL ASSET MARKETPLACE</div>
+          <h1>One platform.<br/><em>More ways to move.</em></h1>
+          <p>Explore crypto markets, discover products and manage your assets in one connected workspace.</p>
+          <div className="bx-home-hero-actions"><Link href="/auth" className="bx-home-primary">Create account <ArrowUpRight size={16}/></Link><Link href="/markets" className="bx-home-secondary">Explore markets</Link></div>
+          <div className="bx-home-proof"><span><ShieldCheck size={15}/> Account-first security</span><span><Globe2 size={15}/> Multi-currency foundation</span></div>
+        </div>
+        <div className="bx-home-hero-panel">
+          <div className="bx-home-panel-top"><div><span className="bx-home-overline">MARKET AT A GLANCE</span><strong>Explore the market</strong></div><Link href="/markets">View all <ArrowUpRight size={13}/></Link></div>
+          <MarketWatch />
+          <div className="bx-home-feed-note"><i/> External public market feed · Reference only</div>
+        </div>
+        <div className="bx-home-glow" aria-hidden="true"/>
+      </section>
+
+      <section className="bx-home-promo-row">
+        <Link href="/rewards" className="bx-promo-card bx-promo-rewards"><span className="bx-promo-icon"><Gift size={19}/></span><div><small>REWARDS HUB</small><strong>Discover rewards and campaigns</strong><span>Explore the rewards centre <ArrowUpRight size={13}/></span></div><Sparkles className="bx-promo-art" size={56}/></Link>
+        <Link href="/markets" className="bx-promo-card bx-promo-markets"><span className="bx-promo-icon"><Zap size={19}/></span><div><small>MARKET DISCOVERY</small><strong>Find your next market</strong><span>Browse digital assets <ArrowUpRight size={13}/></span></div><ChartNoAxesCombined className="bx-promo-art" size={56}/></Link>
+        <Link href="/assets" className="bx-promo-card bx-promo-assets"><span className="bx-promo-icon"><Wallet size={19}/></span><div><small>ASSET MANAGEMENT</small><strong>Your assets, in one place</strong><span>Open your wallet <ArrowUpRight size={13}/></span></div><Bitcoin className="bx-promo-art" size={56}/></Link>
+      </section>
+
+      <section className="bx-home-market-section">
+        <div className="bx-home-section-heading"><div><span className="bx-home-overline">MARKET OVERVIEW</span><h2>Markets to watch</h2><p>Explore public price references and daily market activity.</p></div><Link href="/markets">More markets <ArrowUpRight size={15}/></Link></div>
+        <div className="bx-home-market-grid">{quickMarkets.map((m)=><Link href="/markets" className="bx-home-market-card" key={m.pair}><span className="bx-home-coin">{m.mark}</span><span className="bx-home-market-name"><strong>{m.pair}</strong><small>{m.name}</small></span><span className="bx-home-market-price">{m.price}<small>Open market <ArrowUpRight size={11}/></small></span></Link>)}</div>
+        <div className="bx-home-data-disclaimer">Market information is supplied by external public sources. It is not BinX order-book liquidity or an executable quote.</div>
+      </section>
+
+      <section className="bx-home-services">
+        <div className="bx-home-section-heading"><div><span className="bx-home-overline">EXPLORE BINX</span><h2>Discover our products</h2><p>Move between market tools, assets and platform services.</p></div></div>
+        <div className="bx-home-service-grid">{serviceCards.map((item)=>{const Icon=item.icon;return <Link href={item.href} className="bx-home-service-card" key={item.title}><span className="bx-home-service-icon"><Icon size={20}/></span><small>{item.label}</small><h3>{item.title}</h3><p>{item.desc}</p><span className="bx-home-card-arrow">Explore <ArrowUpRight size={14}/></span></Link>})}</div>
+      </section>
+
+      <section className="bx-home-bottom-banner"><div className="bx-home-bottom-icon"><ShieldCheck size={22}/></div><div><span className="bx-home-overline">BUILT FOR TRANSPARENCY</span><h2>Clarity at every step.</h2><p>BinX is in development preview. Live trading, deposits, withdrawals and reward issuance are not enabled. Product availability is shown honestly as integrations are completed.</p></div><Link href="/dashboard">Platform status <ArrowUpRight size={14}/></Link></section>
+      <section className="bx-home-help"><div><CircleHelp size={17}/><strong>New to BinX?</strong><span>Explore the platform and learn what is currently available.</span></div><Link href="/markets">Start exploring <ArrowRight size={14}/></Link></section>
+    </div>
+    <ExchangeFooter/>
+  </main>;
+}
