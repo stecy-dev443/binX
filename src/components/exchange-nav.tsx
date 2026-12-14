@@ -19,15 +19,15 @@ type MenuData = { label: string; groups: MenuGroup[] };
 const menus: MenuData[] = [
   { label: "Buy Crypto", groups: [
     { title: "Buy & sell", items: [
-      { title: "Buy Crypto", description: "Buy digital assets using supported payment methods.", href: "/dashboard" },
-      { title: "Credit / Debit Card", description: "Card purchases are subject to provider and regional availability.", badge: "Coming soon" },
-      { title: "P2P Trading", description: "Explore peer-to-peer marketplace functionality.", badge: "Coming soon" },
-      { title: "Cash Balance", description: "Manage supported fiat funding methods.", href: "/dashboard" }
+      { title: "Buy Crypto", description: "Explore supported ways to acquire digital assets.", href: "/products/buy-crypto" },
+      { title: "Credit / Debit Card", description: "Card purchases subject to provider and regional availability.", href: "/products/card-purchases", badge: "Coming soon" },
+      { title: "P2P Trading", description: "Peer-to-peer marketplace and payment methods.", href: "/products/p2p", badge: "Coming soon" },
+      { title: "Cash Balance", description: "Manage supported fiat funding methods.", href: "/assets" }
     ]},
     { title: "Tools", items: [
       { title: "Convert", description: "Preview asset conversion modes and quote availability.", href: "/convert" },
-      { title: "Recurring Buy", description: "Schedule recurring purchases when enabled.", badge: "Coming soon" },
-      { title: "Auto-Invest", description: "Explore scheduled investing tools.", badge: "Coming soon" }
+      { title: "Recurring Buy", description: "Schedule recurring digital asset purchases.", href: "/products/recurring-buy", badge: "Coming soon" },
+      { title: "Auto-Invest", description: "Explore scheduled investing tools.", href: "/products/auto-invest", badge: "Coming soon" }
     ]}
   ]},
   { label: "Markets", groups: [
@@ -47,8 +47,8 @@ const menus: MenuData[] = [
     { title: "Trading", items: [
       { title: "Spot", description: "Open the spot trading workspace.", href: "/trade" },
       { title: "Convert", description: "Simple asset conversion.", href: "/convert" },
-      { title: "Trading Bots", description: "Automated trading tools.", badge: "Coming soon" },
-      { title: "Copy Trading", description: "Strategy marketplace.", badge: "Coming soon" }
+      { title: "Trading Bots", description: "Automated trading strategies and bot management.", href: "/products/trading-bots", badge: "Coming soon" },
+      { title: "Copy Trading", description: "Discover and follow eligible trading strategies.", href: "/products/copy-trading", badge: "Coming soon" }
     ]},
     { title: "Orders & tools", items: [
       { title: "Open Orders", description: "Your active order records.", href: "/trade" },
@@ -59,20 +59,20 @@ const menus: MenuData[] = [
   { label: "Futures", groups: [
     { title: "Derivatives", items: [
       { title: "USDⓈ-M Futures", description: "Open the public-data perpetual futures workspace preview.", href: "/futures", badge: "Preview" },
-      { title: "COIN-M Futures", description: "Coin-margined derivatives.", badge: "Coming soon" },
-      { title: "Options", description: "Options trading products.", badge: "Coming soon" }
+      { title: "COIN-M Futures", description: "Coin-margined derivatives workspace.", href: "/products/coin-m-futures", badge: "Coming soon" },
+      { title: "Options", description: "Explore options contracts and risk information.", href: "/products/options", badge: "Coming soon" }
     ]},
     { title: "Learn", items: [
-      { title: "Futures Guide", description: "Understand derivatives and their risks.", badge: "Learn" },
-      { title: "Risk Disclosure", description: "Understand leverage and liquidation risk.", badge: "Learn" }
+      { title: "Futures Guide", description: "Understand derivatives and their risks.", href: "/products/futures-guide", badge: "Learn" },
+      { title: "Risk Disclosure", description: "Understand leverage and liquidation risk.", href: "/products/risk-disclosure", badge: "Learn" }
     ]}
   ]},
   { label: "Earn", groups: [
     { title: "Grow assets", items: [
-      { title: "Earn Overview", description: "Explore available earning products.", badge: "Coming soon" },
-      { title: "Simple Earn", description: "Flexible and locked products.", badge: "Coming soon" },
-      { title: "Staking", description: "On-chain staking opportunities.", badge: "Coming soon" },
-      { title: "Launchpool", description: "Eligible token launch campaigns.", badge: "Coming soon" }
+      { title: "Earn Overview", description: "Explore available earning products and account areas.", href: "/products/earn", badge: "Coming soon" },
+      { title: "Simple Earn", description: "Flexible and locked earning products.", href: "/products/simple-earn", badge: "Coming soon" },
+      { title: "Staking", description: "On-chain staking opportunities and risks.", href: "/products/staking", badge: "Coming soon" },
+      { title: "Launchpool", description: "Eligible token launch campaigns.", href: "/products/launchpool", badge: "Coming soon" }
     ]},
     { title: "Rewards", items: [
       { title: "Rewards Hub", description: "Tasks, points and reward vouchers.", href: "/rewards" },
@@ -81,26 +81,26 @@ const menus: MenuData[] = [
   ]},
   { label: "Square", groups: [
     { title: "Community", items: [
-      { title: "Discover", description: "Crypto community updates.", badge: "Coming soon" },
-      { title: "News", description: "Digital asset news and announcements.", badge: "Coming soon" },
-      { title: "Academy", description: "Guides and learning resources.", badge: "Coming soon" },
-      { title: "Live", description: "Community broadcasts.", badge: "Coming soon" }
+      { title: "Discover", description: "Crypto community updates and creator content.", href: "/products/square", badge: "Coming soon" },
+      { title: "News", description: "Digital asset news and platform announcements.", href: "/products/news", badge: "Coming soon" },
+      { title: "Academy", description: "Guides and learning resources.", href: "/products/academy", badge: "Coming soon" },
+      { title: "Live", description: "Community broadcasts and live sessions.", href: "/products/live", badge: "Coming soon" }
     ]},
     { title: "Stay informed", items: [
-      { title: "BinX Updates", description: "Platform announcements and notices.", badge: "Coming soon" },
-      { title: "Help Center", description: "Account and product support.", href: "/dashboard" }
+      { title: "BinX Updates", description: "Platform announcements and notices.", href: "/products/updates", badge: "Coming soon" },
+      { title: "Help Center", description: "Account and product support.", href: "/products/support" }
     ]}
   ]},
   { label: "More", groups: [
     { title: "Opportunities", items: [
       { title: "Rewards Hub", description: "Complete eligible tasks and redeem vouchers.", href: "/rewards" },
-      { title: "Launchpad", description: "Token launch participation.", badge: "Coming soon" },
-      { title: "VIP & Institutional", description: "Services for professional clients.", badge: "Coming soon" }
+      { title: "Launchpad", description: "Token launch participation and project information.", href: "/products/launchpad", badge: "Coming soon" },
+      { title: "VIP & Institutional", description: "Services for professional and institutional clients.", href: "/products/institutional", badge: "Coming soon" }
     ]},
     { title: "Services", items: [
-      { title: "BinX Pay", description: "Payments and transfers.", badge: "Coming soon" },
-      { title: "API", description: "Developer API documentation.", badge: "Coming soon" },
-      { title: "Proof of Reserves", description: "Transparency reporting.", badge: "Coming soon" },
+      { title: "BinX Pay", description: "Digital asset payments and transfers.", href: "/products/pay", badge: "Coming soon" },
+      { title: "API", description: "Developer API access and documentation.", href: "/products/api", badge: "Coming soon" },
+      { title: "Proof of Reserves", description: "Platform transparency and reserve reporting.", href: "/products/proof-of-reserves", badge: "Coming soon" },
       { title: "Support Center", description: "Get help with your account.", href: "/dashboard" }
     ]}
   ]}
@@ -123,17 +123,17 @@ export function ExchangeNav() {
         <Link href="/trade" className="bx-sidebar-link"><CandlestickChart size={16}/>Spot</Link>
         <Link href="/convert" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
         <details className="bx-sidebar-group"><summary><span><Layers size={16}/>Derivatives</span><ChevronDown size={14}/></summary><div>
-          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><div className="bx-sidebar-unavailable" aria-disabled="true">COIN-M Futures <em>Coming soon</em></div><Link href="/trade">Options <em>Preview</em></Link>
+          <Link href="/futures">USDⓈ-M Futures <em>Preview</em></Link><div className="bx-sidebar-unavailable" aria-disabled="true">COIN-M Futures <em>Coming soon</em></div><Link href="/products/options">Options <em>Coming soon</em></Link>
         </div></details>
-        <Link href="/trade" className="bx-sidebar-link"><Bot size={16}/>Trading Bots <em>Preview</em></Link>
+        <Link href="/products/trading-bots" className="bx-sidebar-link"><Bot size={16}/>Trading Bots <em>Coming soon</em></Link>
         <div className="bx-sidebar-section-label">GROW</div>
         <Link href="/rewards" className="bx-sidebar-link"><Gift size={16}/>Rewards Hub</Link>
-        <Link href="/rewards" className="bx-sidebar-link"><Rocket size={16}/>Launchpool <em>Preview</em></Link>
-        <Link href="/rewards" className="bx-sidebar-link"><Coins size={16}/>Earn <em>Preview</em></Link>
+        <Link href="/products/launchpool" className="bx-sidebar-link"><Rocket size={16}/>Launchpool <em>Coming soon</em></Link>
+        <Link href="/products/earn" className="bx-sidebar-link"><Coins size={16}/>Earn <em>Coming soon</em></Link>
         <div className="bx-sidebar-section-label">DISCOVER</div>
         <Link href="/markets" className="bx-sidebar-link"><Flame size={16}/>Trending</Link>
-        <Link href="/markets" className="bx-sidebar-link"><Newspaper size={16}/>Square <em>Preview</em></Link>
-        <Link href="/markets" className="bx-sidebar-link"><GraduationCap size={16}/>Academy <em>Preview</em></Link>
+        <Link href="/products/square" className="bx-sidebar-link"><Newspaper size={16}/>Square <em>Coming soon</em></Link>
+        <Link href="/products/academy" className="bx-sidebar-link"><GraduationCap size={16}/>Academy <em>Coming soon</em></Link>
         <Link href="/markets" className="bx-sidebar-link"><ChartNoAxesCombined size={16}/>Market Data</Link>
         <div className="bx-sidebar-section-label">ASSETS & ACCOUNT</div>
         <Link href="/assets" className="bx-sidebar-link"><Wallet size={16}/>Overview</Link>
@@ -142,10 +142,10 @@ export function ExchangeNav() {
         <Link href="/dashboard" className="bx-sidebar-link"><History size={16}/>Transaction History</Link>
         <Link href="/auth" className="bx-sidebar-link"><UserRound size={16}/>Account & Security</Link>
         <div className="bx-sidebar-section-label">MORE</div>
-        <Link href="/dashboard" className="bx-sidebar-link"><CreditCard size={16}/>BinX Pay <em>Preview</em></Link>
-        <Link href="/dashboard" className="bx-sidebar-link"><Landmark size={16}/>Institutional <em>Preview</em></Link>
-        <Link href="/dashboard" className="bx-sidebar-link"><Code2 size={16}/>API <em>Preview</em></Link>
-        <Link href="/dashboard" className="bx-sidebar-link"><CircleHelp size={16}/>Help Center</Link>
+        <Link href="/products/pay" className="bx-sidebar-link"><CreditCard size={16}/>BinX Pay <em>Coming soon</em></Link>
+        <Link href="/products/institutional" className="bx-sidebar-link"><Landmark size={16}/>Institutional <em>Coming soon</em></Link>
+        <Link href="/products/api" className="bx-sidebar-link"><Code2 size={16}/>API <em>Coming soon</em></Link>
+        <Link href="/products/support" className="bx-sidebar-link"><CircleHelp size={16}/>Help Center</Link>
       </nav>
       <div className="bx-sidebar-bottom"><span className="bx-sidebar-status-dot"/><div><strong>BinX Preview</strong><small>Some services are not enabled</small></div></div>
     </aside>
