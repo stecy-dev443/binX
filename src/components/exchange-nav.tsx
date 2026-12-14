@@ -173,6 +173,33 @@ export function ExchangeNav() {
         </div>
       </div>
     </header>
+    <nav className="bx-product-nav" aria-label="BinX products">
+      {menus.map(menu => (
+        <details className="bx-nav-menu" key={menu.label}>
+          <summary>{menu.label}<ChevronDown size={13}/></summary>
+          <div className="bx-mega-menu">
+            {menu.groups.map(group => (
+              <section className="bx-mega-group" key={group.title}>
+                <h3>{group.title}</h3>
+                {group.items.map(item => item.href ? (
+                  <Link className="bx-menu-item" href={item.href} key={item.title}>
+                    <span className="bx-menu-item-title">{item.title}</span>
+                    {item.badge && <span className="bx-coming-soon">{item.badge}</span>}
+                    <span className="bx-menu-item-desc">{item.description}</span>
+                  </Link>
+                ) : (
+                  <div className="bx-menu-item is-unavailable" aria-disabled="true" key={item.title}>
+                    <span className="bx-menu-item-title">{item.title}</span>
+                    <span className="bx-coming-soon">{item.badge ?? "Coming soon"}</span>
+                    <span className="bx-menu-item-desc">{item.description}</span>
+                  </div>
+                ))}
+              </section>
+            ))}
+          </div>
+        </details>
+      ))}
+    </nav>
     <nav className="bx-bottom-nav" aria-label="Primary navigation">
       <Link href="/" className={pathname === "/" ? "is-active" : ""} aria-current={pathname === "/" ? "page" : undefined}><House size={21}/><span>Home</span></Link>
       <Link href="/markets" className={pathname.startsWith("/markets") ? "is-active" : ""} aria-current={pathname.startsWith("/markets") ? "page" : undefined}><TrendingUp size={21}/><span>Markets</span></Link>
