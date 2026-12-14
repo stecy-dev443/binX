@@ -42,3 +42,10 @@ Keep the exchange on a protected Preview deployment. Do not enable order submiss
 - Preview homepage returns HTTP 200 and includes the exchange terminal, chart, order-book and recent-trades regions.
 - Preview `/api/markets` returned HTTP 200 with 20 Binance public ticker records and quote-volume fields during the latest smoke test.
 - GitHub CI passed typecheck, finance tests, lint, local Supabase migration reset, database tests and Next.js build on commit `057bb81a4e5d8ca8a3d6235d9cfa6824d94fca3f`. Later route and presentation commits were separately built by Vercel Preview; CI must be rerun against the final PR head before merge.
+
+## Derivatives preview update
+- Added a dedicated USDⓈ-M Futures workspace at `/futures` with contract selection, public mark/index price, funding rate and countdown, perpetual chart, order book, recent trades, margin-mode/leverage controls for local preview, and positions/order-history tabs.
+- Futures public market data is sourced from Binance Futures public WebSocket streams. It is external reference data only; no BinX margin account, funding settlement, risk engine, liquidation engine, positions or order execution exists.
+- USDⓈ-M Futures navigation now opens the dedicated preview workspace. COIN-M and Options remain unavailable products and must not be represented as active.
+- Corrected Spot depth stream parsing to consume Binance's documented `b` (bids) and `a` (asks) payload fields; the earlier parser expected non-existent `bids` and `asks` fields.
+- Both workspaces keep order submission disabled. Public Binance order-book/trade data is never described as BinX liquidity or customer activity.
