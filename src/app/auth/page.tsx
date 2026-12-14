@@ -4,8 +4,6 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-import { ExchangeNav } from "@/components/exchange-nav";
-
 export default function AuthPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -42,7 +40,7 @@ export default function AuthPage() {
   }
 
   return (
-    <><ExchangeNav/><main className="shell bx-account-shell" style={{minHeight:"calc(100vh - 62px)",display:"grid",placeItems:"center",paddingTop:40,paddingBottom:40}}>
+    <><main className="shell bx-account-shell" style={{minHeight:"calc(100vh - 62px)",display:"grid",placeItems:"center",paddingTop:40,paddingBottom:40}}>
       <section className="market-card" style={{width:"min(440px,100%)"}}>
         <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
         <div className="eyebrow" style={{marginTop:34}}>Your account</div>
