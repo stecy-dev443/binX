@@ -237,3 +237,96 @@ body{background:#0b0e11;color:#eaecef}
 .bx-trade-shell .exchange-shell{min-height:100vh}
 @media(max-width:1050px){.bx-trade-shell{margin-left:210px}}
 @media(max-width:760px){.bx-trade-shell{margin-left:0}}
+
+
+/* App-like responsive navigation and layouts across the entire BinX surface */
+.bx-mobile-appbar{display:none}
+.bx-bottom-nav{display:none}
+@media(max-width:760px){
+  body{padding-bottom:76px;background:#202630;color:#edf0f4}
+  .bx-top-announcement{display:none!important}
+  .bx-mobile-appbar{height:62px;padding:0 16px;display:flex;align-items:center;gap:15px;background:#202630;color:#edf0f4}
+  .bx-mobile-reward .ex-brand-mark{width:31px;height:31px;border-radius:50%;font-size:16px}
+  .bx-mobile-support,.bx-mobile-rewards,.bx-mobile-messages{display:grid;place-items:center;color:#edf0f4;position:relative}
+  .bx-mobile-mode{display:flex;align-items:center;gap:0;margin:0 auto;background:#2a323e;border-radius:13px;padding:4px}
+  .bx-mobile-mode a{padding:9px 17px;border-radius:9px;color:#8e98a6;font-size:13px;font-weight:650}
+  .bx-mobile-mode a.selected{background:#394452;color:#f3f5f7;box-shadow:0 1px 3px #0004}
+  .bx-mobile-messages i{position:absolute;right:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#c5a85b;border:1px solid #202630}
+  .bx-header{height:54px;border:0;background:#202630}
+  .bx-header-inner{width:calc(100% - 28px)!important;gap:0!important}
+  .bx-mobile-toggle,.bx-mobile-brand,.bx-header-tools{display:none!important}
+  .bx-global-search{display:flex;width:100%;max-width:none;height:43px;border:0;border-radius:9px;background:#2a323e;color:#8793a2;padding:0 13px;font-size:12px}
+  .bx-global-search span{font-size:12px}
+  .bx-mobile-drawer{top:116px;max-height:calc(100dvh - 194px)}
+  .bx-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:90;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:72px;padding:8px 5px max(8px,env(safe-area-inset-bottom));background:#202630;border-top:1px solid #343d49}
+  .bx-bottom-nav a{display:flex;min-width:0;align-items:center;justify-content:center;flex-direction:column;gap:5px;color:#8793a2;font-size:10px}
+  .bx-bottom-nav a:hover,.bx-bottom-nav a.is-home{color:#c5a85b}
+  .bx-bottom-nav svg{stroke-width:2.1}
+  .exchange-home,.exchange-page{min-height:100vh}
+  .exchange-home>.exchange-container,.exchange-page>.exchange-container{width:calc(100% - 28px);margin:0 auto;padding-top:12px}
+  .exchange-home>.ex-footer,.exchange-page>.ex-footer{margin:0;padding-bottom:28px}
+  .bx-home-wrap{width:calc(100% - 28px);margin:0 auto;padding:12px 0 25px}
+  .bx-home-hero{display:flex;flex-direction:column;gap:18px;padding:18px 0 12px}
+  .bx-home-hero-copy h1{font-size:clamp(30px,8vw,42px);letter-spacing:-1.7px;line-height:1.08;margin:12px 0}
+  .bx-home-hero-copy>p{font-size:13px;line-height:1.55}
+  .bx-home-hero-actions{margin-top:17px}
+  .bx-home-hero-panel{width:100%;padding:15px;border-radius:13px}
+  .bx-home-promo-row{display:flex;flex-direction:column;gap:10px;margin:12px 0 20px}
+  .bx-promo-card{min-height:104px;padding:15px;border-radius:13px}
+  .bx-home-market-section{margin-top:20px}
+  .bx-home-section-heading{align-items:flex-start;gap:8px}
+  .bx-home-section-heading h2{font-size:21px}
+  .bx-home-market-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .bx-home-market-card{min-width:0;padding:13px;border-radius:11px}
+  .bx-home-service-grid,.bx-home-feature-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .bx-home-wrap *{min-width:0}
+  .exchange-container .page-intro{align-items:flex-start;flex-direction:column;gap:14px}
+  .exchange-container .page-intro h1{font-size:29px}
+  .market-summary-strip{grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0 25px}
+  .market-summary-strip>div{padding:13px;border-bottom:1px solid #2b323b}
+  .market-summary-strip>div:nth-child(2){border-right:0}
+  .market-summary-strip>div:nth-child(3),.market-summary-strip>div:nth-child(4){border-bottom:0}
+  .section-title-row{align-items:flex-start;flex-direction:column}
+  .market-table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .market-table{min-width:690px}
+  .bx-rewards-layout{padding-top:8px}
+  .bx-rewards-heading h1{font-size:28px}
+  .bx-rewards-banner{border-radius:13px}
+  .bx-trade-shell{margin:0}
+  .bx-trade-shell .exchange-header{display:none}
+  .bx-trade-shell .exchange-ticker{padding:8px 14px;gap:13px;font-size:9px}
+  .bx-trade-shell .exchange-layout{display:block;min-height:0}
+  .bx-trade-shell .exchange-sidebar{display:none}
+  .bx-trade-shell .exchange-main{padding:17px 13px 25px}
+  .bx-trade-shell .exchange-page-title{align-items:flex-start}
+  .bx-trade-shell .market-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .bx-trade-shell .market-stat{padding:12px}
+  .bx-trade-shell .market-stat strong{font-size:16px}
+  .bx-trade-shell .terminal-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .bx-trade-shell .chart-frame{height:320px}
+  .bx-trade-shell .chart-timeframes{overflow-x:auto}
+  .bx-trade-shell .chart-timeframes button{padding:6px 7px;flex:none}
+  .bx-trade-shell .terminal-market-head{padding:11px}
+  .bx-trade-shell .terminal-price-block strong{font-size:16px}
+  .bx-trade-shell .order-panel{padding:13px}
+  .bx-trade-shell .markets-table-card{margin-top:12px}
+  .bx-trade-shell .markets-table-header{align-items:flex-start;flex-direction:column;gap:12px}
+  .bx-trade-shell .markets-search{width:100%}
+  .bx-trade-shell .market-table{min-width:680px}
+  .shell{width:calc(100% - 28px);max-width:560px}
+  .shell>header{flex-wrap:wrap}
+  .shell section[style*="marginTop"]{margin-top:28px!important}
+  .shell h1{font-size:32px!important;letter-spacing:-1.2px!important}
+  .shell .feature-grid{grid-template-columns:1fr}
+  .market-card{border-radius:13px}
+}
+@media(max-width:390px){
+  .bx-mobile-appbar{gap:11px;padding:0 12px}
+  .bx-mobile-mode a{padding:9px 12px}
+  .bx-home-market-grid,.bx-home-service-grid,.bx-home-feature-grid{grid-template-columns:1fr}
+  .bx-trade-shell .market-stat-grid{grid-template-columns:1fr 1fr}
+  .bx-trade-shell .chart-frame{height:280px}
+}
+@media(min-width:761px){
+  .bx-mobile-appbar,.bx-bottom-nav{display:none!important}
+}
