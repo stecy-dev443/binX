@@ -7,6 +7,7 @@ import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { DepositForm } from "@/components/deposit-form";
 import { WithdrawalPanel } from "@/components/withdrawal-panel";
+import { ExchangeNav } from "@/components/exchange-nav";
 
 type WalletBalance = {
   wallet_account_id: string;
@@ -41,7 +42,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
+    <><ExchangeNav/><main className="shell bx-account-shell" style={{paddingTop:42,paddingBottom:70}}>
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16}}>
         <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
         <div style={{display:"flex",alignItems:"center",gap:12}}><span className="pill">DEVELOPMENT PREVIEW</span><SignOutButton /></div>
@@ -78,6 +79,6 @@ export default async function DashboardPage() {
         <div className="eyebrow">Currency conversion</div><h2>Move between currencies</h2>
         <div className="notice" style={{marginTop:18}}>The reference converter is available on the homepage. Conversions of customer funds remain disabled until an approved transaction-rate provider, fee schedule and atomic FX ledger workflow are configured.</div>
       </section>
-    </main>
+    </main></>
   );
 }
