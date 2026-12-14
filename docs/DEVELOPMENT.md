@@ -35,3 +35,15 @@ This workspace has repository access but no confirmed BinX Supabase project refe
 - Added MFA/AAL2-protected admin withdrawal queue and TOTP enrollment page.
 - GitHub Actions has passed TypeScript, deterministic finance tests, lint and Next.js production build on the application baseline.
 - No BinX Supabase project is currently connected; migrations and live integrations remain untested against a database.
+
+
+## Deposit and withdrawal milestones — 2026-12-14
+
+- Added KES M-Pesa deposit intents with idempotency and a claim state to prevent repeated STK prompts.
+- Added Daraja callback correlation and STK status query before verified deposit posting.
+- Added balanced KES settlement-asset/customer-liability journal posting and duplicate event protection.
+- Added customer deposit status polling.
+- Added KES withdrawal request and M-Pesa destination capture.
+- Added owner-controlled withdrawal fee settings, disabled by default, and a server-side fee check before reservation.
+- Added customer withdrawal history and admin review workflow.
+- No B2C payout integration exists yet; approved requests remain reserved until an actual provider payout is verified.

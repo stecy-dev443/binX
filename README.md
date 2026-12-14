@@ -9,23 +9,25 @@ BinX is a multi-currency wallet and digital-asset exchange platform being engine
 - **Web:** Next.js App Router, TypeScript, Tailwind CSS.
 - **Identity & data:** Supabase Auth and PostgreSQL with Row Level Security.
 - **Financial core:** Immutable double-entry journal; balances are derived from posted journal lines, never edited directly.
-- **Payments:** M-Pesa Daraja OAuth, STK Push and STK Query adapter. Callback persistence and verified deposit posting remain outstanding.
+- **Payments:** M-Pesa Daraja OAuth, STK Push, STK Query and verified KES deposit posting path. B2C payout execution remains outstanding.
 - **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
 - **Crypto market watch:** Public Binance 24-hour ticker data for display only.
-- **Trading:** Spot order lifecycle and matching/settlement are staged behind server-side controls. No live execution in this development baseline.
+- **Trading:** Spot order lifecycle and matching/settlement remain unimplemented and disabled.
 
 ## Implemented application
 
 - Responsive BinX black-and-yellow homepage.
-- Email/password registration and sign-in flow with email confirmation callback.
+- Email/password registration, sign-in and email confirmation callback.
 - Protected customer dashboard and sign-out.
 - Multi-currency wallet opening and ledger-backed balance read APIs.
-- Integer minor-unit and decimal-rate arithmetic using BigInt.
-- Customer withdrawal reservation, idempotency and available-balance checks in SQL routines.
-- Admin withdrawal review queue with TOTP MFA / AAL2 checks.
-- Admin approval/rejection audit events and verified payout posting routine.
+- Exact minor-unit money conversion and journal arithmetic using BigInt.
+- Double-entry journal schema with per-currency posting guards.
+- Wallet balance reservations and owner-controlled withdrawal fee settings.
+- Customer KES M-Pesa withdrawal request flow, idempotency and balance checks.
+- MFA/AAL2-protected administrator withdrawal review queue.
+- Daraja sandbox-first STK Push, status query, callback correlation and verified KES deposit posting path.
 - Public crypto market watch and daily reference currency converter.
-- Health endpoint and CI verification pipeline.
+- Health endpoint and CI dependency audit, typecheck, finance tests, lint and build.
 
 ## Requirements
 
@@ -48,16 +50,16 @@ See [`.env.example`](.env.example). Never commit real secrets. Never put a Supab
 
 ## Current delivery status
 
-The application source and first financial database routines are committed. CI has verified dependency installation, TypeScript, the deterministic financial unit tests, linting and Next.js production compilation. Database migrations have not been applied to a BinX Supabase project and payment callbacks have not been tested end-to-end. The application is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
+Application source and the initial financial workflows are committed. GitHub Actions has passed dependency installation, TypeScript, deterministic financial unit tests, linting and Next.js production compilation on the previous verified milestones. Database migrations have not been applied to a BinX Supabase project; the latest deposit/withdrawal changes still require a fresh full CI run and database integration tests. No real payment has been executed. BinX is not a complete exchange and has not passed production financial, regulatory or security acceptance testing.
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md), [docs/DARAJA.md](docs/DARAJA.md), and [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md).
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md), [docs/DARAJA.md](docs/DARAJA.md), [docs/DEPOSITS.md](docs/DEPOSITS.md), [docs/WITHDRAWALS.md](docs/WITHDRAWALS.md), [docs/ADMINISTRATION.md](docs/ADMINISTRATION.md), and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Non-negotiable financial controls
 
 - All amounts use integer minor units plus an explicit ISO currency code.
 - Posted journal entries balance to zero per currency.
 - No client-side balance writes.
-- Payment callbacks are correlated and verified against provider records.
+- Payment callbacks are correlated to stored intents and verified against provider status.
 - Withdrawal requests reserve funds atomically; rejection releases the reservation.
 - A payout is complete only after provider confirmation and reconciliation.
 - Administrative actions are attributable and audited.
