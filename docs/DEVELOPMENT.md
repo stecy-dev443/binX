@@ -1,0 +1,25 @@
+# BinX engineering log
+
+## Baseline — 2026-12-14
+
+- Inspected repository metadata and root contents. Repository was empty; no prior app, database migrations, integrations or deployment config existed.
+- Established Next.js App Router + TypeScript as the web foundation.
+- Added a responsive BinX landing page with explicit development-only status and no fabricated market prices.
+- Added a health endpoint and environment template.
+- Financial services are intentionally not exposed until database, provider and authorization controls are implemented and tested.
+
+## Planned implementation sequence
+
+1. Repository foundation and CI/type/lint/build verification.
+2. Supabase Auth, profile roles and RLS.
+3. Double-entry ledger, account model, posting functions and reconciliation.
+4. Deposit intent and Daraja sandbox callback verification/idempotency.
+5. Multi-currency rate snapshots and quote locking.
+6. Withdrawal reservation, approval, payout adapter and reconciliation.
+7. Spot trading order lifecycle and controlled settlement.
+8. Admin portal, audit trails, monitoring and recovery runbooks.
+9. Security review, integration/E2E tests and production-readiness review.
+
+## Current limitations
+
+This workspace has repository access but no confirmed BinX Supabase project reference, Daraja sandbox credentials, exchange-rate provider contract, KYC vendor, custody partner or regulatory approvals. No real-money operation is enabled.
