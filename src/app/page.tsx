@@ -2,13 +2,9 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, ChartNoAxesCombined, CircleHelp, Gift, ShieldCheck, Sparkles, Wallet, Plus, Send, ChevronRight, Flame, Star } from "lucide-react";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import { MarketWatch } from "@/components/market-watch";
+import { MarketPulse } from "@/components/market-pulse";
 
-const quickMarkets = [
-  { pair: "BTC / USDT", name: "Bitcoin", mark: "₿" },
-  { pair: "ETH / USDT", name: "Ethereum", mark: "Ξ" },
-  { pair: "BNB / USDT", name: "BNB", mark: "◆" },
-  { pair: "SOL / USDT", name: "Solana", mark: "◎" },
-];
+
 
 const serviceCards = [
   { icon: ChartNoAxesCombined, title: "Spot", desc: "Explore markets and the trading terminal.", href: "/trade", label: "TRADE" },
@@ -43,7 +39,7 @@ export default function Home() {
         <div className="bx-home-market-tabs"><div><Link href="/markets" className="selected"><Star size={15}/> Favorites</Link><Link href="/markets"><Flame size={15}/> Hot</Link><Link href="/markets">New</Link><Link href="/markets">Gainers</Link></div><Link href="/markets" className="bx-market-all">All markets <ArrowUpRight size={13}/></Link></div>
         <div className="bx-home-market-categories"><span className="selected">Crypto</span><span>Futures <i>Preview</i></span><span>US Stocks <i>Preview</i></span></div>
         <div className="bx-home-section-heading"><div><span className="bx-home-overline">NAME</span></div><span>LAST PRICE / 24H</span></div>
-        <div className="bx-home-market-grid">{quickMarkets.map((m)=><Link href="/markets" className="bx-home-market-card" key={m.pair}><span className="bx-home-coin">{m.mark}</span><span className="bx-home-market-name"><strong>{m.pair}</strong><small>{m.name}</small></span><span className="bx-home-market-price">View live price<small>Open market <ArrowUpRight size={11}/></small></span></Link>)}</div>
+        <MarketPulse/>
         <div className="bx-home-data-disclaimer">External public market reference only · Not BinX liquidity or an executable quote.</div>
         <div className="bx-home-market-watch"><div className="bx-home-panel-top"><div><span className="bx-home-overline">LIVE MARKET REFERENCE</span><strong>Market watch</strong></div><Link href="/markets">View all <ArrowUpRight size={13}/></Link></div><MarketWatch/><div className="bx-home-feed-note"><i/> External public market feed · Reference only</div></div>
       </section>
