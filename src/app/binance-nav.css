@@ -487,3 +487,100 @@ body { padding-bottom: 132px !important; }
  .bx-product-capabilities{grid-template-columns:1fr;gap:15px;padding:20px 0}
  .bx-product-capabilities h2{font-size:20px}
 }
+
+
+/* Refined exchange product tabs: clear top-level separation and active section state. */
+@media (min-width:761px) {
+  .bx-product-nav {
+    width:100% !important;
+    margin:0 !important;
+    min-height:50px;
+    height:50px;
+    justify-content:center;
+    align-items:stretch;
+    gap:0;
+    padding:0 max(24px,calc((100vw - 1440px)/2));
+    background:#0b0e11;
+    border-top:1px solid #20262e;
+    border-bottom:1px solid #2b3139;
+    box-shadow:0 5px 18px rgba(0,0,0,.12);
+  }
+  .bx-product-nav .bx-nav-menu {
+    height:50px;
+    flex:0 0 auto;
+    border-right:1px solid #252b33;
+  }
+  .bx-product-nav .bx-nav-menu:first-child {border-left:1px solid #252b33}
+  .bx-product-nav .bx-nav-menu>summary {
+    position:relative;
+    height:50px;
+    min-width:112px;
+    justify-content:center;
+    gap:9px;
+    padding:0 19px;
+    color:#b7bdc6;
+    font-size:13px;
+    font-weight:650;
+    letter-spacing:.05px;
+    transition:color .16s ease,background .16s ease;
+  }
+  .bx-product-nav .bx-nav-menu>summary:hover,
+  .bx-product-nav .bx-nav-menu[open]>summary {
+    color:#f0b90b;
+    background:rgba(240,185,11,.045);
+  }
+  .bx-product-nav .bx-nav-menu.is-current>summary {color:#f0b90b}
+  .bx-product-nav .bx-nav-menu.is-current>summary:after {
+    content:"";
+    position:absolute;
+    left:17px;
+    right:17px;
+    bottom:0;
+    height:2px;
+    border-radius:2px 2px 0 0;
+    background:#f0b90b;
+  }
+  .bx-product-nav .bx-mega-menu {
+    top:calc(100% + 1px);
+    left:0;
+    width:min(820px,calc(100vw - 48px));
+    padding:24px;
+    gap:28px;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    border:1px solid #303741;
+    border-top:2px solid #f0b90b;
+    border-radius:0 0 12px 12px;
+    background:#15191e;
+    box-shadow:0 22px 54px rgba(0,0,0,.48);
+  }
+  .bx-product-nav .bx-mega-group h3 {
+    margin:0 0 12px;
+    padding:0 0 10px;
+    border-bottom:1px solid #2b3139;
+    color:#848e9c;
+    font-size:11px;
+    font-weight:750;
+    letter-spacing:.7px;
+    text-transform:uppercase;
+  }
+  .bx-product-nav .bx-menu-item {
+    display:block;
+    min-height:0;
+    margin:2px 0;
+    padding:11px 12px;
+    border:1px solid transparent;
+    border-radius:8px;
+    transition:background .15s ease,border-color .15s ease;
+  }
+  .bx-product-nav .bx-menu-item:hover {
+    border-color:#343b44;
+    background:#1e2329;
+  }
+  .bx-product-nav .bx-menu-item-title {padding-right:84px;font-size:13px}
+  .bx-product-nav .bx-menu-item-desc {margin-top:4px;font-size:11px;line-height:1.5}
+}
+@media (min-width:761px) and (max-width:980px) {
+  .bx-product-nav {justify-content:flex-start;overflow-x:auto;scrollbar-width:none}
+  .bx-product-nav::-webkit-scrollbar {display:none}
+  .bx-product-nav .bx-nav-menu>summary {min-width:100px;padding:0 13px}
+}
