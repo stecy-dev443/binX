@@ -25,3 +25,17 @@ For a customer liability account, customer available balance is credits minus de
 ## Important distinction
 
 A successful STK Push initiation is not a successful deposit. A callback is not trusted until authenticity and provider transaction status are verified. A withdrawal approval is not proof of payout. Reconciliation is required before final status.
+
+
+## Implemented server-side wallet and withdrawal routines
+
+The database migrations now define:
+
+- Wallet opening that creates an empty customer liability account only for an enabled currency.
+- A service-role-only balance read function that returns integer minor-unit values as decimal text.
+- Withdrawal reservation under a wallet row lock, with idempotency and available-balance checks.
+- Admin review restricted to finance_admin/super_admin profiles.
+- Rejection releases the reservation by changing the request out of the active-reservation states.
+- Verified payout completion posts a balanced customer-liability debit, settlement-asset credit and optional fee-income credit in the same database transaction.
+
+These SQL routines have not yet been applied to or executed against a BinX Supabase project. They must be run and integration-tested on a disposable database before being treated as operational. The settlement asset ledger account is an accounting control, not evidence of actual safeguarded funds.

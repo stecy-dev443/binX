@@ -33,7 +33,14 @@ export async function POST(request: NextRequest) {
   try {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-    const parsed = openWalletSchema.safeParse(await request.json());
+    if (request.headers.get("origin") !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+    }
+    let body: unknown;
+    try { body = await request.json(); } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    }
+    const parsed = openWalletSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Select a valid currency code." }, { status: 400 });
 
     const admin = createSupabaseAdminClient();
