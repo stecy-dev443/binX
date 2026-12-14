@@ -64,3 +64,9 @@ No real-money operation is enabled. Daraja sandbox credentials, exchange-rate pr
 - Vercel Git integration automatically created a production-target deployment for commit `dbae8e4`; the build reached READY. SSO protection is enabled on default Vercel domains. No custom domain or public production launch is configured.
 - Supabase project URL and publishable key are configured in Vercel. The server-only service-role key and Daraja secrets are not configured.
 - End-to-end Supabase Auth, service-role-backed API calls and Daraja sandbox flows remain untested until the missing secrets and Auth redirect settings are configured.
+
+
+## Deployment guard — 2026-12-14
+
+- Added `vercel.json` with `git.deploymentEnabled.main = false` so new pushes to `main` do not automatically create production deployments while the platform is under development. Other branches retain normal preview behavior.
+- Production releases must be deliberately staged and reviewed after the acceptance gates pass. The already-created production-target deployments remain protected by Vercel SSO on default domains.
