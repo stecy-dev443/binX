@@ -6,6 +6,7 @@ import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { DepositForm } from "@/components/deposit-form";
+import { WithdrawalPanel } from "@/components/withdrawal-panel";
 
 type WalletBalance = {
   wallet_account_id: string;
@@ -69,8 +70,13 @@ export default async function DashboardPage() {
         {!walletError && <DepositForm />}
       </section>
       <section style={{marginTop:40}}>
-        <div className="eyebrow">Financial activity</div><h2>Conversions and withdrawals</h2>
-        <div className="notice" style={{marginTop:18}}>Cross-currency conversion and customer withdrawals are not yet enabled. Withdrawal reservation and admin review routines are prepared but require database integration and payout-provider testing.</div>
+        <div className="eyebrow">Withdraw funds</div><h2>Request an M-Pesa payout</h2>
+        {!walletError && <WithdrawalPanel wallets={wallets.map(wallet=>({wallet_account_id:wallet.wallet_account_id,currency_code:wallet.currency_code,minor_unit:wallet.minor_unit}))} />}
+        {walletError && <div className="notice" style={{marginTop:18}}>Withdrawal requests are unavailable until the wallet database is connected.</div>}
+      </section>
+      <section style={{marginTop:40}}>
+        <div className="eyebrow">Currency conversion</div><h2>Move between currencies</h2>
+        <div className="notice" style={{marginTop:18}}>The reference converter is available on the homepage. Conversions of customer funds remain disabled until an approved transaction-rate provider, fee schedule and atomic FX ledger workflow are configured.</div>
       </section>
     </main>
   );

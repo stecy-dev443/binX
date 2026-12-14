@@ -1,0 +1,87 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { parseMinorUnits } from "@/lib/finance/money";
+
+export const dynamic = "force-dynamic";
+
+const schema = z.object({
+  walletAccountId: z.string().uuid(),
+  amount: z.string().min(1).max(18),
+  destinationPhone: z.string().regex(/^254(?:7|1)\d{8}$/),
+  idempotencyKey: z.string().uuid()
+});
+
+export async function GET() {
+  try {
+    const session = await createSupabaseServerClient();
+    const { data: { user } } = await session.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const admin = createSupabaseAdminClient();
+    const { data, error } = await admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 });
+    if (error) throw error;
+    return NextResponse.json({ withdrawals: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Withdrawal history is unavailable." }, { status: 503 });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    if (request.headers.get("origin") !== new URL(request.url).origin) {
+      return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+    }
+    const session = await createSupabaseServerClient();
+    const { data: { user } } = await session.auth.getUser();
+    if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+
+    let body: unknown;
+    try { body = await request.json(); } catch {
+      return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
+    }
+    const parsed = schema.safeParse(body);
+    if (!parsed.success) return NextResponse.json({ error: "Enter a valid KES amount and Kenyan M-Pesa destination." }, { status: 400 });
+
+    const admin = createSupabaseAdminClient();
+    const { data: wallet, error: walletError } = await admin.from("wallet_accounts")
+      .select("id,currency_code,status")
+      .eq("id", parsed.data.walletAccountId)
+      .eq("owner_id", user.id)
+      .maybeSingle();
+    if (walletError || !wallet) return NextResponse.json({ error: "Wallet account not found." }, { status: 404 });
+    if (wallet.currency_code !== "KES" || wallet.status !== "active") {
+      return NextResponse.json({ error: "M-Pesa withdrawals are currently available for active KES wallets only." }, { status: 400 });
+    }
+
+    let amountMinor: bigint;
+    try { amountMinor = parseMinorUnits(parsed.data.amount, 2); } catch {
+      return NextResponse.json({ error: "Amount must be a valid KES amount with up to two decimal places." }, { status: 400 });
+    }
+    if (amountMinor <= 0n) return NextResponse.json({ error: "Withdrawal amount must be greater than zero." }, { status: 400 });
+
+    const { data: feeSettings, error: feeError } = await admin.rpc("get_withdrawal_fee", { p_currency_code: "KES" });
+    if (feeError || !feeSettings?.enabled) {
+      return NextResponse.json({ error: "KES withdrawal fee schedule is not enabled. Withdrawal requests are disabled until fees are approved." }, { status: 409 });
+    }
+    const feeMinor = BigInt(feeSettings.feeMinor);
+
+    const { data: withdrawalId, error } = await admin.rpc("reserve_mpesa_withdrawal", {
+      p_owner_id: user.id,
+      p_wallet_account_id: wallet.id,
+      p_amount_minor: amountMinor.toString(),
+      p_fee_minor: feeMinor.toString(),
+      p_destination_phone: parsed.data.destinationPhone,
+      p_idempotency_key: parsed.data.idempotencyKey
+    });
+    if (error || !withdrawalId) return NextResponse.json({ error: "Withdrawal could not be reserved. Check available balance and wallet status." }, { status: 409 });
+
+    return NextResponse.json({
+      withdrawalRequestId: withdrawalId,
+      status: "reserved",
+      message: "Funds reserved. Your request is waiting for administrator review; no payout has been sent."
+    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+  } catch {
+    return NextResponse.json({ error: "Withdrawal service is not configured or temporarily unavailable." }, { status: 503 });
+  }
+}
