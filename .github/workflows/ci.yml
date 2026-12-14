@@ -25,7 +25,7 @@ jobs:
       - uses: supabase/setup-cli@v3
         with:
           version: ^2
-      - run: supabase start -x studio,edge-runtime,logflare,vector,storage-api,realtime,mailpit,postgres-meta,supavisor,imgproxy
+      - run: supabase start -x studio,edge-runtime,logflare,vector,storage-api,realtime,mailpit,postgres-meta,supavisor,imgproxy,kong,postgrest
       - run: supabase db reset --no-seed
       - run: supabase test db
       - run: npm run build
