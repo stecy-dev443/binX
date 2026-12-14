@@ -18,17 +18,20 @@ export function MarketBoard(){
   const [favoritesLoaded,setFavoritesLoaded]=useState(false);
 
   useEffect(()=>{
-    const params=new URLSearchParams(window.location.search);
-    setQuery(params.get("q")??"");
-    try{
-      const saved=window.localStorage.getItem("binx-market-favorites");
-      if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setFavorites(parsed.filter((x):x is string=>typeof x==="string"));}
-    }catch{/* Ignore invalid local preference data. */}
-    setFavoritesLoaded(true);
+    const timer=window.setTimeout(()=>{
+      const params=new URLSearchParams(window.location.search);
+      setQuery(params.get("q")??"");
+      try{
+        const saved=window.localStorage.getItem("binx-market-favorites");
+        if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setFavorites(parsed.filter((x):x is string=>typeof x==="string"));}
+      }catch{/* Ignore invalid local preference data. */}
+      setFavoritesLoaded(true);
+    },0);
+    return()=>window.clearTimeout(timer);
   },[]);
 
   useEffect(()=>{
-    if(favoritesLoaded)window.localStorage.setItem("binx-market-favorites",JSON.stringify(favorites));
+    if(favoritesLoaded){try{window.localStorage.setItem("binx-market-favorites",JSON.stringify(favorites));}catch{/* Preferences remain usable for this session. */}}
   },[favorites,favoritesLoaded]);
 
   useEffect(()=>{
