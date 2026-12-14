@@ -104,6 +104,14 @@ begin
     raise exception 'Invalid Kenyan M-Pesa destination number';
   end if;
 
+  if not exists (
+    select 1 from public.wallet_accounts
+    where id = p_wallet_account_id and owner_id = p_owner_id
+      and currency_code = 'KES' and status = 'active'
+  ) then
+    raise exception 'Active KES wallet does not belong to this customer';
+  end if;
+
   select fee_minor into v_configured_fee
   from public.withdrawal_fee_settings
   where currency_code = 'KES' and enabled;

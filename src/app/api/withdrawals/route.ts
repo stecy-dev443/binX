@@ -76,11 +76,18 @@ export async function POST(request: NextRequest) {
     });
     if (error || !withdrawalId) return NextResponse.json({ error: "Withdrawal could not be reserved. Check available balance and wallet status." }, { status: 409 });
 
+    const { data: savedRequest, error: savedError } = await admin.from("withdrawal_requests")
+      .select("status").eq("id", withdrawalId).eq("owner_id", user.id).maybeSingle();
+    if (savedError || !savedRequest) return NextResponse.json({ error: "Withdrawal status could not be confirmed." }, { status: 503 });
+    const message = savedRequest.status === "reserved"
+      ? "Funds reserved. Your request is waiting for administrator review; no payout has been sent."
+      : "This idempotent request already exists with status: " + savedRequest.status + ".";
+
     return NextResponse.json({
       withdrawalRequestId: withdrawalId,
-      status: "reserved",
-      message: "Funds reserved. Your request is waiting for administrator review; no payout has been sent."
-    }, { status: 201, headers: { "Cache-Control": "no-store" } });
+      status: savedRequest.status,
+      message
+    }, { status: savedRequest.status === "reserved" ? 201 : 200, headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Withdrawal service is not configured or temporarily unavailable." }, { status: 503 });
   }

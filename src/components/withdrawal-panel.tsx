@@ -58,7 +58,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error ?? "Withdrawal request failed.");
-      setMessage("Request reserved and sent for administrator review. No payout has been sent.");
+      setMessage(result.message ?? "Withdrawal request status: " + result.status + ".");
       setAmount("");
       await loadHistory();
     } catch (error) {
