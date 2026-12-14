@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
+import { DepositForm } from "@/components/deposit-form";
 
 type WalletBalance = {
   wallet_account_id: string;
@@ -63,8 +64,13 @@ export default async function DashboardPage() {
         </article>)}</div>}
       </section>
       <section style={{marginTop:40}}>
-        <div className="eyebrow">Financial activity</div><h2>Deposits, conversions and withdrawals</h2>
-        <div className="notice" style={{marginTop:18}}>These money-movement workflows are not enabled yet. A wallet opening creates an empty ledger account only; no deposits, conversions or payouts can be initiated from this preview.</div>
+        <div className="eyebrow">Fund your wallet</div><h2>Deposit with M-Pesa</h2>
+        <div className="notice" style={{marginTop:18}}>Sandbox KES deposits only. Funds are credited only after provider verification and ledger reconciliation.</div>
+        {!walletError && <DepositForm />}
+      </section>
+      <section style={{marginTop:40}}>
+        <div className="eyebrow">Financial activity</div><h2>Conversions and withdrawals</h2>
+        <div className="notice" style={{marginTop:18}}>Cross-currency conversion and customer withdrawals are not yet enabled. Withdrawal reservation and admin review routines are prepared but require database integration and payout-provider testing.</div>
       </section>
     </main>
   );
