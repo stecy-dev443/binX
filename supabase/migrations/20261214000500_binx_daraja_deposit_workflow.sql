@@ -36,7 +36,7 @@ begin
      or pg_catalog.mod(p_amount_minor, 100) <> 0
      or p_phone_number is null or pg_catalog.length(p_phone_number) <> 12
      or pg_catalog.left(p_phone_number, 3) <> '254'
-     or pg_catalog.substring(p_phone_number from 4 for 1) not in ('7','1')
+     or pg_catalog.substr(p_phone_number, 4, 1) not in ('7','1')
      or pg_catalog.translate(p_phone_number, '0123456789', '') <> ''
      or p_idempotency_key is null or length(p_idempotency_key) < 8 or length(p_idempotency_key) > 128 then
     raise exception 'Invalid KES deposit request';
@@ -88,6 +88,12 @@ set search_path = ''
 as $$
 declare v_count integer;
 begin
+  update public.deposit_intents
+  set status = 'expired'
+  where id = p_deposit_intent_id
+    and status = 'pending'
+    and quote_expires_at <= now();
+
   update public.deposit_intents
   set status = 'initiating'
   where id = p_deposit_intent_id
