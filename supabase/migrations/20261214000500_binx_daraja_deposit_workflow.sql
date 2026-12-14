@@ -32,7 +32,7 @@ declare
   v_id uuid;
 begin
   if p_owner_id is null
-     or p_amount_minor is null or p_amount_minor < 100
+     or p_amount_minor is null or p_amount_minor < 100 or p_amount_minor > 15000000
      or pg_catalog.mod(p_amount_minor, 100) <> 0
      or p_phone_number is null or pg_catalog.length(p_phone_number) <> 12
      or pg_catalog.left(p_phone_number, 3) <> '254'
