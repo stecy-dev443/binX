@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./exchange.css";
 
 export const metadata: Metadata = {
   title: "BinX — Trade Beyond Limits",
