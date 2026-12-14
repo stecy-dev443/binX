@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowDownUp, ArrowLeft, Info, ShieldCheck, Clock3 } from "lucide-react";
-import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import { ExchangeFooter } from "@/components/exchange-nav";
 import "./convert.css";
 
 const assets = ["BTC", "ETH", "BNB", "SOL", "USDT"];
@@ -18,7 +18,7 @@ export default function ConvertPage() {
   const swap = () => { setFrom(to); setTo(from); };
 
   return <main className="exchange-page bx-convert-page">
-    <ExchangeNav />
+    
     <div className="exchange-container">
       <div className="page-breadcrumb"><Link href="/">BinX</Link><span>/</span>Trade<span>/</span>Convert</div>
       <section className="bx-convert-heading">
