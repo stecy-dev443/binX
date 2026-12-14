@@ -7,8 +7,6 @@ import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { DepositForm } from "@/components/deposit-form";
 import { WithdrawalPanel } from "@/components/withdrawal-panel";
-import { ExchangeNav } from "@/components/exchange-nav";
-
 type WalletBalance = {
   wallet_account_id: string;
   currency_code: string;
@@ -42,7 +40,7 @@ export default async function DashboardPage() {
   }
 
   return (
-    <><ExchangeNav/><main className="shell bx-account-shell" style={{paddingTop:42,paddingBottom:70}}>
+    <><main className="shell bx-account-shell" style={{paddingTop:42,paddingBottom:70}}>
       <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16}}>
         <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
         <div style={{display:"flex",alignItems:"center",gap:12}}><span className="pill">DEVELOPMENT PREVIEW</span><SignOutButton /></div>
