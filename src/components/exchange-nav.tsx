@@ -4,8 +4,7 @@ import Link from "next/link";
 import {
   ChevronDown, Search, UserRound, Wallet, Gift, Menu, X, Download,
   Globe2, CircleHelp, LayoutDashboard, Compass, CandlestickChart,
-  Newspaper, GraduationCap, ShieldCheck, Rocket, Landmark, Coins,
-  ArrowLeftRight, Sparkles, BookOpen, Headphones, CreditCard, Zap
+  ShieldCheck, ArrowLeftRight, CreditCard
 } from "lucide-react";
 import { useState } from "react";
 
