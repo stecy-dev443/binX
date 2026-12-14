@@ -3,7 +3,7 @@
 .exchange-container{width:min(1440px,calc(100% - 56px));margin:0 auto}
 .ex-announcement{min-height:30px;padding:7px 24px;background:#15191e;color:#b7bdc6;display:flex;justify-content:center;align-items:center;gap:9px;font-size:10px;letter-spacing:.25px;border-bottom:1px solid #252a31}
 .ex-announcement a{display:inline-flex;gap:4px;align-items:center;color:var(--bx-accent);margin-left:10px}
-.ex-dot{width:7px;height:7px;border-radius:50%;background:var(--bx-accent);display:inline-block;box-shadow:0 0 9px var(--bx-accent)77;flex:none}
+.ex-dot{width:7px;height:7px;border-radius:50%;background:var(--bx-accent);display:inline-block;box-shadow:0 0 9px color-mix(in srgb,var(--bx-accent) 42%,transparent);flex:none}
 .ex-header{height:66px;background:#0b0e11;border-bottom:1px solid #252a31}
 .ex-header-inner{height:100%;width:min(1500px,calc(100% - 56px));margin:auto;display:flex;align-items:center;gap:38px}
 .ex-brand{display:inline-flex;align-items:center;gap:9px;font-size:24px;font-weight:850;letter-spacing:-1.4px;white-space:nowrap}
