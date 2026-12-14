@@ -54,3 +54,10 @@ This workspace has repository access but no confirmed BinX Supabase project refe
 - Committed `package-lock.json` generated from the audited dependency tree.
 - CI now uses `npm ci` and checks the dependency tree with `npm audit --audit-level=high`.
 - Latest verified run passed: zero reported dependency vulnerabilities, TypeScript, all six finance tests, ESLint and Next.js production build.
+
+
+## Ledger posting correction — 2026-12-14
+
+- Local PostgreSQL integration testing exposed that the posted-entry immutability trigger returned OLD on draft UPDATE operations, preventing a legitimate draft-to-posted transition.
+- Added migration `20261214000700_fix_journal_entry_immutability.sql`: draft updates now return NEW; posted journal entries remain immutable.
+- Re-running the deposit and withdrawal accounting integration test to verify posted balances and payout reconciliation.

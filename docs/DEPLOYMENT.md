@@ -18,6 +18,7 @@ Apply these files in order to a disposable development project first:
 4. `20261214000400_binx_admin_withdrawal_queue.sql`
 5. `20261214000500_binx_daraja_deposit_workflow.sql`
 6. `20261214000600_binx_mpesa_withdrawal_requests.sql`
+7. `20261214000700_fix_journal_entry_immutability.sql`
 
 Do not apply to production before reviewing the schema and passing database tests. These migrations have not yet been executed against a BinX database.
 
