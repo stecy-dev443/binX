@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./exchange.css";
 import "./binance-nav.css";
+import "./binx-color-system.css";
 
 export const metadata: Metadata = {
   title: "BinX — Trade Beyond Limits",
