@@ -3,7 +3,7 @@ import {
   ArrowRight, ArrowUpRight, ChartNoAxesCombined, Gift, Sparkles,
   ShieldCheck, GraduationCap, Rocket, Flame
 } from "lucide-react";
-import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import { ExchangeFooter } from "@/components/exchange-nav";
 import { MarketPulse } from "@/components/market-pulse";
 
 const discoveryCards = [
@@ -15,7 +15,7 @@ const discoveryCards = [
 
 export default function Home() {
   return <main className="exchange-home bx-home-v2 bx-app-home bx-welcome-home">
-    <ExchangeNav />
+    
     <div className="bx-home-wrap">
       <section className="bx-welcome-hero">
         <div className="bx-welcome-copy">
