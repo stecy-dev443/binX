@@ -22,10 +22,14 @@
 - [x] Local pgTAP integration test passes for deposit posting, duplicate protection, withdrawal reservation, admin approval, payout posting and per-currency reconciliation.
 - [x] Journal immutability corrected: draft entries can post; posted entries cannot be edited or deleted.
 - [x] Dedicated BinX Supabase project created and verified ACTIVE_HEALTHY.
-- [x] All seven repository migrations applied to the dedicated BinX Supabase project and recorded in migration history.
+- [x] All eight repository migrations applied to the dedicated BinX Supabase project and recorded in migration history.
+- [x] Server-only `service_role` has direct CRUD privileges; authenticated browser users have only RLS-protected SELECT grants; anonymous profile access is denied.
+- [x] Seventeen foreign-key indexes added and verified.
+- [x] Added 12 pgTAP assertions for API role privileges and RLS; latest CI run is pending.
 - [x] Expected public tables verified; RLS is enabled on all public application tables.
 - [x] Supabase security, performance and health checks queried after migration; informational findings recorded for follow-up.
-- [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`, without creating a deployment.
+- [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`.
+- [x] Initial Git-triggered production-target deployment reached READY; SSO protection is enabled for default Vercel domains. This is not a public production launch.
 - [x] Supabase project URL and publishable key configured as Vercel environment variables for Preview, Production and Development.
 
 ## Database and provider integration — outstanding
@@ -33,7 +37,7 @@
 - [ ] Customer/admin RLS and role separation tested with real Auth identities.
 - [ ] Admin role provisioning and TOTP/AAL2 flow tested against Supabase Auth.
 - [ ] Server-only `SUPABASE_SERVICE_ROLE_KEY` configured in Vercel encrypted environment settings.
-- [ ] Supabase Auth site URL, email confirmation and allowed redirect URLs configured for the eventual preview domain.
+- [ ] Supabase Auth site URL, email confirmation and allowed redirect URLs configured for the Vercel deployment URL.
 - [ ] Daraja sandbox credentials configured.
 - [ ] STK Push success, cancellation, failure and timeout tested against Safaricom sandbox.
 - [ ] Callback persistence, provider status query and duplicate callback protection tested end-to-end.
