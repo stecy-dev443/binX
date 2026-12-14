@@ -2,7 +2,7 @@
 
 ## Verified repository baseline
 - [x] Repository inspected; it was empty before development.
-- [x] Next.js / TypeScript application foundation committed.
+- [x] Next.js 16 / TypeScript application foundation committed.
 - [x] Responsive black-and-yellow BinX homepage.
 - [x] Public crypto market watch with source/time and fail-closed UI.
 - [x] Daily reference FX converter with source, timestamp and attribution.
@@ -13,8 +13,10 @@
 - [x] Double-entry journal schema with per-currency posting guard.
 - [x] Wallet reservation, admin review and payout-posting SQL routines written.
 - [x] Admin withdrawal queue and AAL2/TOTP guard implemented.
-- [x] Daraja OAuth, STK Push and STK Query adapter written.
-- [x] CI: install, typecheck, financial unit tests, lint and production build passed on the latest verified application milestone.
+- [x] Daraja OAuth, STK Push, STK Query, callback correlation and verified KES deposit posting path written.
+- [x] KES withdrawal request API, destination capture and owner-controlled fee schedule written.
+- [x] Committed npm lockfile.
+- [x] Latest CI: npm ci, npm audit (zero reported vulnerabilities), TypeScript, 6 finance tests, ESLint and production build all passed.
 
 ## Database and integration acceptance — outstanding
 - [ ] Dedicated BinX Supabase project connected.
@@ -26,11 +28,11 @@
 - [ ] Admin role provisioning and TOTP/AAL2 flow tested against Supabase Auth.
 - [ ] Daraja sandbox credentials configured.
 - [ ] STK Push success, cancellation, failure and timeout tested.
-- [ ] Callback persistence, provider status query and duplicate callback protection implemented and tested.
-- [ ] Verified deposit posting and settlement reconciliation implemented.
-- [ ] Customer withdrawal request API and destination management implemented.
-- [ ] Daraja payout/B2C integration and provider-confirmed payout reconciliation implemented.
+- [ ] Callback persistence, provider status query and duplicate callback protection tested.
+- [ ] Verified deposit posting and settlement reconciliation tested.
+- [ ] Daraja B2C payout integration and provider-confirmed payout reconciliation implemented.
 - [ ] Live FX quote provider with approved terms and transaction quote locking implemented.
+- [ ] Cross-currency customer conversions and fee accounting implemented.
 - [ ] Spot order lifecycle, matching, fees, balances and execution settlement implemented.
 - [ ] KYC/AML, sanctions screening, support and full admin operations implemented.
 - [ ] Penetration test, security review, backup/restore and incident-response tests completed.

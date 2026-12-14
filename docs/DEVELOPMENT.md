@@ -47,3 +47,10 @@ This workspace has repository access but no confirmed BinX Supabase project refe
 - Added owner-controlled withdrawal fee settings, disabled by default, and a server-side fee check before reservation.
 - Added customer withdrawal history and admin review workflow.
 - No B2C payout integration exists yet; approved requests remain reserved until an actual provider payout is verified.
+
+
+## Reproducible build milestone — 2026-12-14
+
+- Committed `package-lock.json` generated from the audited dependency tree.
+- CI now uses `npm ci` and checks the dependency tree with `npm audit --audit-level=high`.
+- Latest verified run passed: zero reported dependency vulnerabilities, TypeScript, all six finance tests, ESLint and Next.js production build.
