@@ -176,3 +176,13 @@ input::placeholder{color:#707A86}
   .exchange-home,.exchange-page,.exchange-shell,.bx-trade-shell { animation: none; }
   .bx-mobile-mode a,.exchange-main-nav a,.exchange-sidebar .sidebar-link { transition: none; }
 }
+
+
+/* Featured market pulse: real public quotes, source status and freshness. */
+.bx-market-pulse-meta{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:4px 2px;color:var(--bx-muted);font-size:10px}
+.bx-market-pulse-meta>span{width:7px;height:7px;border-radius:50%;background:var(--bx-muted);flex:none}
+.bx-market-pulse-meta>span.is-live{background:var(--bx-positive);box-shadow:0 0 0 4px color-mix(in srgb,var(--bx-positive) 13%,transparent);animation:bx-pulse 1.8s ease-in-out infinite}
+.bx-market-pulse-meta>span.is-error{background:var(--bx-negative)}
+.bx-home-market-card .bx-home-market-price{font-variant-numeric:tabular-nums}
+.bx-home-market-card .bx-home-market-price small{font-weight:650}
+@keyframes bx-pulse{0%,100%{box-shadow:0 0 0 3px color-mix(in srgb,var(--bx-positive) 10%,transparent)}50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bx-positive) 18%,transparent)}}
