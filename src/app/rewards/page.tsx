@@ -27,7 +27,7 @@ export default function RewardsPage() {
           <div className="bx-rewards-user"><span className="bx-rewards-avatar">B</span><div><strong>Welcome to BinX</strong><small>Sign in to access account features</small></div><Link href="/auth">Log in <ArrowUpRight size={13}/></Link></div>
         </section>
         <section className="bx-rewards-banner">
-          <div className="bx-rewards-banner-copy"><span className="bx-rewards-banner-kicker"><Sparkles size={13}/> BINX REWARDS</span><h2>Good things are<br/>on the way.</h2><p>We're preparing the first BinX reward campaigns. Check back for verified tasks, clear reward terms and eligible vouchers.</p><Link href="/markets">Explore markets <ArrowUpRight size={14}/></Link></div>
+          <div className="bx-rewards-banner-copy"><span className="bx-rewards-banner-kicker"><Sparkles size={13}/> BINX REWARDS</span><h2>Good things are<br/>on the way.</h2><p>We&apos;re preparing the first BinX reward campaigns. Check back for verified tasks, clear reward terms and eligible vouchers.</p><Link href="/markets">Explore markets <ArrowUpRight size={14}/></Link></div>
           <div className="bx-rewards-art" aria-hidden="true"><div className="bx-rewards-orbit orbit-a"/><div className="bx-rewards-orbit orbit-b"/><div className="bx-rewards-gift"><Gift size={62}/></div><span className="bx-rewards-spark spark-a">✦</span><span className="bx-rewards-spark spark-b">✧</span></div>
         </section>
         <section className="bx-rewards-status-grid">
