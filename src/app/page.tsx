@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Bitcoin, ChartNoAxesCombined, CircleHelp, Gift, ShieldCheck, Sparkles, Wallet, Zap, Plus, Send, ChevronRight, Flame, Star, Layers3 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChartNoAxesCombined, CircleHelp, Gift, ShieldCheck, Sparkles, Wallet, Plus, Send, ChevronRight, Flame, Star } from "lucide-react";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import { MarketWatch } from "@/components/market-watch";
 
