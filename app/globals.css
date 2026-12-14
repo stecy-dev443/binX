@@ -236,3 +236,6 @@ h2 { font-size: 28px; letter-spacing: -1px; margin: 9px 0 0; }
   .activity-preview { align-items: flex-start; flex-direction: column; }
   .exchange-footer { flex-direction: column; }
 }
+
+.favorite-toggle { vertical-align: middle; margin-right: 9px; border: 0; background: transparent; color: #77838e; padding: 5px; cursor: pointer; }
+.favorite-toggle:hover { color: #f0b90b; }
