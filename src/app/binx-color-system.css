@@ -135,3 +135,15 @@ input::placeholder{color:#707A86}
  .bx-mobile-appbar,.bx-header,.bx-bottom-nav{background:var(--bx-bg);border-color:var(--bx-border)}
  .bx-global-search{background:var(--bx-surface)}
 }
+
+/* Functional controls added in the interaction audit */
+.bx-sidebar-search,.bx-global-search{display:flex;align-items:center;gap:9px;min-width:0}
+.bx-sidebar-search{width:100%;padding:10px 11px;border:1px solid var(--bx-border);border-radius:7px}
+.bx-global-search{padding:9px 12px;border:1px solid var(--bx-border);border-radius:7px}
+.terminal-pair-select{position:relative;display:flex;align-items:center;gap:10px;cursor:pointer}
+.terminal-pair-copy{display:flex;flex-direction:column;gap:3px}
+.terminal-pair-select select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.terminal-pair-select:focus-within{outline:2px solid var(--bx-accent);outline-offset:3px;border-radius:6px}
+.icon-action{color:var(--bx-text-secondary);text-decoration:none}
+.icon-action:hover{color:var(--bx-accent)}
+@media(max-width:760px){.bx-global-search{display:none}}
