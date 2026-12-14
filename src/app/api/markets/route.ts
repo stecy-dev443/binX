@@ -2,18 +2,28 @@ import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-const SYMBOLS = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"] as const;
+const SYMBOLS = [
+  "BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT", "XRPUSDT",
+  "DOGEUSDT", "ADAUSDT", "TRXUSDT", "AVAXUSDT", "LINKUSDT",
+  "DOTUSDT", "LTCUSDT", "BCHUSDT", "XLMUSDT", "ATOMUSDT",
+  "ETCUSDT", "NEARUSDT", "APTUSDT", "ARBUSDT", "OPUSDT"
+] as const;
+
 const NAMES: Record<string, string> = {
-  BTCUSDT: "Bitcoin",
-  ETHUSDT: "Ethereum",
-  BNBUSDT: "BNB",
-  SOLUSDT: "Solana"
+  BTCUSDT: "Bitcoin", ETHUSDT: "Ethereum", BNBUSDT: "BNB",
+  SOLUSDT: "Solana", XRPUSDT: "XRP", DOGEUSDT: "Dogecoin",
+  ADAUSDT: "Cardano", TRXUSDT: "TRON", AVAXUSDT: "Avalanche",
+  LINKUSDT: "Chainlink", DOTUSDT: "Polkadot", LTCUSDT: "Litecoin",
+  BCHUSDT: "Bitcoin Cash", XLMUSDT: "Stellar", ATOMUSDT: "Cosmos",
+  ETCUSDT: "Ethereum Classic", NEARUSDT: "NEAR Protocol",
+  APTUSDT: "Aptos", ARBUSDT: "Arbitrum", OPUSDT: "Optimism"
 };
 
 type BinanceTicker = {
   symbol: string;
   lastPrice: string;
   priceChangePercent: string;
+  quoteVolume: string;
   closeTime: number;
 };
 
@@ -32,20 +42,23 @@ export async function GET() {
     const markets = (payload as BinanceTicker[]).map((row) => {
       const price = Number(row.lastPrice);
       const changePercent = Number(row.priceChangePercent);
+      const quoteVolume = Number(row.quoteVolume);
       if (!SYMBOLS.includes(row.symbol as typeof SYMBOLS[number]) ||
           !Number.isFinite(price) || price <= 0 ||
-          !Number.isFinite(changePercent) || !Number.isFinite(row.closeTime)) {
+          !Number.isFinite(changePercent) || !Number.isFinite(quoteVolume) ||
+          !Number.isFinite(row.closeTime)) {
         throw new Error("Market provider returned an invalid ticker.");
       }
       return {
         symbol: row.symbol,
-        name: NAMES[row.symbol],
+        name: NAMES[row.symbol] ?? row.symbol.replace("USDT", ""),
         quote: "USDT",
         price: row.lastPrice,
         changePercent: row.priceChangePercent,
+        quoteVolume: row.quoteVolume,
         observedAt: new Date(row.closeTime).toISOString()
       };
-    });
+    }).sort((a,b) => Number(b.quoteVolume) - Number(a.quoteVolume));
 
     return NextResponse.json({
       source: "Binance public 24-hour ticker",
