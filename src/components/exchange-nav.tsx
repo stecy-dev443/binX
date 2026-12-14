@@ -110,6 +110,7 @@ export function ExchangeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
   const walletActive = pathname.startsWith("/assets") || pathname.startsWith("/dashboard");
+  const tradeActive = pathname.startsWith("/trade") || pathname.startsWith("/convert");
   return <>
     <aside className="bx-sidebar" aria-label="Exchange navigation">
       <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
@@ -175,7 +176,7 @@ export function ExchangeNav() {
     <nav className="bx-bottom-nav" aria-label="Primary navigation">
       <Link href="/" className={pathname === "/" ? "is-active" : ""} aria-current={pathname === "/" ? "page" : undefined}><House size={21}/><span>Home</span></Link>
       <Link href="/markets" className={pathname.startsWith("/markets") ? "is-active" : ""} aria-current={pathname.startsWith("/markets") ? "page" : undefined}><TrendingUp size={21}/><span>Markets</span></Link>
-      <Link href="/trade" className={pathname.startsWith("/trade") ? "is-active" : ""} aria-current={pathname.startsWith("/trade") ? "page" : undefined}><CandlestickChart size={21}/><span>Trade</span></Link>
+      <Link href="/trade" className={tradeActive ? "is-active" : ""} aria-current={tradeActive ? "page" : undefined}><CandlestickChart size={21}/><span>Trade</span></Link>
       <Link href="/futures" className={pathname.startsWith("/futures") ? "is-active" : ""} aria-current={pathname.startsWith("/futures") ? "page" : undefined}><Layers size={21}/><span>Futures</span></Link>
       <Link href="/assets" className={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "is-active" : ""} aria-current={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "page" : undefined}><WalletCards size={21}/><span>Wallet</span></Link>
     </nav>
