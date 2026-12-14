@@ -10,7 +10,8 @@ BinX is a multi-currency wallet and digital-asset exchange platform being engine
 - **Identity & data:** Supabase Auth and PostgreSQL with Row Level Security.
 - **Financial core:** Immutable double-entry journal; balances are derived from posted journal lines, never edited directly.
 - **Payments:** M-Pesa Daraja adapter boundary; sandbox-first, signed/validated callbacks, idempotency.
-- **Rates:** Provider-sourced indicative rates with source and timestamp. Indicative rates are not executable trade quotes.
+- **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
+- **Crypto market watch:** Public Binance 24-hour ticker data for display only.
 - **Trading:** Spot order lifecycle and matching/settlement are staged behind server-side controls. No live execution in this development baseline.
 
 ## Requirements
@@ -33,9 +34,9 @@ See [`.env.example`](.env.example). Never commit real secrets. Never put a Supab
 
 ## Current delivery status
 
-The initial repository foundation includes the public web shell, health endpoint, configuration template, architecture notes, and a first database design migration. It is not a complete exchange and has not passed financial, security, or production acceptance testing.
+The initial repository foundation includes the public web shell, email/password authentication flow, protected customer dashboard, public crypto market watch, daily reference currency converter, health endpoint, financial arithmetic library and tests, configuration template, and a first database design migration. It is not a complete exchange and has not passed financial, security, or production acceptance testing.
 
-See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), and [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md).
+See [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), [docs/SECURITY.md](docs/SECURITY.md), [docs/ACCEPTANCE.md](docs/ACCEPTANCE.md), and [docs/FINANCIAL-MODEL.md](docs/FINANCIAL-MODEL.md).
 
 ## Non-negotiable financial controls
 
