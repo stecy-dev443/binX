@@ -179,12 +179,12 @@ export function ExchangeNav() {
         </div>
       </div>
     </header>
-    <nav className="bx-bottom-nav" aria-label="Primary mobile navigation">
-      <Link href="/" className="is-home"><House size={21}/><span>Home</span></Link>
-      <Link href="/markets"><TrendingUp size={21}/><span>Markets</span></Link>
-      <Link href="/trade"><CandlestickChart size={21}/><span>Trade</span></Link>
-      <Link href="/trade?product=futures" aria-label="Futures preview"><Layers size={21}/><span>Futures</span></Link>
-      <Link href="/assets"><WalletCards size={21}/><span>Assets</span></Link>
+    <nav className="bx-bottom-nav" aria-label="Primary navigation">
+      <Link href="/" className={pathname === "/" ? "is-active" : ""} aria-current={pathname === "/" ? "page" : undefined}><House size={21}/><span>Home</span></Link>
+      <Link href="/markets" className={pathname.startsWith("/markets") ? "is-active" : ""} aria-current={pathname.startsWith("/markets") ? "page" : undefined}><TrendingUp size={21}/><span>Markets</span></Link>
+      <Link href="/trade" className={pathname.startsWith("/trade") ? "is-active" : ""} aria-current={pathname.startsWith("/trade") ? "page" : undefined}><CandlestickChart size={21}/><span>Trade</span></Link>
+      <Link href="/rewards" className={pathname.startsWith("/rewards") ? "is-active" : ""} aria-current={pathname.startsWith("/rewards") ? "page" : undefined}><Gift size={21}/><span>Rewards</span></Link>
+      <Link href="/assets" className={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "is-active" : ""} aria-current={pathname.startsWith("/assets") || pathname.startsWith("/dashboard") ? "page" : undefined}><WalletCards size={21}/><span>Assets</span></Link>
     </nav>
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
