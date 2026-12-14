@@ -22,8 +22,7 @@
 
 ## Current limitations
 
-This workspace has repository access but no confirmed BinX Supabase project reference, Daraja sandbox credentials, exchange-rate provider contract, KYC vendor, custody partner or regulatory approvals. No real-money operation is enabled.
-
+No real-money operation is enabled. Daraja sandbox credentials, exchange-rate provider contract, KYC vendor, custody partner and regulatory approvals remain outstanding.
 
 ## Additional milestones — 2026-12-14
 
@@ -33,40 +32,24 @@ This workspace has repository access but no confirmed BinX Supabase project refe
 - Added Daraja sandbox-first OAuth, STK Push and STK Query adapter; production mode requires an explicit live-enable switch.
 - Added wallet account creation, balance read and withdrawal reservation/review/completion database routines.
 - Added MFA/AAL2-protected admin withdrawal queue and TOTP enrollment page.
-- GitHub Actions has passed TypeScript, deterministic finance tests, lint and Next.js production build on the application baseline.
-- No BinX Supabase project is currently connected; migrations and live integrations remain untested against a database.
-
-
-## Deposit and withdrawal milestones — 2026-12-14
-
-- Added KES M-Pesa deposit intents with idempotency and a claim state to prevent repeated STK prompts.
-- Added Daraja callback correlation and STK status query before verified deposit posting.
-- Added balanced KES settlement-asset/customer-liability journal posting and duplicate event protection.
-- Added customer deposit status polling.
-- Added KES withdrawal request and M-Pesa destination capture.
-- Added owner-controlled withdrawal fee settings, disabled by default, and a server-side fee check before reservation.
-- Added customer withdrawal history and admin review workflow.
-- No B2C payout integration exists yet; approved requests remain reserved until an actual provider payout is verified.
-
-
-## Reproducible build milestone — 2026-12-14
-
-- Committed `package-lock.json` generated from the audited dependency tree.
-- CI now uses `npm ci` and checks the dependency tree with `npm audit --audit-level=high`.
-- Latest verified run passed: zero reported dependency vulnerabilities, TypeScript, all six finance tests, ESLint and Next.js production build.
-
+- Added KES M-Pesa deposit intents, callback correlation, provider status query and verified deposit journal posting.
+- Added KES M-Pesa withdrawal request and destination capture. Withdrawal fees remain disabled until explicitly approved.
+- CI passed TypeScript, deterministic finance tests, lint, dependency audit and Next.js production build.
+- Local PostgreSQL integration tests passed for deposit and withdrawal accounting workflows, including idempotency and ledger reconciliation.
 
 ## Ledger posting correction — 2026-12-14
 
 - Local PostgreSQL integration testing exposed that the posted-entry immutability trigger returned OLD on draft UPDATE operations, preventing a legitimate draft-to-posted transition.
 - Added migration `20261214000700_fix_journal_entry_immutability.sql`: draft updates now return NEW; posted journal entries remain immutable.
-- Re-running the deposit and withdrawal accounting integration test to verify posted balances and payout reconciliation.
+- Re-ran the local accounting integration tests successfully.
 
+## Dedicated infrastructure milestone — 2026-12-14
 
-## Local PostgreSQL acceptance milestone — 2026-12-14
-
-- All seven migrations apply successfully to a fresh Supabase local database in CI.
-- The composite pgTAP workflow test passes for KES deposit posting, duplicate deposit idempotency, withdrawal reservation, duplicate withdrawal idempotency, admin approval, payout posting, duplicate payout completion and final per-currency ledger reconciliation.
-- The test exposed and drove a fix to the draft journal entry update trigger; posted entries remain immutable.
-- Full latest CI passed: `npm ci`, `npm audit --audit-level=high` (zero reported vulnerabilities), TypeScript, six unit tests, ESLint, Supabase migration/integration test and Next.js production build.
-- This is local CI database verification only. A dedicated BinX Supabase project and real Daraja sandbox credentials are still required for provider integration testing.
+- Identified the dedicated Supabase project `Binx.com's Project` (`glzxngqjdszdvlvuqfob`), region `eu-west-1`, PostgreSQL 17.12.
+- Confirmed it was initially empty; no public tables or migration history existed before deployment.
+- Applied all seven repository migrations in order. Supabase migration history now records all seven successfully.
+- Verified the expected public tables, columns, foreign keys and RLS flags after application.
+- Queried Supabase security/performance/health issues. Six informational RLS-without-policy findings correspond to intentionally private tables with no client policies; eighteen unindexed foreign-key findings were recorded for review. No critical or warning-severity issue was returned by the scan.
+- Linked Vercel project `binx` to GitHub repository `stecy-dev443/binX` on production branch `main`, with deployment explicitly disabled during project creation.
+- Configured the public Supabase project URL and publishable key in Vercel across Preview, Production and Development. No service-role key or Daraja secret was added.
+- No Vercel deployment has been created. Authentication, server-side service-role calls and Daraja remain untested end-to-end.
