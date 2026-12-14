@@ -25,7 +25,7 @@ const menus: MenuData[] = [
       { title: "Cash Balance", description: "Manage supported fiat funding methods.", href: "/dashboard" }
     ]},
     { title: "Tools", items: [
-      { title: "Convert", description: "Review supported asset conversion options.", href: "/dashboard" },
+      { title: "Convert", description: "Preview asset conversion modes and quote availability.", href: "/convert" },
       { title: "Recurring Buy", description: "Schedule recurring purchases when enabled.", badge: "Coming soon" },
       { title: "Auto-Invest", description: "Explore scheduled investing tools.", badge: "Coming soon" }
     ]}
@@ -46,7 +46,7 @@ const menus: MenuData[] = [
   { label: "Trade", groups: [
     { title: "Trading", items: [
       { title: "Spot", description: "Open the spot trading workspace.", href: "/trade" },
-      { title: "Convert", description: "Simple asset conversion.", href: "/dashboard" },
+      { title: "Convert", description: "Simple asset conversion.", href: "/convert" },
       { title: "Trading Bots", description: "Automated trading tools.", badge: "Coming soon" },
       { title: "Copy Trading", description: "Strategy marketplace.", badge: "Coming soon" }
     ]},
@@ -127,7 +127,7 @@ export function ExchangeNav() {
         <Link href="/markets" className="bx-sidebar-link"><ChartNoAxesCombined size={16}/>Markets</Link>
         <div className="bx-sidebar-section-label">TRADE</div>
         <Link href="/trade" className="bx-sidebar-link"><CandlestickChart size={16}/>Spot</Link>
-        <Link href="/trade" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
+        <Link href="/convert" className="bx-sidebar-link"><ArrowLeftRight size={16}/>Convert</Link>
         <details className="bx-sidebar-group"><summary><span><Layers size={16}/>Derivatives</span><ChevronDown size={14}/></summary><div>
           <Link href="/trade">USDⓈ-M Futures <em>Preview</em></Link><Link href="/trade">COIN-M Futures <em>Preview</em></Link><Link href="/trade">Options <em>Preview</em></Link>
         </div></details>
@@ -189,7 +189,7 @@ export function ExchangeNav() {
     {mobileOpen && <div className="bx-mobile-drawer">
       <div className="bx-mobile-drawer-head"><strong>Explore BinX</strong><span>Products & services</span></div>
       <div className="bx-mobile-drawer-grid">
-        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link><Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link><Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link><Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
+        <Link href="/markets" onClick={() => setMobileOpen(false)}><Compass size={18}/> Markets</Link><Link href="/trade" onClick={() => setMobileOpen(false)}><CandlestickChart size={18}/> Spot</Link><Link href="/rewards" onClick={() => setMobileOpen(false)}><Gift size={18}/> Rewards Hub</Link><Link href="/assets" onClick={() => setMobileOpen(false)}><Wallet size={18}/> Assets</Link><Link href="/dashboard" onClick={() => setMobileOpen(false)}><CreditCard size={18}/> Buy Crypto</Link><Link href="/convert" onClick={() => setMobileOpen(false)}><ArrowLeftRight size={18}/> Convert</Link>
       </div>
       <div className="bx-mobile-drawer-section"><span>Products</span>{menus.map(menu => <details key={menu.label}><summary>{menu.label}<ChevronDown size={14}/></summary><div>{menu.groups.flatMap(group => group.items).map(item => item.href ? <Link key={item.title} href={item.href} onClick={() => setMobileOpen(false)}>{item.title}</Link> : <span key={item.title} className="is-unavailable">{item.title} · {item.badge ?? "Coming soon"}</span>)}</div></details>)}</div>
       <div className="bx-mobile-drawer-foot"><Link href="/auth" onClick={() => setMobileOpen(false)}>Log in</Link><Link href="/auth" onClick={() => setMobileOpen(false)}>Create account</Link></div>
