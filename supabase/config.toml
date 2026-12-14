@@ -11,7 +11,6 @@ major_version = 17
 
 [db.migrations]
 enabled = true
-schema_paths = ["./migrations/*.sql"]
 
 [db.seed]
 enabled = false
@@ -20,7 +19,6 @@ enabled = false
 enabled = true
 site_url = "http://127.0.0.1:3000"
 additional_redirect_urls = ["http://localhost:3000"]
-enable_signup = true
 jwt_expiry = 3600
 
 [auth.email]
