@@ -371,3 +371,61 @@ body {
   }
   .bx-bottom-nav > a { font-size:10px !important; }
 }
+
+
+/* CUSTOMER-FACING HOMEPAGE POLISH — BinX visual layer */
+.bx-welcome-home{background:radial-gradient(ellipse at 50% 0%,#f0b90b08,transparent 42%),#0b0e11}
+.bx-welcome-home .bx-home-wrap{max-width:1320px;padding-left:28px;padding-right:28px;padding-top:34px}
+.bx-welcome-hero{min-height:370px;padding:48px 54px;border-color:#303943;background:radial-gradient(ellipse at 78% 45%,#f0b90b20,transparent 38%),radial-gradient(ellipse at 5% 100%,#26374755,transparent 48%),linear-gradient(115deg,#171e26 0%,#10151b 72%);box-shadow:0 24px 80px #0003}
+.bx-welcome-copy h1{font-size:clamp(44px,5.4vw,68px);max-width:650px}
+.bx-welcome-copy>p{font-size:15px;max-width:520px}
+.bx-welcome-art{min-height:270px}
+.bx-welcome-coin{width:138px;height:138px;border:1px solid #ffe08a88;box-shadow:0 18px 70px #f0b90b35,inset 0 1px 0 #fff8}
+.bx-welcome-orbit{box-shadow:0 0 35px #f0b90b08}
+.bx-welcome-float{border-color:#46515e;background:#171e26ed}
+.bx-welcome-shortcuts{padding-top:25px}
+.bx-welcome-shortcuts-grid{gap:12px}
+.bx-welcome-shortcuts-grid>a{min-height:112px;justify-content:center;border-color:#303943;background:linear-gradient(145deg,#171d24,#11161b)}
+.bx-welcome-shortcuts-grid>a:hover{border-color:#9a7929;background:#1b222a}
+.bx-welcome-promo-card{min-height:164px;border-color:#6b5525;background:radial-gradient(ellipse at 90% 50%,#f0b90b18,transparent 38%),linear-gradient(105deg,#211d12,#171b20 72%)}
+.bx-welcome-discovery-card{min-height:205px;padding:21px;background:linear-gradient(145deg,#171d24,#11161b)}
+.bx-welcome-discovery-card:hover{border-color:#8d702e;background:linear-gradient(145deg,#1d252e,#141a20)}
+.bx-welcome-card-icon{width:42px;height:42px}
+.bx-welcome-discovery-card h3{font-size:17px}
+.bx-welcome-discovery-card p{font-size:12px;line-height:1.65}
+.bx-welcome-card-action{font-size:11px}
+.bx-welcome-markets .bx-home-market-grid{gap:12px}
+.bx-welcome-markets .bx-home-market-card{min-height:82px;border:1px solid var(--bx-border);border-radius:10px;background:linear-gradient(145deg,#171d24,#11161b);padding:14px 15px}
+.bx-welcome-markets .bx-home-market-card:hover{border-color:#8d702e;background:#1b222a}
+.bx-welcome-bottom{border-color:#303943;background:linear-gradient(110deg,#171d24,#11161b)}
+.bx-welcome-bottom p{font-size:11px;line-height:1.7}
+.bx-welcome-home a:focus-visible{outline:2px solid var(--bx-accent);outline-offset:3px}
+@media(max-width:900px){
+ .bx-welcome-home .bx-home-wrap{padding-left:20px;padding-right:20px}
+ .bx-welcome-hero{min-height:330px;padding:34px 30px}
+ .bx-welcome-art{min-height:235px}
+ .bx-welcome-coin{width:112px;height:112px}
+}
+@media(max-width:640px){
+ .bx-welcome-home .bx-home-wrap{padding:18px 14px 72px}
+ .bx-welcome-hero{padding:25px 19px 16px;gap:0}
+ .bx-welcome-copy h1{font-size:clamp(38px,11vw,46px);letter-spacing:-.05em}
+ .bx-welcome-copy>p{font-size:13px;line-height:1.65}
+ .bx-welcome-art{min-height:160px}
+ .bx-welcome-coin{width:86px;height:86px;border-radius:24px}
+ .bx-welcome-shortcuts-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ .bx-welcome-shortcuts-grid>a{min-height:104px;padding:12px 5px}
+ .bx-welcome-shortcuts-grid strong{font-size:10px}
+ .bx-welcome-shortcuts-grid small{font-size:8px}
+ .bx-welcome-discovery-card{min-height:184px;padding:13px}
+ .bx-welcome-discovery-card p{font-size:10px}
+ .bx-welcome-promo-card{padding:18px 14px}
+ .bx-welcome-promo-copy{padding-right:0}
+ .bx-welcome-promo-copy h2{font-size:16px}
+ .bx-welcome-promo-copy p{font-size:10px}
+ .bx-welcome-markets .bx-home-market-card{padding:11px}
+ .bx-welcome-bottom{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ .bx-welcome-home *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
