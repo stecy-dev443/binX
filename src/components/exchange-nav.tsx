@@ -106,13 +106,6 @@ const menus: MenuData[] = [
   ]}
 ];
 
-function MenuItem({ item }: { item: MenuItemData }) {
-  const content = <><span className="bx-menu-item-title">{item.title}</span><span className="bx-menu-item-desc">{item.description}</span></>;
-  return item.href
-    ? <Link className="bx-menu-item" href={item.href}>{content}</Link>
-    : <div className="bx-menu-item is-unavailable" aria-disabled="true">{content}{item.badge && <span className="bx-coming-soon">{item.badge}</span>}</div>;
-}
-
 export function ExchangeNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
