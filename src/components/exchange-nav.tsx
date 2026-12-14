@@ -117,7 +117,7 @@ export function ExchangeNav() {
   return <>
     <aside className="bx-sidebar" aria-label="Exchange navigation">
       <Link href="/" className="bx-sidebar-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
-      <div className="bx-sidebar-search"><Search size={15}/><span>Search products</span><kbd>/</kbd></div>
+      <form className="bx-sidebar-search" action="/markets"><Search size={15}/><input name="q" aria-label="Search markets" placeholder="Search products and markets"/><kbd>/</kbd></form>
       <nav className="bx-sidebar-nav">
         <div className="bx-sidebar-section-label">OVERVIEW</div>
         <Link href="/" className="bx-sidebar-link"><Compass size={16}/>Home</Link>
@@ -164,7 +164,7 @@ export function ExchangeNav() {
       <div className="ex-header-inner bx-header-inner">
         <button className="bx-mobile-toggle" aria-label={mobileOpen ? "Close navigation" : "Open navigation"} aria-expanded={mobileOpen} onClick={() => setMobileOpen(v => !v)}>{mobileOpen ? <X size={20}/> : <Menu size={20}/>}</button>
         <Link href="/" className="ex-brand bx-mobile-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link>
-        <div className="bx-global-search"><Search size={16}/><span>Search coins, trading pairs, products</span><kbd>/</kbd></div>
+        <form className="bx-global-search" action="/markets"><Search size={16}/><input name="q" aria-label="Search coins, trading pairs and products" placeholder="Search coins, trading pairs, products"/><kbd>/</kbd></form>
         <div className="bx-header-tools">
           <Link href="/markets" aria-label="Markets"><ChartNoAxesCombined size={17}/></Link>
           <details className="bx-locale-menu"><summary><Globe2 size={16}/><span>EN</span></summary><div className="bx-locale-popover"><strong>Language & region</strong><span>English · USD reference</span><small>Regional settings will be configurable before launch.</small></div></details>
@@ -180,7 +180,7 @@ export function ExchangeNav() {
       <Link href="/" className="is-home"><House size={21}/><span>Home</span></Link>
       <Link href="/markets"><TrendingUp size={21}/><span>Markets</span></Link>
       <Link href="/trade"><CandlestickChart size={21}/><span>Trade</span></Link>
-      <Link href="/trade"><Layers size={21}/><span>Futures</span></Link>
+      <Link href="/trade?product=futures" aria-label="Futures preview"><Layers size={21}/><span>Futures</span></Link>
       <Link href="/assets"><WalletCards size={21}/><span>Assets</span></Link>
     </nav>
     {mobileOpen && <div className="bx-mobile-drawer">
