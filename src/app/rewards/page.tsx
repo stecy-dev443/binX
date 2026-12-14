@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Gift, ArrowUpRight, CircleHelp, ShieldCheck } from "lucide-react";
+import { Gift, ArrowUpRight, ShieldCheck } from "lucide-react";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 
 export const metadata = { title: "Rewards Hub | BinX", description: "BinX rewards, campaigns and vouchers." };
