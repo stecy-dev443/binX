@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --target ES2020 --module commonjs --moduleResolution node --esModuleInterop --strict --skipLibCheck --outDir .test-build tests/finance.test.ts src/lib/finance/money.ts src/lib/finance/ledger.ts && node --test .test-build/tests/finance.test.js"
   },
   "dependencies": {
     "@supabase/ssr": "0.6.1",

@@ -4,6 +4,7 @@ out
 build
 dist
 coverage
+.test-build
 .env
 .env.*
 !.env.example
