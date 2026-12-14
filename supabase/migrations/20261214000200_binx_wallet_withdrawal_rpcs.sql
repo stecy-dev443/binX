@@ -199,11 +199,11 @@ declare
   v_request public.withdrawal_requests%rowtype;
   v_new_status text;
 begin
-  if p_decision not in ('approve', 'reject') then raise exception 'Decision must be approve or reject'; end if;
+  if p_decision is null or p_decision not in ('approve', 'reject') then raise exception 'Decision must be approve or reject'; end if;
   if p_reason is not null and length(p_reason) > 500 then raise exception 'Review reason is too long'; end if;
 
   select role into v_role from public.profiles where id = p_admin_id;
-  if v_role not in ('finance_admin', 'super_admin') then
+  if v_role is null or v_role not in ('finance_admin', 'super_admin') then
     raise exception 'Administrator is not authorized to review withdrawals';
   end if;
 
@@ -265,7 +265,7 @@ begin
 
   if p_actor_id is not null then
     select role into v_actor_role from public.profiles where id = p_actor_id;
-    if v_actor_role not in ('finance_admin', 'super_admin') then
+    if v_actor_role is null or v_actor_role not in ('finance_admin', 'super_admin') then
       raise exception 'Actor is not authorized to complete a withdrawal';
     end if;
   end if;
@@ -281,6 +281,7 @@ begin
       select id into v_entry_id
       from public.journal_entries
       where idempotency_key = 'withdrawal-paid:' || p_withdrawal_id::text;
+      if v_entry_id is null then raise exception 'Paid withdrawal is missing its journal entry'; end if;
       return v_entry_id;
     end if;
     raise exception 'Withdrawal is already paid with a different provider reference';
