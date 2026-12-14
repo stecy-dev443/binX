@@ -1,0 +1,93 @@
+.bx-futures-page{min-height:100vh;background:#0b0e11;color:#eaecef}
+.bx-futures-wrap{max-width:1600px;margin:0 auto;padding:22px 26px 38px}
+.bx-futures-breadcrumb{display:flex;gap:10px;align-items:center;color:#848e9c;font-size:11px;margin:0 0 22px}
+.bx-futures-breadcrumb a{color:#b7bdc6;text-decoration:none}
+.bx-futures-top{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:18px}
+.bx-futures-kicker{font-size:10px;letter-spacing:1.4px;color:#f0b90b;font-weight:800}
+.bx-futures-title h1{font-size:29px;letter-spacing:-.8px;margin:6px 0}
+.bx-futures-title p{font-size:12px;color:#848e9c;margin:0}
+.bx-futures-contract{display:flex;align-items:center;gap:8px;border:1px solid #2b3139;border-radius:6px;padding:10px 12px;background:#15191e}
+.bx-futures-contract select{background:transparent;border:0;outline:0;color:#eaecef;font-weight:700}
+.bx-futures-contract option{background:#15191e}
+.bx-futures-market-strip{display:flex;align-items:center;gap:0;flex-wrap:wrap;padding:15px 17px;background:#15191e;border:1px solid #2b3139;border-radius:8px;margin-bottom:14px}
+.bx-futures-market-strip>div{display:flex;flex-direction:column;gap:6px;padding:0 20px;border-right:1px solid #2b3139;min-width:125px}
+.bx-futures-market-strip>div:first-child{padding-left:0;min-width:190px}
+.bx-futures-market-strip>div:last-child{border:0;margin-left:auto;min-width:auto;padding-right:0}
+.bx-futures-market-strip span{font-size:10px;color:#848e9c}
+.bx-futures-market-strip strong{font-size:13px;font-weight:700}
+.bx-futures-market-strip small{font-size:10px;color:#848e9c;font-weight:500}
+.bx-futures-primary-price>span{font-weight:700;color:#eaecef!important}
+.bx-futures-primary-price>span small{margin-left:6px;padding:3px 5px;border-radius:3px;background:#2b3139}
+.bx-futures-primary-price>strong{font-size:23px}
+.bx-futures-market-strip em{font-style:normal;font-size:11px}
+.bx-futures-market-strip .up,.bx-futures-asks b{color:#0ecb81}
+.bx-futures-market-strip .down,.bx-futures-bids b{color:#f6465d}
+.bx-futures-feed{flex-direction:row!important;align-items:center;gap:7px!important;font-size:9px;color:#b7bdc6!important}
+.bx-futures-feed i,.bx-futures-live-label i{width:6px;height:6px;border-radius:50%;background:#848e9c}
+.bx-futures-feed i.live,.bx-futures-live-label i{background:#0ecb81;box-shadow:0 0 8px #0ecb8166}
+.bx-futures-grid{display:grid;grid-template-columns:minmax(0,1fr) 285px 310px;grid-template-areas:"chart book order" "chart trades order";gap:12px;align-items:stretch}
+.bx-futures-grid .panel,.bx-futures-positions{background:#15191e;border:1px solid #2b3139;border-radius:8px;min-width:0}
+.bx-futures-chart{grid-area:chart;overflow:hidden}
+.bx-futures-book{grid-area:book}
+.bx-futures-order{grid-area:order}
+.bx-futures-trades{grid-area:trades}
+.bx-futures-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 15px;border-bottom:1px solid #2b3139}
+.bx-futures-panel-head>div{display:flex;flex-direction:column;gap:4px}
+.bx-futures-panel-head strong{font-size:12px}
+.bx-futures-panel-head span{font-size:9px;color:#848e9c}
+.bx-futures-panel-head button{border:0;background:transparent;color:#848e9c;padding:5px}
+.bx-futures-chart-frame{height:530px;background:#0b0e11}
+.bx-futures-chart-frame iframe{width:100%;height:100%;border:0}
+.bx-futures-chart-foot{display:flex;justify-content:space-between;gap:10px;padding:9px 13px;color:#848e9c;font-size:9px;border-top:1px solid #2b3139}
+.bx-futures-live-label{display:flex;align-items:center;gap:6px;color:#0ecb81!important;font-size:9px!important;font-weight:800}
+.bx-futures-book-cols,.bx-futures-asks>div,.bx-futures-bids>div,.bx-futures-trade-list>div{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:6px 12px}
+.bx-futures-book-cols{font-size:9px;color:#848e9c}
+.bx-futures-book-cols span:last-child,.bx-futures-asks span,.bx-futures-bids span{text-align:right}
+.bx-futures-asks,.bx-futures-bids{min-height:115px}
+.bx-futures-asks>div,.bx-futures-bids>div{font-size:10px}
+.bx-futures-asks span,.bx-futures-bids span{color:#b7bdc6}
+.bx-futures-mid{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-top:1px solid #2b3139;border-bottom:1px solid #2b3139}
+.bx-futures-mid strong{font-size:16px;color:#eaecef}
+.bx-futures-mid span{font-size:9px;color:#848e9c}
+.bx-futures-wait{padding:24px 12px;text-align:center;font-size:10px;color:#848e9c}
+.bx-futures-book-note{padding:9px 12px;border-top:1px solid #2b3139;font-size:9px;color:#848e9c;line-height:1.5}
+.bx-futures-preview{padding:4px 6px;border-radius:3px;background:#3a3018;color:#f0b90b!important;font-size:8px!important;font-weight:800}
+.bx-futures-margin-switch{display:flex;align-items:center;gap:5px;padding:12px 13px 8px}
+.bx-futures-margin-switch button,.bx-futures-order-types button{border:1px solid #2b3139;background:#1e2329;color:#b7bdc6;border-radius:4px;padding:7px 9px;font-size:10px}
+.bx-futures-margin-switch button.selected,.bx-futures-order-types button.selected{border-color:#f0b90b;color:#f0b90b}
+.bx-futures-margin-switch span{margin-left:auto;font-size:8px;color:#848e9c}
+.bx-futures-leverage{display:flex;align-items:center;justify-content:space-between;margin:4px 13px 12px;color:#b7bdc6;font-size:10px}
+.bx-futures-leverage select{background:#1e2329;color:#eaecef;border:1px solid #2b3139;border-radius:4px;padding:6px 8px}
+.bx-futures-side{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 13px 12px}
+.bx-futures-side button{height:35px;border:1px solid #2b3139;border-radius:4px;background:#1e2329;color:#b7bdc6;font-size:11px;font-weight:750}
+.bx-futures-side .long.selected{background:#0ecb8118;border-color:#0ecb81;color:#0ecb81}
+.bx-futures-side .short.selected{background:#f6465d18;border-color:#f6465d;color:#f6465d}
+.bx-futures-order-types{display:flex;gap:5px;padding:0 13px 12px}
+.bx-futures-order-types button{flex:1;padding:7px 2px;font-size:9px}
+.bx-futures-input-label{display:block;margin:0 13px 11px;color:#848e9c;font-size:9px}
+.bx-futures-input-label input{display:block;width:100%;height:36px;margin-top:6px;padding:0 10px;border:1px solid #2b3139;border-radius:4px;background:#0b0e11;color:#eaecef;font-size:11px}
+.bx-futures-balance-row{display:flex;justify-content:space-between;margin:5px 13px 12px;color:#848e9c;font-size:9px}
+.bx-futures-balance-row strong{color:#eaecef}
+.bx-futures-balance-row small{color:#848e9c}
+.bx-futures-submit{width:calc(100% - 26px);margin:0 13px;height:39px;border:0;border-radius:4px;background:#343a40;color:#848e9c;font-weight:800;font-size:10px;cursor:not-allowed}
+.bx-futures-risk-note{display:flex;gap:7px;margin:12px 13px 15px;color:#848e9c;font-size:9px;line-height:1.5}
+.bx-futures-risk-note svg{flex:none;color:#f0b90b}
+.bx-futures-book-cols.three,.bx-futures-trade-list>div{grid-template-columns:1.2fr .8fr .8fr}
+.bx-futures-trade-list>div{font-size:9px;padding:7px 12px}
+.bx-futures-trade-list span,.bx-futures-trade-list time{text-align:right;color:#b7bdc6}
+.bx-futures-trade-list time{font-size:9px}
+.bx-futures-positions{margin-top:13px}
+.bx-futures-tabs{display:flex;gap:22px;padding:0 15px;border-bottom:1px solid #2b3139;overflow:auto}
+.bx-futures-tabs button{white-space:nowrap;padding:14px 0;border:0;border-bottom:2px solid transparent;background:transparent;color:#848e9c;font-size:10px}
+.bx-futures-tabs button.selected{border-bottom-color:#f0b90b;color:#f0b90b}
+.bx-futures-empty{display:flex;align-items:center;flex-direction:column;gap:8px;padding:36px 12px;text-align:center;color:#848e9c}
+.bx-futures-empty strong{font-size:12px;color:#b7bdc6}
+.bx-futures-empty p{margin:0;font-size:10px}
+.bx-futures-disclosure{display:flex;align-items:flex-start;gap:11px;margin-top:13px;padding:14px;border:1px solid #3a3018;border-radius:7px;background:#211d12;color:#b7bdc6}
+.bx-futures-disclosure>svg{flex:none;color:#f0b90b}
+.bx-futures-disclosure p{margin:0;font-size:10px;line-height:1.6}
+.bx-futures-disclosure a{display:flex;align-items:center;gap:5px;white-space:nowrap;color:#f0b90b;text-decoration:none;font-size:10px}
+.bx-futures-bottom{display:flex;justify-content:space-between;gap:10px;margin:15px 0 0;color:#848e9c;font-size:9px}
+.bx-futures-bottom span{display:flex;align-items:center;gap:6px}
+@media(max-width:1180px){.bx-futures-grid{grid-template-columns:minmax(0,1fr) 270px;grid-template-areas:"chart book" "chart trades" "order order"}.bx-futures-order{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}.bx-futures-order .bx-futures-panel-head{grid-column:1/-1}.bx-futures-order .bx-futures-risk-note{grid-column:1/-1}.bx-futures-order .bx-futures-submit{width:calc(100% - 26px)}}
+@media(max-width:760px){.bx-futures-wrap{padding:16px 12px 28px}.bx-futures-top{align-items:flex-start;flex-direction:column}.bx-futures-title h1{font-size:24px}.bx-futures-market-strip{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:13px}.bx-futures-market-strip>div,.bx-futures-market-strip>div:first-child,.bx-futures-market-strip>div:last-child{min-width:0;padding:0;border:0;margin:0}.bx-futures-primary-price{grid-column:1/-1}.bx-futures-primary-price>strong{font-size:21px}.bx-futures-feed{grid-column:1/-1}.bx-futures-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"chart" "book" "trades" "order"}.bx-futures-chart-frame{height:360px}.bx-futures-order{display:block}.bx-futures-disclosure{flex-wrap:wrap}.bx-futures-disclosure a{margin-left:28px}.bx-futures-bottom{flex-direction:column}.bx-futures-book{display:block}.bx-futures-asks,.bx-futures-bids{min-height:100px}}
