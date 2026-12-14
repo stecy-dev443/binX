@@ -43,7 +43,10 @@ export function DepositForm() {
         body: JSON.stringify({ phoneNumber, amountKes: amount, idempotencyKey: crypto.randomUUID() })
       });
       const result = await response.json();
-      if (!response.ok && response.status !== 202) throw new Error(result.error ?? "Deposit request failed.");
+      if (!response.ok && response.status !== 202) {
+        if (result.depositIntentId) { setDepositId(result.depositIntentId); setStatus("initiating"); }
+        throw new Error(result.error ?? "Deposit request failed.");
+      }
       setDepositId(result.depositIntentId ?? "");
       setStatus(result.status ?? "pending");
       setMessage(result.message ?? "Deposit request created.");
@@ -62,7 +65,7 @@ export function DepositForm() {
         <input value={amountKes} onChange={e=>setAmountKes(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" style={fieldStyle}/>
       </label>
     </div>
-    <button type="button" className="btn btn-primary" disabled={busy} onClick={submit} style={{marginTop:14}}>{busy?"Sending request…":"Send STK Push"}</button>
+    <button type="button" className="btn btn-primary" disabled={busy || Boolean(depositId && status !== "reconciled" && status !== "failed")} onClick={submit} style={{marginTop:14}}>{busy?"Sending request…":depositId && status !== "reconciled" && status !== "failed"?"Deposit already pending":"Send STK Push"}</button>
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
     {depositId && <p style={{fontSize:10,color:"var(--muted)",overflowWrap:"anywhere"}}>Deposit reference: {depositId} · Status: {status}</p>}
     <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6,marginBottom:0}}>Sandbox only. An STK prompt or accepted request is not a completed deposit. Your balance changes only after callback correlation, provider status query and balanced ledger posting succeed.</p>

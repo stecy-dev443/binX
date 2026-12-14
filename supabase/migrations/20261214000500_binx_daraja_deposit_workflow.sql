@@ -217,7 +217,7 @@ begin
     select 1 from public.payment_events
     where id = v_event_id
       and (amount_minor <> p_amount_minor or currency_code <> 'KES'
-        or merchant_request_id <> p_merchant_request_id or provider_status <> 'verified')
+        or merchant_request_id is distinct from p_merchant_request_id or provider_status <> 'verified')
   ) then
     raise exception 'Existing payment event does not match the verified deposit';
   end if;
