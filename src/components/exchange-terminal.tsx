@@ -105,7 +105,7 @@ export function ExchangeTerminal() {
     (marketTab === "USDT" || favorites.includes(item.symbol)) &&
     (item.symbol.toLowerCase().includes(search.toLowerCase()) || item.name.toLowerCase().includes(search.toLowerCase()))
   ), [markets, search, marketTab, favorites]);
-  const chartUrl = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A${encodeURIComponent(symbol)}&interval=${timeframe}&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=%2311161c&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&hide_top_toolbar=0&allow_symbol_change=0&details=0&hotlist=0&calendar=0`;
+  const chartUrl = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A${encodeURIComponent(symbol)}&interval=${timeframe}&hidesidetoolbar=1&symboledit=0&saveimage=0&toolbarbg=%2311161c&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=0&hideideas=1&hide_top_toolbar=1&allow_symbol_change=0&details=0&hotlist=0&calendar=0`;
 
   return (
     <main className="exchange-shell">
