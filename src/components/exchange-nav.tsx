@@ -96,12 +96,9 @@ const menus: MenuData[] = [
   { label: "More", groups: [
     { title: "Opportunities", items: [
       { title: "Rewards Hub", description: "Complete eligible tasks and redeem vouchers.", href: "/rewards" },
-      { title: "Launchpad", description: "Token launch participation and project information.", href: "/products/launchpad", badge: "Coming soon" },
-      { title: "VIP & Institutional", description: "Services for professional and institutional clients.", href: "/products/institutional", badge: "Coming soon" }
     ]},
     { title: "Services", items: [
       { title: "BinX Pay", description: "Digital asset payments and transfers.", href: "/products/pay", badge: "Coming soon" },
-      { title: "API", description: "Developer API access and documentation.", href: "/products/api", badge: "Coming soon" },
       { title: "Proof of Reserves", description: "Platform transparency and reserve reporting.", href: "/products/proof-of-reserves", badge: "Coming soon" },
       { title: "Support Center", description: "Get help with your account.", href: "/products/support" }
     ]}
@@ -156,8 +153,6 @@ export function ExchangeNav() {
         <Link href="/auth" className="bx-sidebar-link"><UserRound size={16}/>Account & Security</Link>
         <div className="bx-sidebar-section-label">MORE</div>
         <Link href="/products/pay" className="bx-sidebar-link"><CreditCard size={16}/>BinX Pay <em>Coming soon</em></Link>
-        <Link href="/products/institutional" className="bx-sidebar-link"><Landmark size={16}/>Institutional <em>Coming soon</em></Link>
-        <Link href="/products/api" className="bx-sidebar-link"><Code2 size={16}/>API <em>Coming soon</em></Link>
         <Link href="/products/support" className="bx-sidebar-link"><CircleHelp size={16}/>Help Center</Link>
       </nav>
       <div className="bx-sidebar-bottom"><span className="bx-sidebar-status-dot"/><div><strong>BinX Preview</strong><small>Some services are not enabled</small></div></div>
@@ -190,7 +185,7 @@ export function ExchangeNav() {
         </div>
         <button type="button" className="bx-drawer-more-toggle" aria-expanded={moreOpen} onClick={() => setMoreOpen(v => !v)}><span><Menu size={17}/> More services</span>{moreOpen ? <ChevronDown size={17}/> : <ChevronRight size={17}/>}</button>
         {moreOpen && <div className="bx-drawer-more-list">
-          <Link href="/markets" onClick={() => setAccountDrawerOpen(false)}>Markets & new listings</Link><Link href="/trade" onClick={() => setAccountDrawerOpen(false)}>Spot trading & orders</Link><Link href="/futures" onClick={() => setAccountDrawerOpen(false)}>Futures & derivatives</Link><Link href="/products/trading-bots" onClick={() => setAccountDrawerOpen(false)}>Trading bots</Link><Link href="/products/copy-trading" onClick={() => setAccountDrawerOpen(false)}>Copy trading</Link><Link href="/products/launchpad" onClick={() => setAccountDrawerOpen(false)}>Launchpad</Link><Link href="/products/staking" onClick={() => setAccountDrawerOpen(false)}>Staking</Link><Link href="/products/institutional" onClick={() => setAccountDrawerOpen(false)}>VIP & Institutional</Link><Link href="/products/api" onClick={() => setAccountDrawerOpen(false)}>Developer API</Link><Link href="/products/proof-of-reserves" onClick={() => setAccountDrawerOpen(false)}>Proof of Reserves</Link><Link href="/products/support" onClick={() => setAccountDrawerOpen(false)}>Help & Support</Link><Link href="/dashboard" onClick={() => setAccountDrawerOpen(false)}>Account settings & security</Link>
+          <Link href="/markets" onClick={() => setAccountDrawerOpen(false)}>Markets & new listings</Link><Link href="/trade" onClick={() => setAccountDrawerOpen(false)}>Spot trading & orders</Link><Link href="/futures" onClick={() => setAccountDrawerOpen(false)}>Futures & derivatives</Link><Link href="/products/trading-bots" onClick={() => setAccountDrawerOpen(false)}>Trading bots</Link><Link href="/products/copy-trading" onClick={() => setAccountDrawerOpen(false)}>Copy trading</Link><Link href="/products/staking" onClick={() => setAccountDrawerOpen(false)}>Staking</Link><Link href="/products/proof-of-reserves" onClick={() => setAccountDrawerOpen(false)}>Proof of Reserves</Link><Link href="/products/support" onClick={() => setAccountDrawerOpen(false)}>Help & Support</Link><Link href="/dashboard" onClick={() => setAccountDrawerOpen(false)}>Account settings & security</Link>
         </div>}
         <div className="bx-account-drawer-foot"><span><ShieldCheck size={14}/> BinX customer services</span><small>Some products are in development preview and are not yet enabled.</small></div>
       </aside>
