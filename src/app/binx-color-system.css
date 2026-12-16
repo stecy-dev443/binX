@@ -634,3 +634,98 @@ body { min-width: 320px; overflow-x: clip; }
   .bx-welcome-soon { top: 10px; right: 10px; }
   .market-summary-strip strong { font-size: 14px; }
 }
+
+
+/* BinX-native chart presentation layer around the TradingView canvas. */
+.bx-trade-shell .terminal-chart-card {
+  overflow: hidden;
+  border-color: color-mix(in srgb, var(--bx-accent) 22%, #222a31);
+  background: linear-gradient(180deg, #151b21 0%, #10151a 100%);
+  box-shadow: 0 16px 42px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.025);
+}
+.bx-trade-shell .binx-chart-brandbar {
+  min-height: 42px;
+  padding: 7px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: linear-gradient(90deg, #171d23, #11161c 72%);
+  border-bottom: 1px solid color-mix(in srgb, var(--bx-accent) 24%, #252d35);
+}
+.bx-trade-shell .binx-chart-brand,
+.bx-trade-shell .binx-chart-meta {
+  display: flex;
+  align-items: center;
+}
+.bx-trade-shell .binx-chart-brand { gap: 9px; }
+.bx-trade-shell .binx-chart-mark {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  border-radius: 6px;
+  background: var(--bx-accent);
+  color: #101317;
+  font-size: 15px;
+  font-weight: 950;
+  box-shadow: 0 0 16px color-mix(in srgb, var(--bx-accent) 20%, transparent);
+}
+.bx-trade-shell .binx-chart-brand strong {
+  display: block;
+  color: #e9edf1;
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1.05px;
+}
+.bx-trade-shell .binx-chart-brand small {
+  display: block;
+  margin-top: 2px;
+  color: var(--bx-accent);
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+.bx-trade-shell .binx-chart-meta {
+  gap: 7px;
+  color: #89939e;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .55px;
+}
+.bx-trade-shell .binx-chart-meta i {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: #59636d;
+}
+.bx-trade-shell .binx-chart-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #d7ad45;
+  box-shadow: 0 0 8px rgba(215,173,69,.55);
+}
+.bx-trade-shell .chart-toolbar {
+  background: #131920;
+  border-bottom-color: #29323b;
+}
+.bx-trade-shell .chart-timeframes button.selected {
+  color: #11151a;
+  background: var(--bx-accent);
+  font-weight: 850;
+}
+.bx-trade-shell .chart-frame {
+  background: #0e1318;
+  border-bottom: 1px solid #252d35;
+}
+.bx-trade-shell .chart-source-note {
+  background: #11171d;
+  color: #84909b;
+  font-size: 9px;
+}
+@media (max-width: 520px) {
+  .bx-trade-shell .binx-chart-brandbar { padding-inline: 10px; }
+  .bx-trade-shell .binx-chart-meta { font-size: 7px; gap: 5px; }
+  .bx-trade-shell .chart-source-note { flex-wrap: wrap; }
+}
