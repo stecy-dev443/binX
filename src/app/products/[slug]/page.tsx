@@ -46,7 +46,9 @@ const products: Record<string, ProductInfo> = {
 
 export function generateStaticParams() {
   return Object.keys(products).map((slug) => ({ slug }));
-}\n\nexport async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const product = products[slug];
   return { title: product ? `${product.title} | BinX` : "Product | BinX", robots: { index: false, follow: false } };
