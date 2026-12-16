@@ -775,3 +775,41 @@ body { min-width: 320px; overflow-x: clip; }
 .bx-account-drawer-foot small{color:var(--bx-muted);font-size:9px;line-height:1.5}
 @media(max-width:420px){.bx-account-drawer{padding:14px 13px 22px}.bx-recommended-grid{gap:7px}.bx-recommended-grid>a{padding:9px;column-gap:7px}.bx-drawer-more-list{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.bx-account-drawer{animation:none}}
+
+
+/* Spot chart cleanup: BinX owns timeframe controls; TradingView supplies only the chart canvas. */
+.bx-trade-shell .chart-frame {
+  width: 100%;
+  height: clamp(360px, 48vw, 500px);
+  min-height: 360px;
+  overflow: hidden;
+  background: #0b0e11;
+}
+.bx-trade-shell .chart-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  border: 0;
+}
+@media (max-width: 760px) {
+  .bx-trade-shell .chart-frame {
+    height: min(52vh, 430px);
+    min-height: 350px;
+  }
+  .bx-trade-shell .chart-toolbar {
+    min-height: 46px;
+    padding-inline: 10px;
+    overflow-x: auto;
+  }
+  .bx-trade-shell .chart-timeframes {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 5px;
+    min-width: max-content;
+  }
+  .bx-trade-shell .chart-timeframes button {
+    min-width: 39px;
+    padding-inline: 9px;
+  }
+}
