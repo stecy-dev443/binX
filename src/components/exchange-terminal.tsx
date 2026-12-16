@@ -105,7 +105,7 @@ export function ExchangeTerminal() {
     (marketTab === "USDT" || favorites.includes(item.symbol)) &&
     (item.symbol.toLowerCase().includes(search.toLowerCase()) || item.name.toLowerCase().includes(search.toLowerCase()))
   ), [markets, search, marketTab, favorites]);
-  const chartUrl = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A${encodeURIComponent(symbol)}&interval=${timeframe}&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=%230b0e11&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&hide_top_toolbar=0&allow_symbol_change=0&details=0&hotlist=0&calendar=0`;
+  const chartUrl = `https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A${encodeURIComponent(symbol)}&interval=${timeframe}&hidesidetoolbar=0&symboledit=0&saveimage=0&toolbarbg=%2311161c&studies=%5B%5D&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&hide_top_toolbar=0&allow_symbol_change=0&details=0&hotlist=0&calendar=0`;
 
   return (
     <main className="exchange-shell">
@@ -168,6 +168,7 @@ export function ExchangeTerminal() {
                 </label>
                 <div className="terminal-price-block"><strong>{money(selected?.price ?? "—")}</strong><span className={Number(selected?.changePercent) >= 0 ? "positive" : "negative"}>{Number(selected?.changePercent) >= 0 ? "+" : ""}{Number(selected?.changePercent ?? 0).toFixed(2)}%</span></div>
               </div>
+              <div className="binx-chart-brandbar"><div className="binx-chart-brand"><span className="binx-chart-mark">B</span><span><strong>BINX CHART STUDIO</strong><small>PRO MARKET VIEW</small></span></div><div className="binx-chart-meta"><span className="binx-chart-live-dot"/><span>PUBLIC MARKET DATA</span><i/> <span>{symbol.replace("USDT", "")}/USDT</span></div></div>
               <div className="chart-toolbar"><div className="chart-timeframes">{[["1","1m"],["5","5m"],["15","15m"],["60","1h"],["240","4h"],["D","1D"],["W","1W"]].map(([value,label])=><button key={value} className={timeframe===value?"selected":""} onClick={()=>setTimeframe(value)}>{label}</button>)}</div><span className="chart-utc">UTC <ChevronDown size={12}/></span></div>
               <div className="chart-frame"><iframe title={`${symbol} TradingView chart`} src={chartUrl} loading="lazy" allowFullScreen/></div>
               <div className="chart-source-note"><span>Chart provided by TradingView · {symbol.replace("USDT", "")}/USDT on Binance</span><span>Chart timezone: UTC</span></div>
