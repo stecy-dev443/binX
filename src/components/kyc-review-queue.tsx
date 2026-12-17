@@ -28,6 +28,7 @@ export function KycReviewQueue() {
 
   async function load() {
     setLoading(true);
+    setMessage("");
     try {
       const response = await fetch("/api/admin/kyc", { cache: "no-store" });
       const payload = await response.json();
@@ -42,7 +43,7 @@ export function KycReviewQueue() {
 
   async function decide(item: KycCase, decision: "approved" | "rejected" | "needs_more_info") {
     const reason = reasons[item.id]?.trim() ?? "";
-    if (decision !== "approved" && !reason) { setMessage("Add a reason before requesting more information or rejecting."); return; }
+    if (!reason) { setMessage("Add a reviewer reason before saving this decision."); return; }
     setBusy(item.id); setMessage("");
     try {
       const response = await fetch("/api/admin/kyc", {
@@ -70,7 +71,7 @@ export function KycReviewQueue() {
           {item.selfieUrl && <a href={item.selfieUrl} target="_blank" rel="noreferrer">Open selfie</a>}
           {item.documents.length === 0 && !item.selfieUrl && <span>No secure document files attached to this case.</span>}
         </div>
-        <label>Reviewer note<textarea rows={2} value={reasons[item.id] ?? ""} onChange={e => setReasons(current => ({...current,[item.id]:e.target.value}))} placeholder="Explain the decision or request additional evidence." /></label>
+        <label>Reviewer note<textarea rows={2} value={reasons[item.id] ?? ""} onChange={e => setReasons(current => ({...current,[item.id]:e.target.value}))} placeholder="Record why this decision is appropriate or what evidence is still needed." /></label>
         <div className="actions">
           <button className="approve" disabled={busy === item.id} onClick={() => void decide(item,"approved")}>Approve</button>
           <button disabled={busy === item.id} onClick={() => void decide(item,"needs_more_info")}>Request information</button>
