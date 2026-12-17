@@ -1,8 +1,8 @@
 import Link from "next/link";
 import {
   ArrowDownToLine, ArrowLeftRight, ArrowUpRight, CandlestickChart,
-  ChartNoAxesCombined, ShieldCheck, Wallet, BookOpen, Globe2,
-  Gift, Users, Sparkles, GraduationCap, CircleHelp, Zap, Star
+  ChartNoAxesCombined, ShieldCheck, Wallet, Globe2,
+  Gift, Users, Sparkles, GraduationCap, CircleHelp
 } from "lucide-react";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import { MarketWatch } from "@/components/market-watch";
