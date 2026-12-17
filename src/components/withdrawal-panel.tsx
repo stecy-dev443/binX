@@ -89,7 +89,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
         <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
       </label>
     </div>}
-    <button type="button" className="btn btn-primary" disabled={busy || !kesWallet} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
+    <button type="button" className="btn btn-primary" disabled={busy} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
     <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Requests remain disabled until an administrator enables the owner-approved KES fee schedule. Approval is not payout confirmation.</p>
     <div style={{borderTop:"1px solid var(--line)",paddingTop:15,marginTop:18}}>
