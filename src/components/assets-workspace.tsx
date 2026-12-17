@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { RefreshCw, Wallet, ShieldCheck, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Sparkles, Eye, EyeOff, Coins, Landmark, Smartphone } from "lucide-react";
+import { RefreshCw, Wallet, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Sparkles, Eye, EyeOff, Landmark, Smartphone, X } from "lucide-react";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { DepositForm } from "@/components/deposit-form";
@@ -23,8 +23,7 @@ export function AssetsWorkspace() {
   const [displayCurrency, setDisplayCurrency] = useState("KES");
   const [convertedBalances, setConvertedBalances] = useState<Record<string, number>>({});
   const [conversionLoading, setConversionLoading] = useState(false);
-  const [depositOpen, setDepositOpen] = useState(false);
-  const [withdrawOpen, setWithdrawOpen] = useState(false);
+  const [activeFundingPanel, setActiveFundingPanel] = useState<"deposit" | "withdraw" | null>(null);
   const [showBalance, setShowBalance] = useState(true);
 
   const loadWallets = useCallback(async (manual = false) => {
@@ -71,11 +70,13 @@ export function AssetsWorkspace() {
   const totalBalance = useMemo(() => wallets.reduce((sum, wallet) => sum + (convertedBalances[wallet.wallet_account_id] ?? 0), 0), [wallets, convertedBalances]);
   const balanceReady = wallets.length > 0 && wallets.every(wallet => convertedBalances[wallet.wallet_account_id] !== undefined || wallet.currency_code === displayCurrency);
   const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
-  const openFunding = (id: "deposit" | "withdraw") => {
-    if (id === "deposit") setDepositOpen(true);
-    else setWithdrawOpen(true);
-    window.requestAnimationFrame(() => jumpTo(id));
-  };
+  const openFunding = (id: "deposit" | "withdraw") => setActiveFundingPanel(id);
+  useEffect(() => {
+    if (!activeFundingPanel) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setActiveFundingPanel(null); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [activeFundingPanel]);
 
   return <div className="assets-workspace bx-wallet">
     {authRequired ? <div className="bx-empty"><Wallet size={28}/><strong>Sign in to access your wallet</strong><p>Your balances and funding activity are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely</Link></div> : <>
@@ -84,8 +85,8 @@ export function AssetsWorkspace() {
         <div className="bx-total-line"><strong>{loading ? "••••••" : showBalance ? (balanceReady ? displayMoney(totalBalance) : "—") : "••••••"}</strong><button type="button" className="bx-refresh" onClick={() => void loadWallets(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Updating" : "Refresh"}</button></div>
         <div className="bx-total-foot"><span>{displayCurrency} estimated total</span><label>Display in <select value={displayCurrency} onChange={event => {setDisplayCurrency(event.target.value);try{window.localStorage.setItem("binx:display-currency",event.target.value);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
         <div className="bx-actions">
-          <button type="button" aria-controls="deposit-panel" aria-expanded={depositOpen} onClick={() => openFunding("deposit")}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
-          <button type="button" aria-controls="withdraw-panel" aria-expanded={withdrawOpen} onClick={() => openFunding("withdraw")}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
+          <button type="button" onClick={() => openFunding("deposit")}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
+          <button type="button" onClick={() => openFunding("withdraw")}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
           <button type="button" onClick={() => jumpTo("exchange")}><span className="bx-action-icon bx-purple"><ArrowLeftRight size={19}/></span><b>Exchange</b></button>
           <button type="button" onClick={() => jumpTo("earn")}><span className="bx-action-icon bx-gold"><Sparkles size={19}/></span><b>Earn</b></button>
         </div>
@@ -99,15 +100,19 @@ export function AssetsWorkspace() {
         <div className="bx-add-currency"><div><strong>Add another asset</strong><small>Open an additional supported currency wallet.</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div>
       </section>
 
-      <section className="bx-funding-card" id="deposit" aria-label="Deposit funds"><div className="bx-section-heading"><div><span className="bx-kicker">ADD MONEY</span><h2>Deposit</h2><p>Fund your BinX wallet securely.</p></div><span className="bx-method-tag"><Smartphone size={14}/> M-Pesa</span></div>
-        <button type="button" id="deposit-panel" className="bx-expand-action" aria-expanded={depositOpen} onClick={() => setDepositOpen(v => !v)}><span><ArrowDownToLine size={17}/> Deposit funds</span><span>{depositOpen ? "Close −" : "Open +"}</span></button>
-        {depositOpen && <DepositForm onSettled={() => void loadWallets(true)}/>}
-      </section>
-
-      <section className="bx-funding-card" id="withdraw" aria-label="Withdraw funds"><div className="bx-section-heading"><div><span className="bx-kicker">CASH OUT</span><h2>Withdraw</h2><p>Send available funds to your payout destination.</p></div><span className="bx-method-tag"><Landmark size={14}/> Payout</span></div>
-        <button type="button" id="withdraw-panel" className="bx-expand-action" aria-expanded={withdrawOpen} onClick={() => setWithdrawOpen(v => !v)}><span><ArrowUpFromLine size={17}/> Withdraw funds</span><span>{withdrawOpen ? "Close −" : "Open +"}</span></button>
-        {withdrawOpen && <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
-      </section>
+      {activeFundingPanel && <div className="bx-funding-modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget) setActiveFundingPanel(null); }}>
+        <section className="bx-funding-modal" role="dialog" aria-modal="true" aria-labelledby="bx-funding-modal-title">
+          <header className="bx-funding-modal-header">
+            <div><span className="bx-kicker">WALLET SERVICES</span><h2 id="bx-funding-modal-title">{activeFundingPanel === "deposit" ? "Deposit" : "Withdraw"}</h2><p>{activeFundingPanel === "deposit" ? "Add money to your BinX wallet." : "Request a payout from your available KES balance."}</p></div>
+            <button type="button" className="bx-modal-close" aria-label="Close wallet panel" onClick={() => setActiveFundingPanel(null)}><X size={19}/></button>
+          </header>
+          <div className="bx-funding-tabs" role="tablist" aria-label="Wallet action">
+            <button type="button" role="tab" aria-selected={activeFundingPanel === "deposit"} className={activeFundingPanel === "deposit" ? "active" : ""} onClick={() => setActiveFundingPanel("deposit")}><ArrowDownToLine size={16}/> Deposit</button>
+            <button type="button" role="tab" aria-selected={activeFundingPanel === "withdraw"} className={activeFundingPanel === "withdraw" ? "active" : ""} onClick={() => setActiveFundingPanel("withdraw")}><ArrowUpFromLine size={16}/> Withdraw</button>
+          </div>
+          {activeFundingPanel === "deposit" ? <DepositForm onSettled={() => void loadWallets(true)}/> : <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
+        </section>
+      </div>}
 
       <section className="bx-funding-card" id="exchange"><div className="bx-section-heading"><div><span className="bx-kicker">MOVE BETWEEN CURRENCIES</span><h2>Exchange</h2><p>Check indicative currency equivalents.</p></div><span className="bx-method-tag">REFERENCE</span></div><CurrencyConverter/><p className="bx-footnote">The converter is indicative only and does not move funds or execute an exchange.</p></section>
       <section className="bx-funding-card bx-earn-card" id="earn"><div className="bx-section-heading"><div><span className="bx-kicker">GROW YOUR ASSETS</span><h2>Earn</h2><p>Earn products will appear here when a verified, risk-reviewed programme is available.</p></div><Sparkles size={22}/></div><span className="bx-coming-soon">Coming soon · No funds are invested</span></section>
@@ -137,6 +142,14 @@ export function AssetsWorkspace() {
       .bx-asset-name{display:grid;gap:4px;min-width:0}.bx-asset-name strong{font-size:13px}.bx-asset-name small,.bx-asset-value small,.bx-add-currency small{font-size:10px;color:#8e9aa2}
       .bx-asset-value{margin-left:auto;text-align:right;display:grid;gap:5px}.bx-asset-value strong{font-size:13px;font-variant-numeric:tabular-nums}
       .bx-add-currency{padding-top:17px;flex-wrap:wrap}.bx-add-currency>div{display:grid;gap:4px}.bx-add-currency strong{font-size:12px}
+      .bx-funding-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.76);backdrop-filter:blur(8px)}
+      .bx-funding-modal{width:min(560px,100%);max-height:min(88vh,820px);overflow:auto;padding:22px;border:1px solid #3b424b;border-radius:16px;background:#111519;color:#eaecef;box-shadow:0 28px 100px #000b}
+      .bx-funding-modal-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}.bx-funding-modal-header h2{font-size:24px;margin:7px 0 4px;letter-spacing:-.6px}.bx-funding-modal-header p{margin:0;color:#929ba5;font-size:11px;line-height:1.6}
+      .bx-modal-close{width:36px;height:36px;display:grid;place-items:center;border:1px solid #343d45;border-radius:9px;background:#1a2026;color:#dce2e7;cursor:pointer}
+      .bx-funding-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;padding:5px;border:1px solid #2b333b;border-radius:11px;background:#0b0e11}
+      .bx-funding-tabs button{min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aeb7c0;font-size:12px;font-weight:750;cursor:pointer}
+      .bx-funding-tabs button.active{border-color:#6b5718;background:rgba(240,185,11,.12);color:#f0b90b}
+      .bx-funding-modal :global(.bx-flow),.bx-funding-modal :global(.bx-withdraw){margin-top:14px}
       .bx-funding-card{scroll-margin-top:20px}.bx-method-tag{display:flex;align-items:center;gap:6px}
       .bx-expand-action{margin-top:17px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border-radius:11px;border:1px solid var(--line,#252d33);background:#171d22;color:#e9f2ed;font-size:12px;cursor:pointer}
       .bx-expand-action span:first-child{display:flex;align-items:center;gap:9px;font-weight:750}.bx-expand-action span:last-child{color:var(--yellow,#f0b90b);font-size:11px}
