@@ -324,3 +324,34 @@ button,input,select{font:inherit}
 .exchange-promotions>.exchange-coming{font-size:8px}
 @media(max-width:720px){.exchange-account-strip{grid-template-columns:1fr;gap:12px;margin-top:14px;padding:13px}.exchange-verification{padding:10px 0;border-left:0;border-right:0;border-top:1px solid #303943;border-bottom:1px solid #303943}.exchange-account-summary{flex-wrap:wrap}.exchange-account-link{margin-left:auto}.exchange-more-products{padding-top:38px}.exchange-more-grid{grid-template-columns:1fr 1fr;gap:7px}.exchange-more-grid article{min-height:91px;padding:10px;flex-wrap:wrap;align-content:center}.exchange-more-grid article .exchange-coming,.exchange-more-open{margin-left:44px}.exchange-promotions{align-items:flex-start;flex-direction:column;padding:17px}.exchange-promotions>.exchange-coming{margin-left:0}}
 @media(max-width:390px){.exchange-more-grid{grid-template-columns:1fr}.exchange-more-grid article{min-height:70px}.exchange-more-grid article .exchange-coming,.exchange-more-open{margin-left:auto}}
+
+
+/* Desktop customer sidebar and compact mobile workspace navigation */
+.exchange-home-layout{display:grid;grid-template-columns:218px minmax(0,1fr);gap:22px;align-items:start;padding-top:22px}
+.exchange-customer-sidebar{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.exchange-sidebar-account,.exchange-sidebar-nav,.exchange-sidebar-help{background:#141a20;border:1px solid #2b333c;border-radius:8px;padding:13px}
+.exchange-sidebar-user{display:flex;align-items:center;gap:9px}
+.exchange-sidebar-avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:9px;background:#f0b90b;color:#17191d;font-weight:950;font-size:17px}
+.exchange-sidebar-user>div{display:flex;flex-direction:column;gap:4px}
+.exchange-sidebar-user strong{font-size:10px;color:#eaecef}
+.exchange-sidebar-user small{font-size:9px;color:#89949f}
+.exchange-sidebar-signin{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0;padding:9px 8px;border-radius:5px;background:#f0b90b;color:#17191d;font-size:9px;font-weight:800}
+.exchange-sidebar-verification{padding-top:11px;border-top:1px solid #2c343d;display:flex;flex-direction:column;gap:6px}
+.exchange-sidebar-verification>span{font-size:9px;color:#89949f}
+.exchange-sidebar-verification strong{display:flex;align-items:center;gap:6px;font-size:10px;color:#e4c36d}
+.exchange-sidebar-verification strong i{width:7px;height:7px;border-radius:50%;background:#e0b341}
+.exchange-sidebar-verification small{font-size:8px;color:#7f8a95;line-height:1.5}
+.exchange-sidebar-nav{display:flex;flex-direction:column;gap:3px}
+.exchange-sidebar-nav>span{padding:8px 8px 5px;color:#727f8b;font-size:8px;font-weight:800;letter-spacing:1px}
+.exchange-sidebar-nav>a{padding:9px 8px;border-radius:5px;color:#aeb7c1;font-size:10px;transition:background .15s,color .15s}
+.exchange-sidebar-nav>a:hover{background:#252c34;color:#f0b90b}
+.exchange-sidebar-help{display:flex;flex-direction:column;gap:7px}
+.exchange-sidebar-help strong{font-size:10px;color:#eaecef}
+.exchange-sidebar-help small{font-size:9px;line-height:1.5;color:#89949f}
+.exchange-sidebar-help a{display:inline-flex;align-items:center;gap:5px;color:#f0b90b;font-size:9px;font-weight:750}
+.exchange-home-content{min-width:0}
+.exchange-home-content .exchange-hero{padding-top:28px}
+.exchange-home-content .exchange-stats{border-radius:7px;overflow:hidden}
+@media(max-width:950px){.exchange-home-layout{grid-template-columns:190px minmax(0,1fr);gap:14px}}
+@media(max-width:720px){.exchange-home-layout{grid-template-columns:1fr;gap:12px;padding-top:12px}.exchange-customer-sidebar{position:static;gap:8px}.exchange-sidebar-account{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px}.exchange-sidebar-user{grid-column:1}.exchange-sidebar-signin{grid-column:2;grid-row:1;margin:0;padding:9px 10px}.exchange-sidebar-verification{grid-column:1/-1;padding-top:8px}.exchange-sidebar-nav{display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:5px;padding:8px;white-space:nowrap}.exchange-sidebar-nav>span{display:none}.exchange-sidebar-nav>a{flex:none;padding:8px 10px;border:1px solid #303943}.exchange-sidebar-help{display:none}.exchange-home-content .exchange-hero{padding-top:26px}}
+@media(max-width:390px){.exchange-sidebar-user strong{font-size:9px}.exchange-sidebar-signin{font-size:8px;padding:8px}.exchange-sidebar-nav>a{font-size:9px;padding:7px 8px}}
