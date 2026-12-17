@@ -19,9 +19,12 @@ export async function GET() {
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     const admin = createSupabaseAdminClient();
-    const { data, error } = await admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 });
-    if (error) throw error;
-    return NextResponse.json({ withdrawals: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    const [{ data, error }, { data: fee, error: feeError }] = await Promise.all([
+      admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 }),
+      admin.rpc("get_withdrawal_fee", { p_currency_code: "KES" })
+    ]);
+    if (error || feeError) throw error ?? feeError;
+    return NextResponse.json({ withdrawals: data ?? [], fee: fee ?? { enabled: false, feeMinor: "0" } }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Withdrawal history is unavailable." }, { status: 503 });
   }
