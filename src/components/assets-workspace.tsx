@@ -117,7 +117,7 @@ export function AssetsWorkspace() {
       : <><button type="button" className="primary-action" onClick={()=>setDepositOpen(v=>!v)}><ArrowDownToLine size={16}/>{depositOpen?"Close deposit":"Deposit funds"}</button>{depositOpen&&<DepositForm/>}</>}
     </section>
 
-    <section className="asset-funding-section">
+    <section className="asset-funding-section" id="withdraw">
       <div className="asset-section-heading"><div><span className="ex-eyebrow">MOVE FUNDS OUT</span><h2>Withdraw</h2><p>Follow the withdrawal steps.</p></div><span className="pill">WITHDRAW</span></div>
       {authRequired ? <div className="asset-action-notice"><span>Sign in to view withdrawal options.</span><Link href="/auth">Sign in</Link></div>
       : <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
