@@ -15,8 +15,8 @@ async function authorizeAdmin() {
   }
 
   const admin = createSupabaseAdminClient();
-  const { data: profile, error } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (error || !profile || !["finance_admin", "super_admin"].includes(profile.role)) {
+  const { data: profile, error } = await admin.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+  if (error || !profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin"].includes(profile.role)) {
     return { response: NextResponse.json({ error: "Administrator access denied." }, { status: 403 }) };
   }
   return { user, admin };
