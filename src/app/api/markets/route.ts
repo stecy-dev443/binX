@@ -19,15 +19,18 @@ type BinanceTicker = {
 
 export async function GET() {
   try {
-    const url = new URL("https://api.binance.com/api/v3/ticker/24hr");
-    url.searchParams.set("symbols", JSON.stringify(SYMBOLS));
-    const response = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(7000)
-    });
-    if (!response.ok) throw new Error("Market provider returned HTTP " + response.status);
-    const payload: unknown = await response.json();
-    if (!Array.isArray(payload)) throw new Error("Market provider returned an invalid payload.");
+    let payload: unknown = null;
+    for (const host of ["https://data-api.binance.vision", "https://api.binance.com"]) {
+      try {
+        const url = new URL(host + "/api/v3/ticker/24hr");
+        url.searchParams.set("symbols", JSON.stringify(SYMBOLS));
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6500) });
+        if (!response.ok) continue;
+        const candidate: unknown = await response.json();
+        if (Array.isArray(candidate) && candidate.length === SYMBOLS.length) { payload = candidate; break; }
+      } catch { /* try next public ticker host */ }
+    }
+    if (!Array.isArray(payload)) throw new Error("All public ticker providers are unavailable.");
 
     const markets = (payload as BinanceTicker[]).map((row) => {
       const price = Number(row.lastPrice);
