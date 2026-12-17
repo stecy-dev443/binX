@@ -36,6 +36,7 @@ export function KycSubmissionForm() {
   const [issuingCountry, setIssuingCountry] = useState("KE");
   const [identityDocument, setIdentityDocument] = useState<File | null>(null);
   const [selfie, setSelfie] = useState<File | null>(null);
+  const [consent, setConsent] = useState(false);
 
   async function loadStatus() {
     setLoading(true);
@@ -69,6 +70,7 @@ export function KycSubmissionForm() {
       body.set("dateOfBirth", dateOfBirth);
       body.set("documentType", documentType);
       body.set("issuingCountry", issuingCountry);
+      body.set("consent", consent ? "true" : "false");
       body.set("identityDocument", identityDocument);
       body.set("selfie", selfie);
       const response = await fetch("/api/kyc", { method: "POST", body });
@@ -77,6 +79,7 @@ export function KycSubmissionForm() {
       setMessage("Your identity documents were submitted securely.");
       setIdentityDocument(null);
       setSelfie(null);
+      setConsent(false);
       formElement.reset();
       setFullLegalName("");
       setDateOfBirth("");
@@ -116,6 +119,7 @@ export function KycSubmissionForm() {
           <label className="kyc-upload"><UploadCloud size={19}/><strong>Identity document</strong><span>JPG, PNG, WebP or PDF · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setIdentityDocument(e.target.files?.[0] ?? null)}/><small>{identityDocument?.name ?? "Choose ID or passport file"}</small></label>
           <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 10 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
         </div>
+        <label className="kyc-consent"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I confirm these details are accurate and agree to BinX processing my identity documents for verification and account security.</span></label>
         <p className="kyc-privacy-note">Your files are private and visible only to authorized verification reviewers. Never send identity documents through chat or email.</p>
         <button className="customer-primary-link" type="submit" disabled={busy}>{busy ? "Submitting securely…" : "Submit for verification"}</button>
       </form>
@@ -131,6 +135,7 @@ export function KycSubmissionForm() {
       .kyc-customer-form{display:grid;gap:16px;margin-top:18px}.kyc-form-grid,.kyc-upload-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
       .kyc-form-grid label{display:grid;gap:7px;color:#aeb8c0;font-size:10px;font-weight:700}.kyc-form-grid input,.kyc-form-grid select{width:100%;min-height:42px;padding:0 11px;border:1px solid #36414a;border-radius:7px;background:#0b1014;color:#eaecef;font-size:12px}
       .kyc-upload{min-width:0;display:grid;gap:7px;padding:15px;border:1px dashed #655322;border-radius:9px;background:#151b20;color:#f0c34b}.kyc-upload strong{font-size:11px;color:#eaecef}.kyc-upload span,.kyc-upload small{font-size:9px;color:#929da5;overflow-wrap:anywhere}.kyc-upload input{width:100%;font-size:10px;color:#aeb8c0}.kyc-upload input::file-selector-button{margin-right:8px;padding:7px 9px;border:1px solid #665522;border-radius:5px;background:#2a2417;color:#f3cd65;font-size:9px}
+      .kyc-consent{display:flex;align-items:flex-start;gap:9px;color:#b5bec5;font-size:10px;line-height:1.6}.kyc-consent input{margin-top:2px;accent-color:#f0b90b;flex:none}
       .kyc-privacy-note{font-size:10px;color:#89959d;line-height:1.6;margin:0}.kyc-customer-form button{width:max-content;max-width:100%;border:0;cursor:pointer}.kyc-customer-form button:disabled{opacity:.55;cursor:wait}
       .kyc-customer-message{margin:13px 0 0;padding:10px;border-radius:7px;background:#f0b90b12;border:1px solid #f0b90b35;color:#f0ce69;font-size:10px;line-height:1.6}
       @media(max-width:640px){.kyc-customer-workspace{padding:16px}.kyc-form-grid,.kyc-upload-grid{grid-template-columns:1fr}.kyc-customer-heading h2{font-size:19px}.kyc-customer-form button{width:100%;min-height:44px}}
