@@ -97,7 +97,7 @@ export function TradingTerminal() {
         <div className="terminal-panel-head"><strong>Market chart</strong><span className="source-label"><i/>Live market</span></div>
         <TradingChart symbol={symbol}/>
       </div>
-      <div className="terminal-orders-panel">
+      <div className="terminal-orders-panel" id="orders">
         <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{tabs.map(value => <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>)}</div></div>
         <div className="orders-empty"><Clock3 size={19}/><strong>{tab === "Funds" ? "Wallet balances are available in Assets" : "No " + tab.toLowerCase() + " to display"}</strong><span>{tab === "Funds" ? "Open your wallet workspace to review account balances." : "This preview does not create or simulate trading activity."}</span></div>
       </div>
