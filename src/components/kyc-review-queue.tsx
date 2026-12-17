@@ -49,7 +49,7 @@ export function KycReviewQueue() {
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Decision could not be saved.");
       setCases(current => current.filter(row => row.id !== item.id));
-      setMessage("KYC case " + decision.replaceAll("_", " ") + ".");
+      setMessage("KYC case " + decision.replace(/_/g, " ") + ".");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Decision could not be saved.");
     } finally { setBusy(""); }
@@ -60,7 +60,7 @@ export function KycReviewQueue() {
     {message && <div className="notice" role="status">{message}</div>}
     {loading ? <div className="empty">Loading verification cases…</div> : cases.length === 0 ? <div className="empty">No pending identity reviews.</div> :
       cases.map(item => <article className="case-card" key={item.id}>
-        <div className="case-top"><div><span className="eyebrow">{item.identity_document_type.replaceAll("_"," ").toUpperCase()} · {item.issuing_country}</span><h3>Customer verification</h3><small>Case {item.id} · {new Date(item.submitted_at).toLocaleString()}</small></div><span className="automation">{item.automation_status === "not_configured" ? "AUTOMATION NOT CONNECTED" : "AUTO CHECK: " + item.automation_status.toUpperCase()}</span></div>
+        <div className="case-top"><div><span className="eyebrow">{item.identity_document_type.replace(/_/g," ").toUpperCase()} · {item.issuing_country}</span><h3>Customer verification</h3><small>Case {item.id} · {new Date(item.submitted_at).toLocaleString()}</small></div><span className="automation">{item.automation_status === "not_configured" ? "AUTOMATION NOT CONNECTED" : "AUTO CHECK: " + item.automation_status.toUpperCase()}</span></div>
         {item.automation_flags?.length > 0 && <p className="flags">Automated flags: {item.automation_flags.map(String).join(", ")}</p>}
         <div className="documents">
           {item.documents.map((url, index) => <a href={url} target="_blank" rel="noreferrer" key={url}>Open document {index + 1}</a>)}
