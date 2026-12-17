@@ -1,12 +1,74 @@
 "use client";
-import {useEffect,useState} from "react";import {useSearchParams} from "next/navigation";import {Activity,ChevronDown,Clock3,LockKeyhole} from "lucide-react";
-type Market={symbol:string;name:string;price:string;changePercent:string;observedAt:string};type MarketResponse={markets:Market[];fetchedAt:string;source:string};const pairs=["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT"];
-export function TradingTerminal(){const params=useSearchParams();const initial=params.get("symbol")||"BTCUSDT";const [symbol,setSymbol]=useState(pairs.includes(initial)?initial:"BTCUSDT");const [data,setData]=useState<MarketResponse|null>(null);const [tab,setTab]=useState("Open orders");
-useEffect(()=>{let active=true;const load=async()=>{try{const r=await fetch("/api/markets",{cache:"no-store"});if(!r.ok)throw new Error();const j=await r.json() as MarketResponse;if(active)setData(j);}catch{if(active)setData(null);}};void load();const timer=window.setInterval(()=>void load(),30000);return()=>{active=false;window.clearInterval(timer);};},[]);
-const market=data?.markets.find(m=>m.symbol===symbol);const up=Number(market?.changePercent??0)>=0;
-return <div className="terminal-layout"><div className="terminal-main"><div className="terminal-pairbar"><div className="terminal-pair"><span className="market-coin">{symbol==="BTCUSDT"?"₿":symbol==="ETHUSDT"?"◆":symbol==="BNBUSDT"?"B":"◎"}</span><div><strong>{symbol.replace("USDT","")} / USDT</strong><small>Spot market · Public ticker reference</small></div><ChevronDown size={15}/></div><div className="terminal-stat"><small>Last price</small><strong>{market?"$"+Number(market.price).toLocaleString("en-US",{maximumFractionDigits:2}):"—"}</strong></div><div className="terminal-stat"><small>24h change</small><strong className={up?"market-up":"market-down"}>{market?(up?"+":"")+Number(market.changePercent).toFixed(2)+"%":"—"}</strong></div><div className="terminal-stat terminal-hide"><small>Data status</small><strong>{data?"Connected":"Unavailable"}</strong></div></div>
-<div className="terminal-pair-select">{pairs.map(p=><button key={p} className={p===symbol?"active":""} onClick={()=>setSymbol(p)}>{p.replace("USDT","")}/USDT</button>)}</div>
-<div className="terminal-chart-panel"><div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/>TradingView market data</span></div><iframe title="TradingView market chart" className="tradingview-frame" src={"https://s.tradingview.com/widgetembed/?frameElementId=tradingview_binx&symbol=BINANCE%3A"+symbol+"&interval=60&hidesidetoolbar=0&symboledit=1&saveimage=0&toolbarbg=%2313161c&theme=dark&style=1&timezone=Etc%2FUTC&withdateranges=1&hideideas=1&studies=%5B%5D&locale=en"} loading="lazy" allowFullScreen/><div className="chart-attribution">Chart provided by TradingView · BINANCE:{symbol} · External market prices are not BinX execution prices.</div></div>
-<div className="terminal-orders-panel"><div className="terminal-panel-head"><div className="terminal-tabs">{["Open orders","Order history","Trade history","Funds"].map(x=><button key={x} className={tab===x?"active":""} onClick={()=>setTab(x)}>{x}</button>)}</div></div><div className="orders-empty"><Clock3 size={19}/><strong>No BinX orders to display</strong><span>Order placement and matching are not enabled in this preview.</span></div></div></div>
-<aside className="terminal-side"><div className="terminal-side-head"><strong>Order book</strong><span className="pill-disabled">Not connected</span></div><div className="orderbook-columns"><span>Price (USDT)</span><span>Amount</span><span>Total</span></div><div className="orderbook-unavailable"><Activity size={21}/><strong>Liquidity feed not connected</strong><span>BinX does not yet have a verified matching-engine or liquidity feed. No synthetic order book is shown.</span></div><div className="spread-line"><span>Market reference</span><strong>{market?"$"+Number(market.price).toLocaleString("en-US",{maximumFractionDigits:2}):"—"}</strong></div>
-<div className="order-entry"><div className="terminal-side-head"><strong>Place order</strong><span className="pill-disabled">Disabled</span></div><div className="order-tabs"><button className="buy">Buy</button><button className="sell">Sell</button></div><label>Order type <span>Market <ChevronDown size={13}/></span></label><label>Price <span>— USDT</span></label><label>Amount <span>0.00</span></label><div className="order-total"><span>Estimated total</span><strong>— USDT</strong></div><button className="order-disabled" disabled><LockKeyhole size={14}/> Trading not enabled</button><p>Order entry activates only after a matching engine, liquidity, risk controls and operational approvals are connected and tested.</p></div></aside></div>;}
+
+import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { Activity, Clock3, LockKeyhole } from "lucide-react";
+import { TradingChart } from "@/components/trading-chart";
+
+type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
+type MarketResponse = { markets: Market[]; fetchedAt: string; source: string };
+const pairs = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"];
+const tabs = ["Open orders", "Order history", "Trade history", "Funds"];
+
+export function TradingTerminal() {
+  const params = useSearchParams();
+  const requested = params.get("symbol")?.toUpperCase() ?? "BTCUSDT";
+  const [symbol, setSymbol] = useState(pairs.includes(requested) ? requested : "BTCUSDT");
+  const [data, setData] = useState<MarketResponse | null>(null);
+  const [tab, setTab] = useState(tabs[0]);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const response = await fetch("/api/markets", { cache: "no-store" });
+        if (!response.ok) throw new Error("Market data unavailable");
+        const result = await response.json() as MarketResponse;
+        if (active) setData(result);
+      } catch {
+        if (active) setData(null);
+      }
+    };
+    void load();
+    const timer = window.setInterval(() => void load(), 30_000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, []);
+
+  const market = data?.markets.find(item => item.symbol === symbol);
+  const positive = Number(market?.changePercent ?? 0) >= 0;
+
+  return <div className="terminal-layout">
+    <div className="terminal-main">
+      <div className="terminal-pairbar">
+        <div className="terminal-pair">
+          <span className="market-coin">{symbol === "BTCUSDT" ? "₿" : symbol === "ETHUSDT" ? "◆" : symbol === "BNBUSDT" ? "B" : "◎"}</span>
+          <div><strong>{symbol.replace("USDT", "")} / USDT</strong><small>Spot market · Public ticker reference</small></div>
+        </div>
+        <div className="terminal-stat"><small>Last price</small><strong>{market ? "$" + Number(market.price).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong></div>
+        <div className="terminal-stat"><small>24h change</small><strong className={positive ? "market-up" : "market-down"}>{market ? (positive ? "+" : "") + Number(market.changePercent).toFixed(2) + "%" : "—"}</strong></div>
+        <div className="terminal-stat terminal-hide"><small>Market feed</small><strong>{data ? "Connected" : "Unavailable"}</strong></div>
+      </div>
+      <div className="terminal-pair-select" aria-label="Select market">{pairs.map(pair => <button type="button" key={pair} className={pair === symbol ? "active" : ""} aria-pressed={pair === symbol} onClick={() => setSymbol(pair)}>{pair.replace("USDT", "")}/USDT</button>)}</div>
+      <div className="terminal-chart-panel">
+        <div className="terminal-panel-head"><strong>Market chart</strong><span className="source-label"><i/>Native BinX chart · Binance public data</span></div>
+        <TradingChart symbol={symbol}/>
+      </div>
+      <div className="terminal-orders-panel">
+        <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{tabs.map(value => <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>)}</div></div>
+        <div className="orders-empty"><Clock3 size={19}/><strong>{tab === "Funds" ? "Wallet balances are available in Assets" : "No " + tab.toLowerCase() + " to display"}</strong><span>{tab === "Funds" ? "Open your wallet workspace to review account balances." : "This preview does not create or simulate trading activity."}</span></div>
+      </div>
+    </div>
+    <aside className="terminal-side">
+      <div className="terminal-side-head"><strong>Order book</strong><span className="pill-disabled">Not connected</span></div>
+      <div className="orderbook-columns"><span>Price (USDT)</span><span>Amount</span><span>Total</span></div>
+      <div className="orderbook-unavailable"><Activity size={21}/><strong>Liquidity feed not connected</strong><span>BinX does not yet have a verified matching-engine or liquidity feed. No synthetic bids or asks are shown.</span></div>
+      <div className="spread-line"><span>Market reference</span><strong>{market ? "$" + Number(market.price).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong></div>
+      <div className="order-entry">
+        <div className="terminal-side-head"><strong>Place order</strong><span className="pill-disabled">Unavailable</span></div>
+        <div className="order-tabs"><button className="buy" type="button" disabled aria-disabled="true">Buy</button><button className="sell" type="button" disabled aria-disabled="true">Sell</button></div>
+        <div className="order-disabled" aria-label="Trading is not enabled"><LockKeyhole size={14}/> Trading not enabled</div>
+        <p>Order placement stays disabled until BinX's matching engine, liquidity, risk controls and operational approvals are ready.</p>
+      </div>
+    </aside>
+  </div>;
+}
