@@ -57,7 +57,7 @@ export function DepositForm() {
 
   return <section className="market-card" style={{marginTop:24,maxWidth:650}}>
     <div className="market-head"><div><strong>M-Pesa sandbox deposit</strong><br/><small>KES deposits only · provider verification required</small></div><span className="pill">SANDBOX</span></div>
-    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,paddingTop:20}}>
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,paddingTop:20}}>
       <label style={{fontSize:11,color:"var(--muted)"}}>M-Pesa phone number
         <input value={phoneNumber} onChange={e=>setPhoneNumber(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
       </label>
