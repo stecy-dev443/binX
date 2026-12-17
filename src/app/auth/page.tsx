@@ -22,7 +22,7 @@ export default function AuthPage() {
     try {
       const supabase = createSupabaseBrowserClient();
       void supabase.auth.getUser().then(({ data }) => {
-        if (active && data.user) router.replace("/");
+        if (active && data.user) router.replace("/dashboard");
       });
     } catch {
       // The form will show the normal configuration error when submitted.
