@@ -108,21 +108,21 @@ export default async function DashboardPage() {
 
           <section className="customer-section" id="wallet-overview">
             <div className="customer-section-heading"><div><span className="customer-eyebrow">YOUR MONEY</span><h2>Wallet overview</h2><p>Your balances are private to your account.</p></div><Link className="customer-inline-link" href="/assets">Open assets workspace ↗</Link></div>
-            ${walletUnavailable ? `
+            {walletUnavailable ? (
               <div className="customer-info-panel"><h3>Your wallet is temporarily unavailable</h3><p>Please try again later. Your account and sign-in are not affected.</p></div>
-            ` : wallets.length === 0 ? `
+            ) : wallets.length === 0 ? (
               <div className="customer-wallet-panel"><div><h3>Set up your first wallet</h3><p>Choose a currency to create your wallet. Opening a wallet does not deposit money or create a balance.</p></div><div className="customer-wallet-form"><OpenWalletForm /></div></div>
-            ` : `
-              <div className="customer-wallet-list">${wallets.map(wallet => `
+            ) : (
+              <div className="customer-wallet-list">{wallets.map(wallet => (
                 <article className="customer-wallet-card" key={wallet.wallet_account_id}>
-                  <span className="customer-status-pill">${wallet.status.replace(/_/g, " ")}</span>
-                  <h3>${wallet.currency_code} · ${wallet.currency_name}</h3>
+                  <span className="customer-status-pill">{wallet.status.replace(/_/g, " ")}</span>
+                  <h3>{wallet.currency_code} · {wallet.currency_name}</h3>
                   <small>Available balance</small>
-                  <div className="customer-wallet-balance">${formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} ${wallet.currency_code}</div>
-                  <p>Reserved: ${formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} ${wallet.currency_code}</p>
+                  <div className="customer-wallet-balance">{formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} {wallet.currency_code}</div>
+                  <p>Reserved: {formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} {wallet.currency_code}</p>
                 </article>
-              `).join("")}</div>
-            `}
+              ))}</div>
+            )}
           </section>
 
           <section className="customer-section" id="funding">
@@ -146,5 +146,4 @@ export default async function DashboardPage() {
       <ExchangeFooter />
     </main>
   );
-}
 }
