@@ -149,7 +149,7 @@ export function AssetsWorkspace() {
       .bx-funding-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px;padding:5px;border:1px solid #2b333b;border-radius:11px;background:#0b0e11}
       .bx-funding-tabs button{min-height:42px;display:flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aeb7c0;font-size:12px;font-weight:750;cursor:pointer}
       .bx-funding-tabs button.active{border-color:#6b5718;background:rgba(240,185,11,.12);color:#f0b90b}
-      .bx-funding-modal :global(.bx-flow),.bx-funding-modal :global(.bx-withdraw){margin-top:14px}
+      .bx-funding-modal .bx-flow,.bx-funding-modal .bx-withdraw{margin-top:14px}
       .bx-funding-card{scroll-margin-top:20px}.bx-method-tag{display:flex;align-items:center;gap:6px}
       .bx-expand-action{margin-top:17px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border-radius:11px;border:1px solid var(--line,#252d33);background:#171d22;color:#e9f2ed;font-size:12px;cursor:pointer}
       .bx-expand-action span:first-child{display:flex;align-items:center;gap:9px;font-weight:750}.bx-expand-action span:last-child{color:var(--yellow,#f0b90b);font-size:11px}
