@@ -43,6 +43,10 @@ export function AssetsWorkspace() {
 
   useEffect(() => { void loadWallets(); }, [loadWallets]);
   useEffect(() => {
+    const requestedPanel = new URLSearchParams(window.location.search).get("funding");
+    if (requestedPanel === "deposit" || requestedPanel === "withdraw") setActiveFundingPanel(requestedPanel);
+  }, []);
+  useEffect(() => {
     try { const saved = window.localStorage.getItem("binx:display-currency"); if (saved && ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"].includes(saved)) setDisplayCurrency(saved); } catch {}
   }, []);
 
