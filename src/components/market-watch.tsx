@@ -41,7 +41,7 @@ export function MarketWatch() {
       }
     };
     void load();
-    const interval = window.setInterval(() => void load(), 30_000);
+    const interval = window.setInterval(() => void load(), 10_000);
     return () => { active = false; window.clearInterval(interval); };
   }, []);
 
