@@ -68,7 +68,7 @@ export default async function AdminPage() {
     <section className="admin-tools">
       <div className="section-head"><div><div className="eyebrow">YOUR WORKSPACE</div><h2>Operations modules</h2></div></div>
       <div className="tool-grid">
-        {tools.filter(tool => tool.href !== "/admin/kyc" || profile.role !== "finance_admin").map(tool => <Link href={tool.href} className="tool-card" key={tool.title}>
+        {tools.filter(tool => (tool.href !== "/admin/kyc" || profile.role !== "finance_admin") && (tool.href !== "/admin/staff" || profile.role !== "finance_admin")).map(tool => <Link href={tool.href} className="tool-card" key={tool.title}>
           <span className="tool-icon">{tool.icon}</span><span><strong>{tool.title}</strong><small>{tool.detail}</small></span><b>→</b>
         </Link>)}
       </div>
