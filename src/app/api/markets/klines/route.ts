@@ -19,14 +19,22 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    const url = new URL("https://api.binance.com/api/v3/klines");
-    url.searchParams.set("symbol", symbol);
-    url.searchParams.set("interval", interval);
-    url.searchParams.set("limit", String(limit));
-    const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error("Market candle provider unavailable.");
-    const raw: unknown = await response.json();
-    if (!Array.isArray(raw)) throw new Error("Invalid candle response.");
+    let raw: unknown = null;
+    let provider = "";
+    const hosts = ["https://data-api.binance.vision", "https://api.binance.com"];
+    for (const host of hosts) {
+      try {
+        const url = new URL(host + "/api/v3/klines");
+        url.searchParams.set("symbol", symbol);
+        url.searchParams.set("interval", interval);
+        url.searchParams.set("limit", String(limit));
+        const response = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6500) });
+        if (!response.ok) continue;
+        const candidate: unknown = await response.json();
+        if (Array.isArray(candidate) && candidate.length >= 2) { raw = candidate; provider = host.includes("data-api") ? "Binance public market data" : "Binance public market data"; break; }
+      } catch { /* try the next public read-only data host */ }
+    }
+    if (!Array.isArray(raw)) throw new Error("All public candle feeds are unavailable.");
 
     const candles = (raw as BinanceKline[]).map((row) => {
       const [time, open, high, low, close, volume] = row;
@@ -42,7 +50,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       symbol,
       interval,
-      source: "Binance public candlestick data",
+      source: provider,
       fetchedAt: new Date().toISOString(),
       candles
     }, { headers: { "Cache-Control": "no-store" } });
