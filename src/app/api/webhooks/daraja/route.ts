@@ -86,6 +86,30 @@ export async function POST(request: NextRequest) {
     if (postingError) {
       return NextResponse.json({ error: "Payment received but ledger reconciliation requires support review." }, { status: 503 });
     }
+
+    // Receipt delivery is deliberately downstream of verified ledger posting.
+    // Email failure must never reverse or delay Daraja's payment acknowledgement.
+    try {
+      const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+      const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+      if (supabaseUrl && serviceRoleKey) {
+        await fetch(`${supabaseUrl}/functions/v1/send-transactional-email`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: serviceRoleKey,
+            Authorization: `Bearer ${serviceRoleKey}`
+          },
+          body: JSON.stringify({ checkoutRequestId: checkoutId }),
+          signal: AbortSignal.timeout(8000)
+        });
+      } else {
+        console.error("BinX receipt email skipped: Supabase server credentials are unavailable.");
+      }
+    } catch (emailError) {
+      console.error("BinX deposit receipt delivery failed after successful ledger posting.", emailError);
+    }
+
     return acknowledgement();
   } catch {
     return NextResponse.json({ error: "Callback verification is temporarily unavailable." }, { status: 503 });
