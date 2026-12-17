@@ -107,7 +107,7 @@ export function AssetsWorkspace() {
           <div className="asset-balance-meta"><span>Available</span><strong>{formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
           <div className="asset-balance-meta"><span>Reserved</span><strong>{formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
         </article>)}</div>}
-      {!authRequired && <p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div>}
+      {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div></>}
     </section>
 
     <section className="asset-funding-section">

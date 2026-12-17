@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic";
 
 // Only actively listed, high-liquidity USDT spot pairs are exposed in the first
 // customer market catalogue. The feed is read-only; listing is not execution.
-export const MARKET_ASSETS = [
+const MARKET_ASSETS = [
   ["BTCUSDT", "Bitcoin"], ["ETHUSDT", "Ethereum"], ["BNBUSDT", "BNB"],
   ["SOLUSDT", "Solana"], ["XRPUSDT", "XRP"], ["ADAUSDT", "Cardano"],
   ["DOGEUSDT", "Dogecoin"], ["TRXUSDT", "TRON"], ["LINKUSDT", "Chainlink"],
@@ -13,7 +13,7 @@ export const MARKET_ASSETS = [
   ["NEARUSDT", "NEAR Protocol"]
 ] as const;
 
-export const MARKET_SYMBOLS = MARKET_ASSETS.map(([symbol]) => symbol);
+const MARKET_SYMBOLS = MARKET_ASSETS.map(([symbol]) => symbol);
 const NAMES = Object.fromEntries(MARKET_ASSETS) as Record<string, string>;
 type Ticker = { symbol: string; lastPrice: string; askPrice: string; priceChangePercent: string; closeTime: number };
 
