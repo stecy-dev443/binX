@@ -902,3 +902,71 @@ html{scroll-behavior:auto}
  .page-intro{align-items:flex-start;flex-direction:column}
  .page-intro h1{font-size:29px}
 }
+
+
+/* Assets & funding refresh — polished account cards and clear money movement actions */
+.assets-workspace{gap:20px}
+.asset-account-panel,.asset-funding-section{padding:clamp(18px,2.5vw,28px);border:1px solid #303943;border-radius:14px;background:linear-gradient(145deg,#171e24 0%,#11171c 72%,#10151a 100%);box-shadow:0 14px 38px #0003}
+.asset-account-panel{position:relative;overflow:hidden}
+.asset-account-panel:before{content:"";position:absolute;right:-90px;top:-150px;width:330px;height:280px;border-radius:50%;background:radial-gradient(circle,#f0b90b13,transparent 68%);pointer-events:none}
+.asset-account-heading{position:relative;align-items:center;margin-bottom:22px}
+.asset-account-heading h2,.asset-section-heading h2{font-size:clamp(22px,2.5vw,27px);letter-spacing:-.8px}
+.asset-account-heading p,.asset-section-heading p{font-size:12px;color:#9ba6af}
+.asset-display-currency{display:inline-flex;align-items:center;gap:9px;margin-top:15px;color:#9da8b0;font-size:10px;font-weight:700}
+.asset-display-currency select{min-height:34px;padding:0 28px 0 10px;border:1px solid #39434c;border-radius:7px;background:#11181e;color:#f2f4f5;font-weight:700}
+.asset-account-heading .outline-action{min-height:38px;padding:0 13px;border-radius:8px;background:#202830;border-color:#3b4650;font-size:11px}
+.asset-balance-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:14px}
+.asset-balance-card{padding:20px;border:1px solid #343f48;border-radius:12px;background:linear-gradient(150deg,#1a2229,#11171c);transition:border-color .18s,transform .18s}
+.asset-balance-card:hover{border-color:#8b7022;transform:translateY(-2px)}
+.asset-currency-mark{width:39px;height:39px;border:1px solid #59491e;background:linear-gradient(145deg,#3a311b,#25251e);font-size:15px}
+.asset-balance-card>strong{font-size:16px;letter-spacing:.2px}
+.asset-balance-value{font-size:clamp(24px,3vw,30px);font-weight:850;letter-spacing:-1px;margin:16px 0 5px;color:#f4f6f7;overflow-wrap:anywhere}
+.asset-balance-card .asset-native-balance{font-size:10px;color:#7f8b95;line-height:1.6;overflow-wrap:anywhere}
+.asset-balance-meta{padding-top:11px;margin-top:11px;font-size:11px}
+.asset-balance-meta strong{font-size:11px}
+.asset-safety-note{font-size:10px;line-height:1.7;color:#8e9aa3}
+.asset-open-wallet{padding-top:18px;margin-top:19px;border-color:#303a43}
+.asset-open-wallet>div strong{font-size:13px}
+.asset-funding-section{scroll-margin-top:90px}
+.asset-section-heading{align-items:center;margin-bottom:19px}
+.asset-section-heading>span{border:1px solid #4b4022;background:#292315;color:#e8c75e;padding:6px 9px;border-radius:6px;font-size:9px;letter-spacing:.7px}
+.asset-section-heading>div{display:grid;gap:3px}
+.asset-section-heading h2{margin:5px 0}
+.asset-funding-section>.primary-action{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:0 20px;border:1px solid #f0c52e;border-radius:8px;background:linear-gradient(135deg,#ffd84d,#e9ad00);color:#17191d;font-size:12px;font-weight:850;box-shadow:0 7px 20px #e6b20c20;transition:transform .16s,filter .16s,box-shadow .16s}
+.asset-funding-section>.primary-action:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 10px 24px #e6b20c30}
+.asset-funding-section>.primary-action:focus-visible,.asset-submit-action:focus-visible,.asset-method-choice:focus-visible,.asset-withdraw-toggle:focus-visible{outline:2px solid #f0b90b;outline-offset:3px}
+.asset-form-card{width:100%;max-width:760px!important;margin:18px 0 0!important;padding:20px!important;border:1px solid #39434c!important;border-radius:12px!important;background:linear-gradient(145deg,#11191f,#0d1318)!important;box-shadow:0 12px 28px #0003}
+.asset-form-card .market-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 15px!important;border-bottom:1px solid #303a43!important}
+.asset-form-card .market-head strong{font-size:14px;color:#f2f4f5}
+.asset-form-card .market-head small{display:inline-block;margin-top:5px;font-size:10px;color:#8f9ba4}
+.asset-method-choice{min-height:47px;display:flex;align-items:center;justify-content:center;gap:9px;padding:10px 13px;border:1px solid #39434c;border-radius:8px;background:#192129;color:#c3cbd1;font-size:12px;font-weight:750;cursor:pointer;transition:all .16s}
+.asset-method-choice:hover{border-color:#8a7028;color:#fff}
+.asset-method-choice.active{border-color:#d7ad28;background:linear-gradient(135deg,#3a321b,#252319);color:#f6d66c;box-shadow:inset 0 0 0 1px #d7ad2822}
+.asset-funding-section .asset-form-card input{min-height:47px;padding:0 13px!important;background:#0a1015!important;border:1px solid #35414a!important;border-radius:8px!important;color:#f3f5f6!important;font-size:13px}
+.asset-funding-section .asset-form-card input::placeholder{color:#65717b}
+.asset-funding-section .asset-form-card label{display:block;font-size:11px!important;font-weight:700;color:#aab4bb!important}
+.asset-submit-action{min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:0 18px;border:1px solid #f0c52e;border-radius:8px;background:linear-gradient(135deg,#ffd84d,#e9ad00);color:#17191d;font-size:12px;font-weight:850;cursor:pointer;transition:filter .16s,transform .16s,opacity .16s}
+.asset-submit-action:hover:not(:disabled){filter:brightness(1.07);transform:translateY(-1px)}
+.asset-submit-action:disabled{opacity:.42;cursor:not-allowed;filter:saturate(.5)}
+.asset-withdraw-toggle{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0!important;border:0!important;background:transparent!important;color:inherit;text-align:left;cursor:pointer}
+.asset-withdraw-toggle>div{display:flex;align-items:center;gap:13px}
+.asset-withdraw-toggle .coin-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #58421d;border-radius:10px;background:#292316;color:#f0c34c}
+.asset-withdraw-toggle strong{font-size:14px;color:#f1f3f4}
+.asset-withdraw-toggle small{display:inline-block;margin-top:5px;font-size:10px;color:#929da5}
+.asset-withdraw-toggle>.pill{padding:7px 10px;border:1px solid #4b4022;background:#292315;color:#e8c75e;font-size:9px;letter-spacing:.6px}
+.asset-withdraw-form ol{margin:0;padding:14px 16px 14px 32px;border:1px solid #303a43;border-radius:9px;background:#141c22;color:#a6b0b8}
+.asset-withdraw-form .asset-submit-action{margin-top:16px!important}
+.asset-withdraw-form [role="status"]{padding:12px 14px;border:1px solid #514323;border-radius:8px;background:#282315}
+.asset-withdraw-form .pair{padding:12px 0;border-bottom:1px solid #2a343c}
+.asset-action-notice{border-radius:10px;background:#141c22}
+@media(max-width:720px){
+ .asset-account-panel,.asset-funding-section{padding:17px}
+ .asset-account-heading,.asset-section-heading{gap:14px}
+ .asset-account-heading .outline-action{align-self:flex-start}
+ .asset-balance-grid{grid-template-columns:1fr}
+ .asset-balance-card{padding:17px}
+ .asset-funding-section>.primary-action,.asset-submit-action{width:100%}
+ .asset-form-card{padding:15px!important}
+ .asset-method-choice{min-height:45px;font-size:11px}
+ .asset-withdraw-toggle>div{gap:10px}
+}
