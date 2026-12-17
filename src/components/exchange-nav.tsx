@@ -75,7 +75,7 @@ export function ExchangeNav() {
             <NavLink href="/trade#orders" onClick={closeDrawer}><History/><strong>Open orders</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><ChartNoAxesCombined/><strong>Order & trade history</strong></NavLink>
             <NavLink href="/markets#favorites" onClick={closeDrawer}><Sparkles/><strong>Favorite pairs</strong></NavLink>
-            <NavLink <div className="binx-drawer-tile-disabled" aria-disabled="true"><Bell/><strong>Price alerts</strong><em>SOON</em></div>
+            <div className="binx-drawer-tile-disabled" aria-disabled="true"><Bell/><strong>Price alerts</strong><em>SOON</em></div>
           </div>
         </div>
         <div className="binx-drawer-section">
