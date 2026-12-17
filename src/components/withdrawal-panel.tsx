@@ -6,6 +6,7 @@ import { formatMinorUnits } from "@/lib/finance/money";
 
 type Wallet = { wallet_account_id: string; currency_code: string; minor_unit: number };
 type Withdrawal = { id: string; currency_code: string; minor_unit: number; amount_minor: string; fee_minor: string; status: string; created_at: string; provider_reference: string | null; review_reason: string | null; };
+type WithdrawalFee = { enabled: boolean; feeMinor: string };
 
 export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const kesWallet = wallets.find(wallet => wallet.currency_code === "KES");
@@ -16,9 +17,17 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
   const [items, setItems] = useState<Withdrawal[]>([]);
+  const [fee, setFee] = useState<WithdrawalFee>({ enabled: false, feeMinor: "0" });
 
   async function loadHistory() {
-    try { const response = await fetch("/api/withdrawals", { cache: "no-store" }); if (response.ok) { const result = await response.json(); setItems(result.withdrawals ?? []); } } catch {}
+    try {
+      const response = await fetch("/api/withdrawals", { cache: "no-store" });
+      if (response.ok) {
+        const result = await response.json();
+        setItems(result.withdrawals ?? []);
+        setFee(result.fee ?? { enabled: false, feeMinor: "0" });
+      }
+    } catch {}
   }
   useEffect(() => { void loadHistory(); }, []);
 
@@ -46,10 +55,12 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     </div>
     {method === "mpesa" ? <div className="bx-withdraw-form">
       <div className="bx-withdraw-intro"><span><ArrowUpFromLine size={17}/></span><div><b>Withdraw to M-Pesa</b><small>Funds are checked and reserved before administrator review.</small></div></div>
+      {!fee.enabled && <div className="bx-withdraw-empty">KES withdrawals are temporarily paused while the Admin configures and enables the withdrawal fee schedule. Your balance is safe; no funds will be reserved.</div>}
       {!kesWallet ? <div className="bx-withdraw-empty">Your KES wallet will be created automatically when your assets load.</div> : <>
         <label>Amount to withdraw <div className="bx-field"><b>KES</b><input value={amount} onChange={e => setAmount(e.target.value.replace(/[^0-9.]/g,""))} inputMode="decimal" placeholder="0.00"/></div></label>
         <label>Recipient M-Pesa number <div className="bx-field"><span>🇰🇪 +254</span><input value={phone} onChange={e => setPhone(e.target.value.replace(/[^0-9+ ]/g,"").slice(0,16))} inputMode="tel" placeholder="7XX XXX XXX"/></div></label>
-        <button type="button" className="bx-withdraw-submit" disabled={busy || !amount || !phone} onClick={submit}>{busy ? <><Loader2 size={16} className="animate-spin"/> Sending request…</> : <>Request withdrawal <ArrowRight size={16}/></>}</button>
+        {fee.enabled && <div className="bx-withdraw-note">Current withdrawal fee: {formatMinorUnits(BigInt(fee.feeMinor), 2)} KES</div>}
+        <button type="button" className="bx-withdraw-submit" disabled={busy || !fee.enabled || !amount || !phone} onClick={submit}>{busy ? <><Loader2 size={16} className="animate-spin"/> Sending request…</> : <>Request withdrawal <ArrowRight size={16}/></>}</button>
       </>}
       <div className="bx-withdraw-note"><ShieldCheck size={16}/><span>Withdrawal requests are checked against your available wallet balance. A request is not a payout; funds are sent only after the required approval and payout verification.</span></div>
       {message && <div className={"bx-withdraw-state " + (error ? "error" : "success")} role="status">{error ? <AlertCircle size={17}/> : <CheckCircle2 size={17}/>}<span>{message}</span></div>}
