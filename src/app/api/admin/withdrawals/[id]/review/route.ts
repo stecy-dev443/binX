@@ -36,8 +36,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     if (assurance?.currentLevel !== "aal2") return NextResponse.json({ error: "Administrator MFA verification (AAL2) is required." }, { status: 403 });
 
     const admin = createSupabaseAdminClient();
-    const { data: profile, error: profileError } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    if (profileError || !profile || !["finance_admin", "super_admin"].includes(profile.role)) {
+    const { data: profile, error: profileError } = await admin.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+    if (profileError || !profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin"].includes(profile.role)) {
       return NextResponse.json({ error: "Administrator access denied." }, { status: 403 });
     }
 
