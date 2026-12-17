@@ -67,8 +67,8 @@ export async function PATCH(request: NextRequest) {
     if ("response" in actor) return actor.response;
     const parsed = decisionSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Invalid KYC decision." }, { status: 400 });
-    if (parsed.data.decision !== "approved" && !parsed.data.reason) {
-      return NextResponse.json({ error: "A reason is required for this decision." }, { status: 400 });
+    if (!parsed.data.reason) {
+      return NextResponse.json({ error: "Add a reviewer reason before saving this decision." }, { status: 400 });
     }
     const { data, error } = await actor.service.rpc("review_kyc_case", {
       p_case_id: parsed.data.caseId,
