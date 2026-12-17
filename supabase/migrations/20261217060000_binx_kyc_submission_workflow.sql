@@ -1,7 +1,9 @@
 -- Customer KYC submission, resubmission and atomic audit trail.
 alter table public.kyc_cases
   add column if not exists full_legal_name text,
-  add column if not exists date_of_birth date;
+  add column if not exists date_of_birth date,
+  add column if not exists consented_at timestamptz,
+  add column if not exists consent_version text;
 
 create unique index if not exists kyc_cases_one_active_per_user_idx
   on public.kyc_cases(user_id)
@@ -14,7 +16,9 @@ create or replace function public.submit_kyc_case(
   p_identity_document_type text,
   p_issuing_country text,
   p_document_paths jsonb,
-  p_selfie_path text
+  p_selfie_path text,
+  p_consented_at timestamptz,
+  p_consent_version text
 )
 returns table(case_id uuid, case_status text)
 language plpgsql
@@ -41,6 +45,8 @@ begin
           issuing_country = p_issuing_country,
           document_object_paths = p_document_paths,
           selfie_object_path = p_selfie_path,
+          consented_at = p_consented_at,
+          consent_version = p_consent_version,
           status = 'pending',
           automation_status = 'not_configured',
           automation_provider = null,
@@ -56,22 +62,22 @@ begin
   else
     insert into public.kyc_cases(
       user_id, full_legal_name, date_of_birth, identity_document_type,
-      issuing_country, document_object_paths, selfie_object_path
+      issuing_country, document_object_paths, selfie_object_path, consented_at, consent_version
     ) values (
       p_user_id, p_full_legal_name, p_date_of_birth, p_identity_document_type,
-      p_issuing_country, p_document_paths, p_selfie_path
+      p_issuing_country, p_document_paths, p_selfie_path, p_consented_at, p_consent_version
     ) returning id into saved_id;
   end if;
 
   insert into public.audit_events(actor_id, action, target_type, target_id, details)
-  values (p_user_id, 'kyc.submitted', 'kyc_case', saved_id,
-    jsonb_build_object('document_type', p_identity_document_type, 'issuing_country', p_issuing_country));
+  values (p_user_id, 'kyc.submitted', 'kyc_case', saved_id::text,
+    pg_catalog.jsonb_build_object('document_type', p_identity_document_type, 'issuing_country', p_issuing_country, 'consent_version', p_consent_version));
 
   return query select saved_id, 'pending'::text;
 end;
 $$;
-revoke all on function public.submit_kyc_case(uuid,text,date,text,text,jsonb,text) from public, anon, authenticated;
-grant execute on function public.submit_kyc_case(uuid,text,date,text,text,jsonb,text) to service_role;
+revoke all on function public.submit_kyc_case(uuid,text,date,text,text,jsonb,text,timestamptz,text) from public, anon, authenticated;
+grant execute on function public.submit_kyc_case(uuid,text,date,text,text,jsonb,text,timestamptz,text) to service_role;
 
 create or replace function public.review_kyc_case(
   p_case_id uuid,
@@ -109,7 +115,7 @@ begin
   if saved_status is null then return; end if;
 
   insert into public.audit_events(actor_id, action, target_type, target_id, details)
-  values (p_reviewer_id, 'kyc.' || p_decision, 'kyc_case', p_case_id,
+  values (p_reviewer_id, 'kyc.' || p_decision, 'kyc_case', p_case_id::text,
     jsonb_build_object('reason', nullif(btrim(p_reason), '')));
 
   return query select p_case_id, saved_status;
