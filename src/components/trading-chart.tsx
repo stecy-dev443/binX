@@ -18,34 +18,58 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [showEma, setShowEma] = useState(false);
   const [payload, setPayload] = useState<ChartPayload | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
+  const [refreshNonce, setRefreshNonce] = useState(0);
 
   useEffect(() => {
     let active = true;
-    const controller = new AbortController();
-    setLoading(true);
+    let inFlight = false;
+    let currentController: AbortController | null = null;
+    if (!payload) setLoading(true);
+    else setRefreshing(true);
     setError("");
+
     const load = async () => {
+      if (inFlight) return;
+      inFlight = true;
+      const controller = new AbortController();
+      currentController = controller;
       try {
-        const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, { cache: "no-store", signal: controller.signal });
-        if (!response.ok) throw new Error("Chart data is temporarily unavailable.");
-        const result = await response.json() as ChartPayload;
+        const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        const result = await response.json() as ChartPayload & { error?: string };
+        if (!response.ok) throw new Error(result.error ?? "Chart data is temporarily unavailable.");
         if (!Array.isArray(result.candles) || result.candles.length < 2) throw new Error("Not enough verified candle data is available yet.");
+        const valid = result.candles.every((c, i, all) =>
+          Number.isFinite(c.time) && [c.open,c.high,c.low,c.close,c.volume].every(Number.isFinite) &&
+          c.low <= Math.min(c.open,c.close) && c.high >= Math.max(c.open,c.close) &&
+          (i === 0 || c.time > all[i - 1].time)
+        );
+        if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
         if (active) { setPayload(result); setError(""); }
       } catch (cause) {
         if (active && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          setPayload(null);
-          setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
+          if (!payload) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
+          else setError("Refresh delayed — showing the last verified candles.");
         }
       } finally {
-        if (active) setLoading(false);
+        inFlight = false;
+        if (active) { setLoading(false); setRefreshing(false); }
       }
     };
+
     void load();
-    const timer = window.setInterval(() => void load(), 30_000);
-    return () => { active = false; controller.abort(); window.clearInterval(timer); };
-  }, [symbol, interval]);
+    const timer = window.setInterval(() => void load(), 10_000);
+    return () => {
+      active = false;
+      currentController?.abort();
+      window.clearInterval(timer);
+    };
+  }, [symbol, interval, refreshNonce]);
 
   const candles = payload?.candles ?? [];
   const geometry = useMemo(() => {
@@ -58,7 +82,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
     const y = (v: number) => top + (high - v) / (high - low) * height;
     const x = (i: number) => left + i * width / (candles.length - 1);
     const ema: number[] = [];
-    const alpha = 2 / (21 + 1);
+    const alpha = 2 / 21;
     candles.forEach((c, i) => ema.push(i === 0 ? c.close : c.close * alpha + ema[i - 1] * (1 - alpha)));
     return { left, top, width, height, low, high, y, x, ema };
   }, [candles]);
@@ -70,8 +94,8 @@ export function TradingChart({ symbol }: { symbol: string }) {
 
   return <section className="bx-chart-shell" aria-label="Interactive market chart">
     <div className="bx-chart-toolbar">
-      <div className="bx-chart-intervals" aria-label="Chart timeframe">{intervals.map(value => <button type="button" key={value} className={interval === value ? "active" : ""} onClick={() => setInterval(value)}>{value}</button>)}</div>
-      <div className="bx-chart-modes"><button type="button" className={kind === "Candles" ? "active" : ""} onClick={() => setKind("Candles")}>Candles</button><button type="button" className={kind === "Line" ? "active" : ""} onClick={() => setKind("Line")}>Line</button><button type="button" className={showEma ? "active" : ""} onClick={() => setShowEma(v => !v)}>EMA 20</button></div>
+      <div className="bx-chart-intervals" aria-label="Chart timeframe">{intervals.map(value => <button type="button" key={value} className={interval === value ? "active" : ""} aria-pressed={interval === value} onClick={() => setInterval(value)}>{value}</button>)}</div>
+      <div className="bx-chart-modes"><button type="button" className={kind === "Candles" ? "active" : ""} aria-pressed={kind === "Candles"} onClick={() => setKind("Candles")}>Candles</button><button type="button" className={kind === "Line" ? "active" : ""} aria-pressed={kind === "Line"} onClick={() => setKind("Line")}>Line</button><button type="button" className={showEma ? "active" : ""} aria-pressed={showEma} onClick={() => setShowEma(v => !v)}>EMA 20</button><button type="button" className="chart-refresh-button" onClick={() => setRefreshNonce(v => v + 1)} disabled={refreshing}><RefreshCw size={13} className={refreshing ? "chart-spin" : ""}/> Refresh</button></div>
     </div>
     <div className="bx-chart-legend">
       <span>{symbol.replace("USDT", "")}/USDT</span>
@@ -85,8 +109,8 @@ export function TradingChart({ symbol }: { symbol: string }) {
         {showEma && <path d={emaPath} className="chart-ema-path"/>}
         {pointerX !== null && hovered >= 0 && <g><line x1={geometry.x(hovered)} x2={geometry.x(hovered)} y1="16" y2="316" className="chart-crosshair"/><line x1="12" x2="930" y1={geometry.y(candles[hovered].close)} y2={geometry.y(candles[hovered].close)} className="chart-crosshair"/></g>}
         <text x="12" y="350" className="chart-axis">{new Date(candles[0].time).toLocaleString()}</text><text x="930" y="350" textAnchor="end" className="chart-axis">{new Date(candles[candles.length-1].time).toLocaleString()}</text>
-      </svg> : <div className="bx-chart-state">{loading ? <><RefreshCw size={18} className="chart-spin"/><strong>Loading verified market candles…</strong></> : <><AlertCircle size={20}/><strong>{error || "Chart data unavailable"}</strong><span>No sample or fabricated candles are displayed.</span></>}</div>}
+      </svg> : <div className="bx-chart-state">{loading ? <><RefreshCw size={18} className="chart-spin"/><strong>Loading verified market candles…</strong></> : <><AlertCircle size={20}/><strong>{error || "Chart data unavailable"}</strong><span>No sample or fabricated candles are displayed.</span><button type="button" className="outline-action" onClick={() => setRefreshNonce(v => v + 1)}>Try again</button></>}</div>}
     </div>
-    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Updating" : payload ? "Data available" : "Feed unavailable"}</span><span>{payload ? "Updated " + new Date(payload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>Public market data · Not BinX execution prices</span></div>
+    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Connecting" : error ? "Last verified data" : "Auto-refresh active"}</span><span>{payload ? "Updated " + new Date(payload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>Refreshes every 10 seconds · Public market data</span></div>
   </section>;
 }
