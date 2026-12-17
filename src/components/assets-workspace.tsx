@@ -28,7 +28,7 @@ export function AssetsWorkspace() {
   const [error, setError] = useState("");
   const [displayCurrency, setDisplayCurrency] = useState("KES");
   const [convertedBalances, setConvertedBalances] = useState<Record<string, number>>({});
-  const [conversionLoading, setConversionLoading] = useState(false);
+  const [conversionLoading, setConversionLoading] = useState(false);\n  const [depositOpen, setDepositOpen] = useState(false);
 
   const loadWallets = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);
@@ -93,7 +93,7 @@ export function AssetsWorkspace() {
   return <div className="assets-workspace">
     <section className="asset-account-panel">
       <div className="asset-account-heading">
-        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Balances are read from your authenticated ledger. No sample funds are shown.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {setDisplayCurrency(event.target.value);try{window.localStorage.setItem("binx:display-currency",event.target.value);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
+        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {setDisplayCurrency(event.target.value);try{window.localStorage.setItem("binx:display-currency",event.target.value);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
         <button type="button" className="outline-action" onClick={() => void loadWallets(true)} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
       </div>
       {authRequired ? <div className="asset-empty-state"><Wallet size={25}/><strong>Sign in to access your assets</strong><p>Your balances, deposits and withdrawals are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely <ArrowDownToLine size={15}/></Link></div>
@@ -110,16 +110,14 @@ export function AssetsWorkspace() {
       {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div></>}
     </section>
 
-    <section className="asset-funding-section">
-      <div className="asset-section-heading"><div><span className="ex-eyebrow">FUND YOUR ACCOUNT</span><h2>Deposit</h2><p>Kenyan shilling deposits use the M-Pesa STK Push workflow.</p></div><span className="pill">SANDBOX</span></div>
-      {authRequired ? <div className="asset-action-notice"><ShieldCheck size={18}/><span>Sign in to access your private deposit workflow.</span><Link href="/auth">Sign in</Link></div>
-      : !kesWallet ? <div className="asset-action-notice"><Wallet size={18}/><span>Open a KES wallet before starting an M-Pesa deposit.</span></div>
-      : <DepositForm/>}
-      <p className="asset-safety-note">A payment prompt is not proof of payment. Deposits are credited only after provider verification and balanced ledger reconciliation. This preview does not accept live customer funds.</p>
+    <section className="asset-funding-section" id="deposit">
+      <div className="asset-section-heading"><div><span className="ex-eyebrow">ADD FUNDS</span><h2>Deposit</h2><p>Choose M-Pesa or bank card.</p></div><span className="pill">DEPOSIT</span></div>
+      {authRequired ? <div className="asset-action-notice"><ShieldCheck size={18}/><span>Sign in to access deposits.</span><Link href="/auth">Sign in</Link></div>
+      : <><button type="button" className="primary-action" onClick={()=>setDepositOpen(v=>!v)}><ArrowDownToLine size={16}/>{depositOpen?"Close deposit":"Deposit funds"}</button>{depositOpen&&<DepositForm/>}</>}
     </section>
 
     <section className="asset-funding-section">
-      <div className="asset-section-heading"><div><span className="ex-eyebrow">PAYOUTS</span><h2>Withdraw</h2><p>Request a payout to a Kenyan M-Pesa number.</p></div><span className="pill">REVIEW REQUIRED</span></div>
+      <div className="asset-section-heading"><div><span className="ex-eyebrow">MOVE FUNDS OUT</span><h2>Withdraw</h2><p>Follow the withdrawal steps.</p></div><span className="pill">WITHDRAW</span></div>
       {authRequired ? <div className="asset-action-notice"><span>Sign in to view withdrawal options.</span><Link href="/auth">Sign in</Link></div>
       : <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
     </section>

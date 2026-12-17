@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowUpFromLine } from "lucide-react";
 import { formatMinorUnits } from "@/lib/finance/money";
 
 type Wallet = { wallet_account_id: string; currency_code: string; minor_unit: number };
@@ -20,6 +21,7 @@ const fieldStyle = {display:"block",marginTop:7,background:"#090a0b",border:"1px
 
 export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const kesWallet = wallets.find(wallet => wallet.currency_code === "KES");
+  const [expanded, setExpanded] = useState(false);
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("2547");
   const [busy, setBusy] = useState(false);
@@ -36,6 +38,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   }
 
   useEffect(() => {
+    if (!expanded) return;
     let active = true;
     async function initialLoad() {
       try {
@@ -47,7 +50,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     }
     void initialLoad();
     return () => { active = false; };
-  }, []);
+  }, [expanded]);
 
   async function submit() {
     if (!kesWallet) { setMessage("Open a KES wallet before requesting an M-Pesa withdrawal."); return; }
@@ -78,8 +81,9 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     } finally { setBusy(false); }
   }
 
-  return <section className="market-card" style={{marginTop:24,maxWidth:720}}>
-    <div className="market-head"><div><strong>M-Pesa withdrawal request</strong><br/><small>KES only · administrator approval required</small></div><span className="pill">REVIEW REQUIRED</span></div>
+  return <section className="market-card" style={{marginTop:20,maxWidth:720}}>
+    <button type="button" className="market-head" style={{width:"100%",border:0,background:"transparent",color:"inherit",textAlign:"left",cursor:"pointer"}} onClick={() => setExpanded(v => !v)} aria-expanded={expanded}><div style={{display:"flex",alignItems:"center",gap:12}}><span className="coin-icon"><ArrowUpFromLine size={19}/></span><div><strong>Withdraw funds</strong><br/><small>Choose a payout method and follow the steps</small></div></div><span className="pill">{expanded ? "CLOSE" : "OPEN"}</span></button>
+    {expanded && <div style={{paddingTop:18}}>
     {!kesWallet && <p className="muted" style={{fontSize:12,marginTop:20}}>Open a KES wallet before requesting a withdrawal.</p>}
     {kesWallet && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,paddingTop:20}}>
       <label style={{fontSize:11,color:"var(--muted)"}}>Amount (KES)
@@ -98,6 +102,6 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
         <div><strong style={{fontSize:12}}>{item.currency_code} {formatMinorUnits(BigInt(item.amount_minor),item.minor_unit)}</strong><small>{item.status} · {new Date(item.created_at).toLocaleString()}</small></div>
         <div className="price">{formatMinorUnits(BigInt(item.fee_minor),item.minor_unit)} fee<small>{item.provider_reference ?? "No payout reference"}</small></div>
       </div>)}
-    </div>
+    </div>}
   </section>;
 }

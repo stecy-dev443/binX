@@ -55,8 +55,8 @@ export default async function DashboardPage() {
         <div className="section-head"><div><div className="eyebrow">ACCOUNT SECURITY</div><h2>Verify your account</h2></div><span className="pill">NOT STARTED</span></div>
         <div className="feature">
           <h3>Complete identity verification</h3>
-          <p>Your account is signed in, but identity checks are not yet connected to an approved verification provider. We will enable document submission only after the provider, consent flow, data-retention rules and review process are configured.</p>
-          <p><strong>For now:</strong> no identity documents are collected or stored through this preview.</p>
+          <p>National ID verification is part of BinX account onboarding. We are preparing a secure identity check with an approved Kenyan verification provider, including consent, document authenticity checks and a selfie/liveness check where required.</p>
+          <p><strong>Current status:</strong> verification is not yet active. Do not send your ID number or upload identity documents until the secure verification flow is enabled.</p>
         </div>
       </section>
       <section style={{marginTop:34}}>

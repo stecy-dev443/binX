@@ -1,46 +1,35 @@
+"use client";
+import {useEffect,useMemo,useState} from "react";
 import Link from "next/link";
-import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
-import { ArrowUpRight, BookOpen, Gift, GraduationCap, Sparkles, Wallet, Users, CalendarDays } from "lucide-react";
-
-export const metadata = {
-  title: "Discover | BinX",
-  description: "Explore BinX products, learning resources and upcoming promotions."
-};
-
-const services = [
-  { icon: Users, id: "p2p", title: "P2P marketplace", text: "Explore the planned peer-to-peer marketplace layout. Offers, escrow, payment confirmation and dispute handling are preview-only until the required safeguards and payment integrations are connected.", status: "PREVIEW" },
-  { icon: GraduationCap, id: "learn-earn", title: "Learn & Earn", text: "Short lessons and practical learning rewards to build digital-asset knowledge.", status: "COMING SOON" },
-  { icon: Sparkles, id: "binx-alpha", title: "BinX Alpha", text: "A research-led space to discover emerging digital-asset projects.", status: "COMING SOON" },
-  { icon: BookOpen, id: "word-of-day", title: "Word of the Day", text: "One useful crypto and finance concept, explained clearly each day.", status: "COMING SOON" },
-  { icon: Gift, id: "red-packet", title: "Pay Red Packet", text: "Digital gifting and shared rewards, with clear recipient and transfer controls.", status: "COMING SOON" },
-  { icon: Wallet, id: "convert", title: "Convert", text: "Check indicative currency rates and manage supported wallet currencies.", status: "AVAILABLE" }
+import {ExchangeNav,ExchangeFooter} from "@/components/exchange-nav";
+import {ArrowUpRight,BookOpen,Gift,GraduationCap,Sparkles,Wallet,Users,CheckCircle2} from "lucide-react";
+const words=[
+ {term:"Liquidity",meaning:"How easily an asset can be bought or sold without causing a major price change.",example:"A deep order book usually indicates stronger liquidity.",question:"Which market usually has better liquidity?",options:["A market with many active buyers and sellers","A market with no open orders","A market with one seller"],answer:0},
+ {term:"Spread",meaning:"The difference between the best available ask price and the best available bid price.",example:"A tighter spread generally means a lower immediate trading cost.",question:"What does a tighter spread usually indicate?",options:["A larger gap between buyers and sellers","A smaller gap between best bid and ask","A guaranteed profit"],answer:1},
+ {term:"Volatility",meaning:"The degree to which an asset's price changes over time.",example:"A volatile asset can move sharply in either direction.",question:"High volatility means…",options:["Price never changes","Price changes are relatively large","The asset is risk-free"],answer:1},
+ {term:"Market order",meaning:"An instruction to buy or sell immediately at the best available market prices.",example:"A market order prioritises execution speed, not a guaranteed exact price.",question:"What does a market order prioritise?",options:["Execution speed","A fixed guaranteed price","A future date"],answer:0},
+ {term:"Limit order",meaning:"An instruction to buy or sell at a specified price or better.",example:"A limit order may remain unfilled if the market never reaches its price.",question:"Can a limit order remain unfilled?",options:["No, never","Yes, if the market does not reach its price","Only on weekends"],answer:1},
+ {term:"Stablecoin",meaning:"A digital asset designed to track the value of another asset, often a currency.",example:"USDT is designed to track the US dollar, but still carries issuer and market risks.",question:"What is a stablecoin designed to do?",options:["Track a reference value","Always increase in price","Remove all market risk"],answer:0},
+ {term:"Slippage",meaning:"The difference between the expected execution price and the actual execution price.",example:"Large orders in thin markets can experience greater slippage.",question:"Slippage is the difference between…",options:["Two wallet passwords","Expected and actual execution price","A coin's name and symbol"],answer:1}
 ];
-
-export default function DiscoverPage() {
-  return (
-    <main className="exchange-page">
-      <ExchangeNav />
-      <div className="exchange-container">
-        <div className="page-breadcrumb">BinX <span>/</span> Discover</div>
-        <section className="page-intro">
-          <div><div className="ex-eyebrow">THE BINX ECOSYSTEM</div><h1>Discover</h1><p>Explore services, learning and rewards as they become available on BinX.</p></div>
-          <span className="pill-disabled">DEVELOPMENT PREVIEW</span>
-        </section>
-        <section className="discover-promo-panel" id="promotions">
-          <div><span className="ex-eyebrow">BINX PROMOTIONS</span><h2>Rewards, without the noise.</h2><p>Official campaigns will be published here when they are active. We will never display fictional rewards, expired offers or unverified promotions.</p></div>
-          <div className="discover-promo-status"><CalendarDays size={20}/><strong>No active campaigns</strong><small>Check back when promotions launch.</small></div>
-        </section>
-        <div className="section-title-row"><div><h2>Explore services</h2><p>Each service is labelled with its current availability.</p></div></div>
-        <div className="discover-service-grid">
-          {services.map(item => { const Icon = item.icon; return <article className="discover-service-card" id={item.id} key={item.title}>
-            <div className="discover-service-top"><span className="discover-service-icon"><Icon size={19}/></span><span className={item.status === "AVAILABLE" ? "discover-available" : "exchange-coming"}>{item.status}</span></div>
-            <h3>{item.title}</h3><p>{item.text}</p>
-            {item.title === "Convert" && <Link href="/assets#convert" className="exchange-more-open">Open currency tools <ArrowUpRight size={13}/></Link>}
-          </article>; })}
-        </div>
-        <section className="discover-bottom-actions"><div><strong>Ready to explore the exchange?</strong><small>Browse public market data or manage your wallet.</small></div><div><Link href="/markets" className="outline-action">Markets <ArrowUpRight size={14}/></Link><Link href="/assets" className="primary-action">Open assets <ArrowUpRight size={14}/></Link></div></section>
-      </div>
-      <ExchangeFooter />
-    </main>
-  );
+const lessons=[{title:"Reading a market pair",duration:"3 min",body:"A pair such as BTC/USDT shows how much USDT is needed for one BTC. The first asset is the base asset; the second is the quote asset.",task:"Identify BTC and USDT in BTC/USDT."},{title:"Understanding the order book",duration:"4 min",body:"Bids are buy orders. Asks are sell orders. The best bid and best ask form the spread. Visible depth is not a guarantee that liquidity will remain.",task:"Remember: bids buy, asks sell."},{title:"Managing trading risk",duration:"5 min",body:"Decide your maximum acceptable loss before entering a trade. Position size, stop placement and leverage all affect risk. Never assume a stop guarantees the exact exit price.",task:"Write down your risk limit before trading."}];
+function dailyIndex(){const now=new Date();const start=new Date(now.getFullYear(),0,0);return Math.floor((now.getTime()-start.getTime())/86400000)%words.length;}
+export default function DiscoverPage(){
+ const [answer,setAnswer]=useState<number|null>(null),[learned,setLearned]=useState(false),[completed,setCompleted]=useState<number[]>([]),[lessonOpen,setLessonOpen]=useState<number|null>(null),[packetAmount,setPacketAmount]=useState(""),[packetNote,setPacketNote]=useState("A little something for you"),[packetPreview,setPacketPreview]=useState(false);
+ const word=useMemo(()=>words[dailyIndex()],[ ]);
+ useEffect(()=>{try{setLearned(localStorage.getItem("binx:word:"+new Date().toISOString().slice(0,10))==="1");const saved=JSON.parse(localStorage.getItem("binx:learned-lessons")||"[]");if(Array.isArray(saved))setCompleted(saved.filter((x:number)=>Number.isInteger(x)&&x>=0&&x<lessons.length));}catch{}},[]);
+ const markLearned=()=>{setLearned(true);try{localStorage.setItem("binx:word:"+new Date().toISOString().slice(0,10),"1");}catch{}};
+ const completeLesson=(i:number)=>setCompleted(current=>{const next=current.includes(i)?current:[...current,i];try{localStorage.setItem("binx:learned-lessons",JSON.stringify(next));}catch{}return next;});
+ return <main className="exchange-page"><ExchangeNav/><div className="exchange-container"><div className="page-breadcrumb">BinX <span>/</span> Discover</div><section className="page-intro"><div><div className="ex-eyebrow">THE BINX ECOSYSTEM</div><h1>Discover</h1><p>Learn something useful. Explore what's next.</p></div></section>
+ <section className="discover-promo-panel" id="promotions"><div><span className="ex-eyebrow">BINX PROMOTIONS</span><h2>Rewards & campaigns</h2><p>Official promotions will appear here when active.</p></div><div className="discover-promo-status"><Gift size={20}/><strong>Stay tuned</strong><small>Only verified offers will be listed.</small></div></section>
+ <section className="discover-service-grid" style={{marginTop:24}}>
+  <article className="discover-service-card" id="word-of-day"><div className="discover-service-top"><span className="discover-service-icon"><BookOpen size={19}/></span><span className="discover-available">DAILY</span></div><span className="ex-eyebrow">WORD OF THE DAY</span><h2 style={{fontSize:27,margin:"8px 0"}}>{word.term}</h2><p>{word.meaning}</p><p><strong>In a sentence:</strong> {word.example}</p><div style={{borderTop:"1px solid var(--line)",paddingTop:14,marginTop:12}}><strong style={{fontSize:13}}>{word.question}</strong>{word.options.map((option,i)=><button key={option} type="button" onClick={()=>setAnswer(i)} className="outline-action" style={{width:"100%",justifyContent:"flex-start",marginTop:8,borderColor:answer===i?"var(--green)":"var(--line)"}}>{option}</button>)}{answer!==null&&<p role="status" style={{fontSize:12,color:answer===word.answer?"var(--green)":"var(--red)"}}>{answer===word.answer?"Correct — nicely done.":"Not quite. Try again; the definition above has the clue."}</p>}<button type="button" className="btn btn-primary" style={{marginTop:8}} disabled={answer!==word.answer||learned} onClick={markLearned}>{learned?"Learned today":"Mark as learned"} <CheckCircle2 size={15}/></button></div></article>
+  <article className="discover-service-card" id="learn-earn"><div className="discover-service-top"><span className="discover-service-icon"><GraduationCap size={19}/></span><span className="discover-available">LEARNING</span></div><h2>Learn & Earn</h2><p>Short lessons to build practical crypto knowledge. Finish each lesson to track your progress.</p><div style={{height:6,background:"var(--line)",borderRadius:9,overflow:"hidden",margin:"14px 0"}}><div style={{height:"100%",width:(completed.length/lessons.length*100)+"%",background:"var(--green)"}}/></div><small>{completed.length} of {lessons.length} lessons completed · Progress saved on this device</small>{lessons.map((lesson,i)=><div key={lesson.title} style={{borderTop:"1px solid var(--line)",paddingTop:12,marginTop:12}}><button type="button" onClick={()=>setLessonOpen(lessonOpen===i?null:i)} style={{display:"flex",justifyContent:"space-between",width:"100%",background:"transparent",border:0,color:"inherit",textAlign:"left",cursor:"pointer",gap:8}}><span><strong>{lesson.title}</strong><small style={{display:"block",color:"var(--muted)",marginTop:4}}>{lesson.duration}</small></span>{completed.includes(i)?<CheckCircle2 color="var(--green)"/>:<ArrowUpRight/>}</button>{lessonOpen===i&&<div style={{fontSize:12,lineHeight:1.7,color:"var(--muted)",paddingTop:10}}><p>{lesson.body}</p><p><strong>Remember:</strong> {lesson.task}</p><button type="button" className="outline-action" onClick={()=>completeLesson(i)}>{completed.includes(i)?"Completed":"Complete lesson"}</button></div>}</div>)}</article>
+  <article className="discover-service-card" id="p2p"><div className="discover-service-top"><span className="discover-service-icon"><Users size={19}/></span><span className="exchange-coming">PREVIEW</span></div><h3>P2P marketplace</h3><p>Peer-to-peer offers, escrow and dispute handling are being prepared. Orders are not enabled yet.</p></article>
+  <article className="discover-service-card" id="binx-alpha"><div className="discover-service-top"><span className="discover-service-icon"><Sparkles size={19}/></span><span className="exchange-coming">PREVIEW</span></div><h3>BinX Alpha</h3><p>A curated discovery space for emerging projects. Listings will be reviewed before publication.</p></article>
+  <article className="discover-service-card" id="red-packet"><div className="discover-service-top"><span className="discover-service-icon"><Gift size={19}/></span><span className="exchange-coming">GIFT PREVIEW</span></div><h3>Pay Red Packet</h3><p>Create a gift preview for a friend. Sending and claiming will be enabled after secure wallet transfers are ready.</p><label style={{display:"block",fontSize:12,color:"var(--muted)",marginTop:12}}>Gift amount (KES)<input value={packetAmount} onChange={e=>{setPacketAmount(e.target.value.replace(/[^0-9.]/g,""));setPacketPreview(false);}} placeholder="e.g. 500" style={fieldStyle}/></label><label style={{display:"block",fontSize:12,color:"var(--muted)",marginTop:10}}>Message<input value={packetNote} onChange={e=>{setPacketNote(e.target.value.slice(0,80));setPacketPreview(false);}} style={fieldStyle}/></label><button type="button" className="outline-action" style={{marginTop:12}} disabled={!Number.isFinite(Number(packetAmount))||Number(packetAmount)<=0} onClick={()=>setPacketPreview(true)}>Preview red packet <Gift size={14}/></button>{packetPreview&&<div style={{padding:14,borderRadius:12,marginTop:12,background:"rgba(230,170,70,.12)",border:"1px solid var(--line)"}}><strong>🎁 BinX Red Packet</strong><p>{packetNote}</p><strong>KES {Number(packetAmount).toLocaleString("en-KE")}</strong><small style={{display:"block",marginTop:6,color:"var(--muted)"}}>Preview only — no funds reserved or sent.</small></div>}</article>
+  <article className="discover-service-card" id="convert"><div className="discover-service-top"><span className="discover-service-icon"><Wallet size={19}/></span><span className="discover-available">AVAILABLE</span></div><h3>Convert</h3><p>Compare indicative currency values before moving funds.</p><Link href="/assets#convert" className="exchange-more-open">Open converter <ArrowUpRight size={13}/></Link></article>
+ </section><section className="discover-bottom-actions"><div><strong>Keep exploring BinX</strong><small>Markets, trading workspace and your assets.</small></div><div><Link href="/markets" className="outline-action">Markets <ArrowUpRight size={14}/></Link><Link href="/assets" className="primary-action">Open assets <ArrowUpRight size={14}/></Link></div></section>
+ </div><ExchangeFooter/></main>;
 }
+const fieldStyle={display:"block",width:"100%",marginTop:6,padding:11,borderRadius:8,border:"1px solid var(--line)",background:"var(--surface)",color:"inherit"};
