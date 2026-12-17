@@ -32,12 +32,12 @@ export async function GET() {
     const cases = await Promise.all((data ?? []).map(async item => {
       const paths = Array.isArray(item.document_object_paths) ? item.document_object_paths : [];
       const documents = await Promise.all(paths.filter((path): path is string => typeof path === "string").map(async path => {
-        const { data: signed } = await actor.service.storage.from("binx-kyc-private").createSignedUrl(path, 60);
+        const { data: signed } = await actor.service.storage.from("binx-kyc-private").createSignedUrl(path, 300);
         return signed?.signedUrl ?? null;
       }));
       let selfieUrl: string | null = null;
       if (item.selfie_object_path) {
-        const { data: signed } = await actor.service.storage.from("binx-kyc-private").createSignedUrl(item.selfie_object_path, 60);
+        const { data: signed } = await actor.service.storage.from("binx-kyc-private").createSignedUrl(item.selfie_object_path, 300);
         selfieUrl = signed?.signedUrl ?? null;
       }
       const identity = await actor.service.auth.admin.getUserById(item.user_id);
