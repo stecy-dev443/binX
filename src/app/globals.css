@@ -459,3 +459,55 @@ html{scroll-behavior:auto}
 .binx-global-sidebar .exchange-sidebar-help{display:flex;flex-direction:column;gap:7px}.binx-global-sidebar .exchange-sidebar-help a{color:#f0b90b;font-size:9px;font-weight:750}
 @media(min-width:721px){.exchange-container{width:min(1180px,calc(100% - 300px));margin-left:260px;margin-right:32px}.exchange-home-layout{display:block}.exchange-home-layout>.exchange-customer-sidebar{display:none}}
 @media(max-width:720px){.binx-global-sidebar{display:none}.exchange-container{width:calc(100% - 28px);margin:0 auto}.exchange-home-layout{display:block}}
+
+
+/* Full BinX customer sidebar */
+.binx-global-sidebar{position:fixed;z-index:40;left:16px;top:108px;bottom:14px;width:236px;max-height:none;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:10px;padding:0 3px 8px 0;scrollbar-width:thin;scrollbar-color:#39434d transparent}
+.binx-global-sidebar .exchange-sidebar-account,.binx-global-sidebar .exchange-sidebar-nav,.binx-global-sidebar .exchange-sidebar-help{background:#141a20;border:1px solid #2b333c;border-radius:10px;padding:13px}
+.binx-global-sidebar .exchange-sidebar-user{display:flex;align-items:center;gap:10px}
+.binx-global-sidebar .exchange-sidebar-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f0b90b;color:#17191d;font-weight:950;font-size:19px;flex:none}
+.binx-global-sidebar .exchange-sidebar-user>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.binx-global-sidebar .exchange-sidebar-user strong{font-size:11px;color:#eef1f3}
+.binx-global-sidebar .exchange-sidebar-user small{font-size:9px;color:#89949f}
+.binx-global-sidebar .exchange-sidebar-signin{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0;padding:10px 8px;border-radius:6px;background:#f0b90b;color:#17191d;font-size:10px;font-weight:850}
+.binx-global-sidebar .exchange-sidebar-verification{padding-top:11px;border-top:1px solid #2c343d;display:flex;flex-direction:column;gap:6px}
+.binx-global-sidebar .exchange-sidebar-verification>span{font-size:9px;color:#89949f}
+.binx-global-sidebar .exchange-sidebar-verification strong{display:flex;align-items:center;gap:6px;font-size:10px;color:#e4c36d}
+.binx-global-sidebar .exchange-sidebar-verification strong i{width:7px;height:7px;border-radius:50%;background:#e0b341;flex:none}
+.binx-global-sidebar .exchange-sidebar-verification small{font-size:8px;color:#7f8a95;line-height:1.5}
+.binx-global-sidebar .exchange-sidebar-nav{display:flex;flex-direction:column;gap:3px}
+.binx-global-sidebar .exchange-sidebar-heading{padding:10px 8px 5px;color:#75818d;font-size:8px;font-weight:850;letter-spacing:1.1px}
+.binx-global-sidebar .exchange-sidebar-nav>a{min-height:34px;display:flex;align-items:center;gap:10px;padding:8px;border-radius:6px;color:#b3bdc6;font-size:10px;transition:background .15s,color .15s}
+.binx-global-sidebar .exchange-sidebar-nav>a svg,.binx-global-sidebar .exchange-sidebar-expand svg{width:15px;height:15px;color:#89949f;flex:none}
+.binx-global-sidebar .exchange-sidebar-nav>a:hover,.binx-global-sidebar .exchange-sidebar-subnav>a:hover{background:#252c34;color:#f0b90b}
+.binx-global-sidebar .exchange-sidebar-nav>a:hover svg,.binx-global-sidebar .exchange-sidebar-subnav>a:hover svg{color:#f0b90b}
+.binx-global-sidebar .exchange-sidebar-expand{width:100%;min-height:35px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border:0;border-radius:6px;background:transparent;color:#b3bdc6;font-size:10px;text-align:left;cursor:pointer}
+.binx-global-sidebar .exchange-sidebar-expand>span{display:flex;align-items:center;gap:10px}
+.binx-global-sidebar .exchange-sidebar-expand:hover{background:#252c34;color:#f0b90b}
+.binx-global-sidebar .exchange-sidebar-expand>svg{width:13px;height:13px;transition:transform .15s}
+.binx-global-sidebar .exchange-sidebar-expand>svg.is-open{transform:rotate(180deg)}
+.binx-global-sidebar .exchange-sidebar-subnav{display:flex;flex-direction:column;gap:2px;padding:2px 0 5px 12px}
+.binx-global-sidebar .exchange-sidebar-subnav>a{min-height:32px;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:5px;color:#9da8b2;font-size:9px}
+.binx-global-sidebar .exchange-sidebar-subnav>a svg{width:13px;height:13px;color:#84909b;flex:none}
+.binx-global-sidebar .exchange-sidebar-subnav>a span{min-width:0;flex:1}
+.binx-global-sidebar .exchange-sidebar-subnav>a em,.ex-mobile-more>a em{font-style:normal;font-size:7px;font-weight:850;letter-spacing:.4px;color:#c9a85b;background:#282419;border:1px solid #514321;border-radius:4px;padding:3px 4px}
+.binx-global-sidebar .exchange-sidebar-help{display:flex;flex-direction:column;gap:8px}
+.binx-global-sidebar .exchange-sidebar-help-title{display:flex;align-items:center;gap:8px}
+.binx-global-sidebar .exchange-sidebar-help-title svg{width:15px;height:15px;color:#f0b90b}
+.binx-global-sidebar .exchange-sidebar-help strong{font-size:10px;color:#eaecef}
+.binx-global-sidebar .exchange-sidebar-help small{font-size:9px;line-height:1.5;color:#89949f}
+.binx-global-sidebar .exchange-sidebar-help a{display:flex;align-items:center;gap:5px;color:#f0b90b;font-size:9px;font-weight:750}
+@media(min-width:721px){.exchange-container{width:min(1120px,calc(100% - 310px));margin-left:278px;margin-right:32px}.exchange-home-layout{display:block}.exchange-home-layout>.exchange-customer-sidebar{display:none}}
+@media(max-width:720px){
+ .binx-global-sidebar{display:none}
+ .exchange-container{width:calc(100% - 28px);margin:0 auto}
+ .ex-mobile-more{position:fixed!important;z-index:1200!important;left:10px;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));display:flex!important;flex-direction:column;gap:2px;max-height:72vh;overflow:auto;padding:10px;border:1px solid #39424c;border-radius:13px;background:#171d23;box-shadow:0 15px 45px #000b}
+ .ex-mobile-more-heading{display:flex;align-items:center;justify-content:space-between;padding:5px 5px 10px;border-bottom:1px solid #303943;margin-bottom:5px}
+ .ex-mobile-more-heading strong{font-size:12px;color:#f0b90b}
+ .ex-mobile-more-heading button{border:0;background:transparent;color:#aeb8c1;font-size:11px;padding:5px}
+ .ex-mobile-more>a{min-height:42px;display:flex;align-items:center;gap:10px;padding:8px;border-radius:7px;color:#d0d6dc}
+ .ex-mobile-more>a>svg{color:#f0b90b;flex:none}
+ .ex-mobile-more>a>span{display:flex;flex:1;flex-direction:column;gap:3px}
+ .ex-mobile-more>a strong{font-size:10px}
+ .ex-mobile-more>a small{font-size:8px;color:#89949f}
+}
