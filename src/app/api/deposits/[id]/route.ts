@@ -20,6 +20,7 @@ export async function GET(_request: NextRequest, context: { params: Promise<{ id
     if (error || !data) return NextResponse.json({ error: "Deposit not found." }, { status: 404 });
     return NextResponse.json({
       id: data.id,
+      depositIntentId: data.id,
       status: data.status,
       amountMinor: String(data.requested_amount_minor),
       currency: data.requested_currency,
