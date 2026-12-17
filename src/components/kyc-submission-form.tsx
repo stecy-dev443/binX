@@ -52,6 +52,7 @@ export function KycSubmissionForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     if (!identityDocument || !selfie) {
       setMessage("Choose your identity document and a clear selfie before submitting.");
       return;
@@ -72,8 +73,7 @@ export function KycSubmissionForm() {
       setMessage("Your identity documents were submitted securely.");
       setIdentityDocument(null);
       setSelfie(null);
-      const form = event.currentTarget;
-      form.reset();
+      formElement.reset();
       setFullLegalName("");
       setDateOfBirth("");
       await loadStatus();
@@ -87,7 +87,7 @@ export function KycSubmissionForm() {
 
   return <section className="kyc-customer-workspace" aria-labelledby="kyc-customer-title">
     <div className="kyc-customer-heading">
-      <div><span className="customer-eyebrow">ACCOUNT VERIFICATION</span><h2 id="kyc-customer-title">Identity verification</h2><p>Submit a Kenyan National ID or passport and a selfie. Your documents are stored privately and reviewed by BinX compliance staff.</p></div>
+      <div><span className="customer-eyebrow">ACCOUNT VERIFICATION</span><h2 id="kyc-customer-title">Identity verification</h2><p>Submit a Kenyan National ID or passport and a selfie. Your documents are stored privately and reviewed by BinX compliance staff. You can skip this for now, but withdrawals and other restricted actions require approval.</p></div>
       <span className="kyc-customer-icon"><ShieldCheck size={22}/></span>
     </div>
     {loading ? <div className="kyc-customer-state">Loading your verification status…</div>
@@ -108,7 +108,7 @@ export function KycSubmissionForm() {
           <label>Issuing country<input required minLength={2} maxLength={2} value={issuingCountry} onChange={e=>setIssuingCountry(e.target.value.toUpperCase())} placeholder="KE"/></label>
         </div>
         <div className="kyc-upload-grid">
-          <label className="kyc-upload"><UploadCloud size={19}/><strong>Identity document</strong><span>JPG, PNG, WebP or PDF · Max 10 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setIdentityDocument(e.target.files?.[0] ?? null)}/><small>{identityDocument?.name ?? "Choose ID or passport file"}</small></label>
+          <label className="kyc-upload"><UploadCloud size={19}/><strong>Identity document</strong><span>JPG, PNG, WebP or PDF · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setIdentityDocument(e.target.files?.[0] ?? null)}/><small>{identityDocument?.name ?? "Choose ID or passport file"}</small></label>
           <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 10 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
         </div>
         <p className="kyc-privacy-note">Your files are private and visible only to authorized verification reviewers. Never send identity documents through chat or email.</p>
