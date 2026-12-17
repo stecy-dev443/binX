@@ -46,7 +46,6 @@ export default async function OwnerControlPage() {
             <div><strong style={{fontSize:12}}>{event.action}</strong><div style={{fontSize:10,color:"#8e98a3",marginTop:4}}>{event.target_type} · {event.target_id ?? "—"}</div></div>
             <time style={{fontSize:10,color:"#8e98a3"}}>{new Date(event.created_at).toLocaleString()}</time>
           </article>)}
-        }
       </div>
     </section>
   </main>;
