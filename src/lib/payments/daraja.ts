@@ -128,7 +128,7 @@ type StkPushResponse = {
 };
 
 function safeProviderDescription(value: string | undefined): string {
-  return (value ?? "").replace(/[\\r\\n\\t]+/g, " ").replace(/\\s{2,}/g, " ").trim().slice(0, 180);
+  return (value ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 180);
 }
 
 export async function initiateStkPush(input: {
