@@ -26,18 +26,13 @@ export function TradingChart({ symbol }: { symbol: string }) {
   hasPayload.current = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
 
   useEffect(() => {
-    let active = true;
-    let inFlight = false;
-    let currentController: AbortController | null = null;
+    let mounted = true;
+    const controller = new AbortController();
     if (!hasPayload.current) setLoading(true);
     else setRefreshing(true);
     setError("");
 
-    const load = async () => {
-      if (inFlight) return;
-      inFlight = true;
-      const controller = new AbortController();
-      currentController = controller;
+    async function loadHistory() {
       try {
         const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, {
           cache: "no-store",
@@ -52,26 +47,105 @@ export function TradingChart({ symbol }: { symbol: string }) {
           (i === 0 || c.time > all[i - 1].time)
         );
         if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
-        if (active) { setPayload(result); hasPayload.current = true; setError(""); }
+        if (mounted) { setPayload(result); hasPayload.current = true; setError(""); }
       } catch (cause) {
-        if (active && !(cause instanceof DOMException && cause.name === "AbortError")) {
+        if (mounted && !(cause instanceof DOMException && cause.name === "AbortError")) {
           if (!hasPayload.current) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
-          else setError("Refresh delayed — showing the last verified candles.");
+          else setError("Live stream reconnecting — showing the last verified candles.");
         }
       } finally {
-        inFlight = false;
-        if (active) { setLoading(false); setRefreshing(false); }
+        if (mounted) { setLoading(false); setRefreshing(false); }
+      }
+    }
+
+    void loadHistory();
+    return () => { mounted = false; controller.abort(); };
+  }, [symbol, interval, refreshNonce]);
+
+  useEffect(() => {
+    if (!payload || payload.symbol !== symbol || payload.interval !== interval) return;
+    let mounted = true;
+    let socket: WebSocket | null = null;
+    let reconnectTimer: number | undefined;
+    let fallbackTimer: number | undefined;
+    let reconnectDelay = 2000;
+    let streamConnected = false;
+
+    const applyLiveCandle = (message: { k?: { t: number; o: string; h: string; l: string; c: string; v: string } }) => {
+      const k = message.k;
+      if (!k || !mounted) return;
+      const candle: Candle = {
+        time: k.t,
+        open: Number(k.o),
+        high: Number(k.h),
+        low: Number(k.l),
+        close: Number(k.c),
+        volume: Number(k.v)
+      };
+      if (![candle.time,candle.open,candle.high,candle.low,candle.close,candle.volume].every(Number.isFinite) ||
+          candle.open <= 0 || candle.low > Math.min(candle.open,candle.close) ||
+          candle.high < Math.max(candle.open,candle.close) || candle.volume < 0) return;
+
+      setPayload(previous => {
+        if (!previous || previous.symbol !== symbol || previous.interval !== interval) return previous;
+        const next = [...previous.candles];
+        const last = next[next.length - 1];
+        if (last && last.time === candle.time) next[next.length - 1] = candle;
+        else if (!last || candle.time > last.time) next.push(candle);
+        else return previous;
+        return { ...previous, candles: next.slice(-200), fetchedAt: new Date().toISOString(), source: "Binance live WebSocket" };
+      });
+      setError("");
+    };
+
+    const connect = () => {
+      if (!mounted) return;
+      try {
+        socket = new WebSocket(`wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@kline_${interval}`);
+        socket.onopen = () => {
+          streamConnected = true;
+          reconnectDelay = 2000;
+          if (fallbackTimer !== undefined) { window.clearInterval(fallbackTimer); fallbackTimer = undefined; }
+          setError("");
+        };
+        socket.onmessage = event => {
+          try { applyLiveCandle(JSON.parse(String(event.data))); } catch { /* ignore malformed stream frames */ }
+        };
+        socket.onerror = () => socket?.close();
+        socket.onclose = () => {
+          streamConnected = false;
+          if (!mounted) return;
+          setError("Live feed reconnecting — retaining the last verified price.");
+          if (fallbackTimer === undefined) {
+            fallbackTimer = window.setInterval(async () => {
+              try {
+                const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, { cache: "no-store" });
+                if (!response.ok) return;
+                const result = await response.json() as ChartPayload;
+                if (mounted && Array.isArray(result.candles)) {
+                  setPayload(previous => previous ? { ...result, candles: result.candles } : result);
+                }
+              } catch { /* keep last verified candles visible */ }
+            }, 10000);
+          }
+          reconnectTimer = window.setTimeout(() => {
+            reconnectDelay = Math.min(reconnectDelay * 1.7, 15000);
+            connect();
+          }, reconnectDelay);
+        };
+      } catch {
+        reconnectTimer = window.setTimeout(connect, reconnectDelay);
       }
     };
 
-    void load();
-    const timer = window.setInterval(() => void load(), 10_000);
+    connect();
     return () => {
-      active = false;
-      currentController?.abort();
-      window.clearInterval(timer);
+      mounted = false;
+      if (reconnectTimer !== undefined) window.clearTimeout(reconnectTimer);
+      if (fallbackTimer !== undefined) window.clearInterval(fallbackTimer);
+      socket?.close();
     };
-  }, [symbol, interval, refreshNonce]);
+  }, [symbol, interval, Boolean(payload && payload.symbol === symbol && payload.interval === interval)]);
 
   const visiblePayload = payload?.symbol === symbol && payload.interval === interval ? payload : null;
   const candles = visiblePayload?.candles ?? [];
