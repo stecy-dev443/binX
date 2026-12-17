@@ -32,6 +32,11 @@ begin
   if coalesce(auth.role(), '') <> 'service_role' then
     raise exception 'service role required';
   end if;
+  if p_user_id is null or nullif(btrim(p_full_legal_name), '') is null
+     or p_date_of_birth is null or p_consented_at is null
+     or p_consent_version <> 'binx-kyc-consent-v1' then
+    raise exception 'invalid KYC submission';
+  end if;
   select id into existing_id
   from public.kyc_cases
   where user_id = p_user_id and status = 'needs_more_info'
@@ -116,7 +121,7 @@ begin
 
   insert into public.audit_events(actor_id, action, target_type, target_id, details)
   values (p_reviewer_id, 'kyc.' || p_decision, 'kyc_case', p_case_id::text,
-    jsonb_build_object('reason', nullif(btrim(p_reason), '')));
+    pg_catalog.jsonb_build_object('reason', nullif(btrim(p_reason), '')));
 
   return query select p_case_id, saved_status;
 end;
