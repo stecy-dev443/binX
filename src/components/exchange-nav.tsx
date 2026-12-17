@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
+import { SignOutButton } from "@/components/sign-out-button";
 import {
   ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, ArrowUpRight,
   Bell, BookOpen, CandlestickChart, CircleHelp, Compass,
@@ -46,7 +47,7 @@ export function ExchangeNav() {
         <Link href="/" className="ex-brand-word">bin<span>X</span></Link>
       </div>
       <nav className="ex-primary-nav" aria-label="Primary navigation"><Link href="/markets"><Compass size={15}/> Markets</Link><Link href="/trade"><CandlestickChart size={15}/> Trade</Link><Link href="/assets"><Wallet size={15}/> Assets</Link><Link href="/discover">Products</Link><Link href="/discover">Learn</Link></nav>
-      <div className="ex-header-actions"><Link href="/auth" className="ex-login">Log in</Link><Link href="/auth" className="ex-register">Register</Link><Link href="/dashboard" className="ex-icon-link" aria-label="Account"><UserRound size={18}/></Link></div>
+      <div className="ex-header-actions">{accountEmail ? <><Link href="/dashboard" className="ex-login ex-account-link"><UserRound size={16}/> My account</Link><span className="ex-account-email">{accountEmail}</span><SignOutButton /></> : <><Link href="/auth?mode=signin" className="ex-login">Log in</Link><Link href="/auth" className="ex-register">Register</Link></>}</div>
     </div></header>
 
     {drawerOpen && <div className="binx-drawer-layer">
@@ -55,7 +56,7 @@ export function ExchangeNav() {
         <div className="binx-drawer-header"><div className="binx-drawer-brand"><span className="binx-drawer-mark">B</span><div><strong>BinX account</strong><small>Your customer workspace</small></div></div><button type="button" className="binx-drawer-close" aria-label="Close sidebar" onClick={closeDrawer}><X size={19}/></button></div>
         <section className="exchange-sidebar-account">
           <div className="exchange-sidebar-user"><span className="exchange-sidebar-avatar"><UserRound size={19}/></span><div><strong>{accountEmail ? "Your profile" : "Customer profile"}</strong><small>{accountEmail ?? "Guest preview · Not signed in"}</small></div></div>
-          <Link href={accountEmail ? "/dashboard" : "/auth"} className="exchange-sidebar-signin" onClick={closeDrawer}>{accountEmail ? "Open account dashboard" : "Log in / Create account"} <ArrowUpRight size={12}/></Link>
+          <Link href={accountEmail ? "/dashboard" : "/auth?mode=signin"} className="exchange-sidebar-signin" onClick={closeDrawer}>{accountEmail ? "Open account dashboard" : "Log in / Create account"} <ArrowUpRight size={12}/></Link>{accountEmail && <div className="exchange-sidebar-signout"><SignOutButton /></div>}
           <div className="exchange-sidebar-verification"><span>{accountEmail ? "Verify your account" : "Verification status"}</span><strong><i/> {accountEmail ? "Verification not started" : "Sign-in required"}</strong><small>{accountEmail ? "Complete identity checks to prepare your account for future services." : "Your identity verification status will appear here after you sign in."}</small>{accountEmail && <Link href="/dashboard#verification" onClick={closeDrawer}>Start verification <ArrowUpRight size={12}/></Link>}</div>
         </section>
         <div className="binx-drawer-section">
