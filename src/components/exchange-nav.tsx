@@ -67,27 +67,48 @@ export function ExchangeNav() {
           <Link href="/auth" className="exchange-sidebar-signin" onClick={closeDrawer}>Log in / Create account <ArrowUpRight size={12}/></Link>
           <div className="exchange-sidebar-verification"><span>Verification status</span><strong><i/> Sign-in required</strong><small>Your personal identity and KYC verification status will appear here after you sign in.</small></div>
         </section>
-        <nav className="exchange-sidebar-nav">
-          <span className="exchange-sidebar-heading">YOUR ACCOUNT</span>
-          <NavLink href="/dashboard" onClick={closeDrawer}><UserRound/> Profile & account</NavLink>
-          <NavLink href="/dashboard#verification" onClick={closeDrawer}><ShieldCheck/> Identity verification</NavLink>
-          <NavLink href="/dashboard#settings" onClick={closeDrawer}><Settings/> Account settings</NavLink>
-          <span className="exchange-sidebar-heading">TRADE & MARKETS</span>
-          <NavLink href="/markets" onClick={closeDrawer}><Compass/> Markets</NavLink>
-          <NavLink href="/trade" onClick={closeDrawer}><CandlestickChart/> Spot trading</NavLink>
-          <NavLink href="/trade#orders" onClick={closeDrawer}><History/> Open orders & history</NavLink>
-          <span className="exchange-sidebar-heading">WALLET & FINANCE</span>
-          <NavLink href="/assets" onClick={closeDrawer}><Wallet/> Assets overview</NavLink>
-          <NavLink href="/assets#deposit" onClick={closeDrawer}><ArrowDownToLine/> Deposit</NavLink>
-          <NavLink href="/assets#withdraw" onClick={closeDrawer}><ArrowUpFromLine/> Withdraw</NavLink>
-          <NavLink href="/assets#convert" onClick={closeDrawer}><ArrowLeftRight/> Convert</NavLink>
-          <NavLink href="/assets#history" onClick={closeDrawer}><ChartNoAxesCombined/> Transaction history</NavLink>
-          <span className="exchange-sidebar-heading">PROMOTIONS & SERVICES</span>
-          <button type="button" className="exchange-sidebar-expand" onClick={() => setServicesOpen(v => !v)} aria-expanded={servicesOpen}><span><Gift/> Promotions & rewards</span><ChevronDown className={servicesOpen ? "is-open" : ""}/></button>
-          {servicesOpen && <div className="exchange-sidebar-subnav">{serviceLinks.map(item => { const Icon = item.icon; return <NavLink href={item.href} key={item.title} onClick={closeDrawer}><Icon/><span>{item.title}</span>{item.soon && <em>SOON</em>}</NavLink>; })}</div>}
-          <button type="button" className="exchange-sidebar-expand" onClick={() => setExtrasOpen(v => !v)} aria-expanded={extrasOpen}><span><Package/> More customer tools</span><ChevronDown className={extrasOpen ? "is-open" : ""}/></button>
-          {extrasOpen && <div className="exchange-sidebar-subnav">{extraLinks.map(item => { const Icon = item.icon; return <NavLink href={item.href} key={item.title} onClick={closeDrawer}><Icon/><span>{item.title}</span></NavLink>; })}</div>}
-        </nav>
+        <div className="binx-drawer-section">
+          <div className="binx-drawer-section-title"><UserRound/><span>PERSONAL ACCOUNT</span></div>
+          <div className="binx-drawer-tiles">
+            <NavLink href="/dashboard" onClick={closeDrawer}><UserRound/><strong>Profile & account</strong></NavLink>
+            <NavLink href="/dashboard#verification" onClick={closeDrawer}><ShieldCheck/><strong>Identity verification</strong></NavLink>
+            <NavLink href="/dashboard#settings" onClick={closeDrawer}><Settings/><strong>Account settings</strong></NavLink>
+          </div>
+        </div>
+        <div className="binx-drawer-section">
+          <div className="binx-drawer-section-title"><CandlestickChart/><span>MARKETS & TRADING</span></div>
+          <div className="binx-drawer-tiles">
+            <NavLink href="/markets" onClick={closeDrawer}><Compass/><strong>Markets</strong></NavLink>
+            <NavLink href="/trade" onClick={closeDrawer}><CandlestickChart/><strong>Spot trading</strong></NavLink>
+            <NavLink href="/trade#orders" onClick={closeDrawer}><History/><strong>Open orders</strong></NavLink>
+            <NavLink href="/trade#orders" onClick={closeDrawer}><ChartNoAxesCombined/><strong>Order & trade history</strong></NavLink>
+            <NavLink href="/markets#favorites" onClick={closeDrawer}><Sparkles/><strong>Favorite pairs</strong></NavLink>
+            <NavLink href="/markets#alerts" onClick={closeDrawer}><Bell/><strong>Price alerts</strong></NavLink>
+          </div>
+        </div>
+        <div className="binx-drawer-section">
+          <div className="binx-drawer-section-title"><Wallet/><span>ASSETS & FINANCE</span></div>
+          <div className="binx-drawer-tiles">
+            <NavLink href="/assets" onClick={closeDrawer}><Wallet/><strong>Assets overview</strong></NavLink>
+            <NavLink href="/assets#deposit" onClick={closeDrawer}><ArrowDownToLine/><strong>Deposit</strong></NavLink>
+            <NavLink href="/assets#withdraw" onClick={closeDrawer}><ArrowUpFromLine/><strong>Withdraw</strong></NavLink>
+            <NavLink href="/assets#convert" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
+            <NavLink href="/assets#history" onClick={closeDrawer}><History/><strong>Transaction history</strong></NavLink>
+          </div>
+        </div>
+        <div className="binx-drawer-section">
+          <div className="binx-drawer-section-title"><Gift/><span>PROMOTIONS & REWARDS</span></div>
+          <div className="binx-drawer-tiles">
+            {serviceLinks.map(item => { const Icon = item.icon; return <NavLink href={item.href} key={item.title} onClick={closeDrawer}><Icon/><strong>{item.title}</strong>{item.soon && <em>SOON</em>}</NavLink>; })}
+          </div>
+        </div>
+        <div className="binx-drawer-section">
+          <div className="binx-drawer-section-title"><ShieldCheck/><span>SECURITY & CUSTOMER CARE</span></div>
+          <div className="binx-drawer-tiles">
+            <NavLink href="/dashboard#security" onClick={closeDrawer}><LockKeyhole/><strong>Security centre</strong></NavLink>
+            <NavLink href="/discover#support" onClick={closeDrawer}><CircleHelp/><strong>Help & support</strong></NavLink>
+          </div>
+        </div>
         <section className="exchange-sidebar-help"><div className="exchange-sidebar-help-title"><LockKeyhole/><strong>Security & support</strong></div><small>Find help and manage your account protection options.</small><Link href="/dashboard#security" onClick={closeDrawer}>Security centre <ArrowUpRight size={12}/></Link><Link href="/discover#support" onClick={closeDrawer}>Help & support <ArrowUpRight size={12}/></Link></section>
         <div className="binx-drawer-footer">BinX development preview · Customer features shown as available</div>
       </aside>
