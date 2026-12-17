@@ -35,7 +35,7 @@ export default function AuthPage() {
             : ["admin", "finance_admin"].includes(profile.role) ? "/admin"
             : "/dashboard"
           : "/dashboard";
-        router.replace(destination);
+        router.replace(destination === "/dashboard" ? "/" : destination);
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
@@ -44,7 +44,7 @@ export default function AuthPage() {
           options: { emailRedirectTo: window.location.origin + "/auth/callback" }
         });
         if (error) throw error;
-        setMessage(data.session ? "Your account is ready. Opening BinX…" : "Check your email to verify your account, then sign in.");
+        if (data.session) { router.replace("/"); router.refresh(); } else { setMessage("Check your email to verify your account. Once verified, you can sign in and stay signed in across BinX."); }
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "We couldn't complete that request. Please try again.");
