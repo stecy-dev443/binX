@@ -38,7 +38,7 @@ export function DepositForm(){
    const response=await fetch("/api/deposits/"+state.intentId,{cache:"no-store"});
    const data=await response.json();
    if(!response.ok)throw new Error(data.error??"Could not retrieve payment status.");
-   if(data.status==="posted"||data.status==="succeeded"||data.status==="completed"){
+   if(data.status==="reconciled"||data.status==="confirmed"){
     setState({kind:"success",intentId:state.intentId,message:"Payment verified and posted to your BinX wallet."});
    }else if(data.status==="failed"||data.status==="cancelled"||data.status==="expired"){
     setState({kind:"failed",intentId:state.intentId,message:data.failureReason??"The payment was not completed. Your wallet was not credited."});
