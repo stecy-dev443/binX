@@ -14,7 +14,7 @@ export default async function AdminPage() {
   try { admin = createSupabaseAdminClient(); } catch {
     return <main className="shell" style={{paddingTop:50}}><div className="notice">Administrator database service is not configured.</div></main>;
   }
-  const { data: profile } = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+  const { data: profile } = await admin.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
   if (!profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
 
   const { data: assurance } = await session.auth.mfa.getAuthenticatorAssuranceLevel();
