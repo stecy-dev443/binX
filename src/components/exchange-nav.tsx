@@ -5,13 +5,13 @@ import { useState } from "react";
 import { ArrowUpRight, CandlestickChart, ChevronDown, Compass, LayoutDashboard, Wallet } from "lucide-react";
 
 const moreLinks = [
-  { title: "Promotions", description: "Campaigns and rewards", href: "/#promotions" },
-  { title: "P2P marketplace", description: "Peer-to-peer trading · Coming soon", href: "/#more-products" },
-  { title: "Learn & Earn", description: "Guides and learning rewards · Coming soon", href: "/#more-products" },
-  { title: "BinX Alpha", description: "Discover new projects · Coming soon", href: "/#more-products" },
+  { title: "Promotions", description: "Campaigns and rewards", href: "/markets" },
+  { title: "P2P marketplace", description: "Peer-to-peer trading · Coming soon", href: "/markets" },
+  { title: "Learn & Earn", description: "Guides and learning rewards · Coming soon", href: "/markets" },
+  { title: "BinX Alpha", description: "Discover new projects · Coming soon", href: "/markets" },
   { title: "Convert", description: "Currency tools and reference rates", href: "/assets" },
-  { title: "Word of the Day", description: "Build your crypto knowledge · Coming soon", href: "/#more-products" },
-  { title: "Pay Red Packet", description: "Digital gifting · Coming soon", href: "/#more-products" }
+  { title: "Word of the Day", description: "Build your crypto knowledge · Coming soon", href: "/markets" },
+  { title: "Pay Red Packet", description: "Digital gifting · Coming soon", href: "/markets" }
 ];
 
 export function ExchangeNav() {
@@ -26,5 +26,5 @@ export function ExchangeNav() {
 }
 
 export function ExchangeFooter() {
-  return <footer className="ex-footer"><div className="ex-footer-inner"><div><Link href="/" className="ex-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link><p>Digital finance, with clarity.</p></div><div className="ex-footer-links"><Link href="/markets">Markets</Link><Link href="/trade">Spot trading</Link><Link href="/assets">Wallet</Link><Link href="/auth">Account</Link><Link href="/#security">Security</Link><Link href="/#promotions">Promotions</Link></div><div className="ex-footer-bottom"><span>© {new Date().getFullYear()} BinX</span><span>Development preview · Not an offer to trade or hold digital assets</span></div></div></footer>;
+  return <footer className="ex-footer"><div className="ex-footer-inner"><div><Link href="/" className="ex-brand"><span className="ex-brand-mark">B</span><span>bin<span>X</span></span></Link><p>Digital finance, with clarity.</p></div><div className="ex-footer-links"><Link href="/markets">Markets</Link><Link href="/trade">Spot trading</Link><Link href="/assets">Wallet</Link><Link href="/auth">Account</Link><Link href="/markets">Security</Link><Link href="/markets">Promotions</Link></div><div className="ex-footer-bottom"><span>© {new Date().getFullYear()} BinX</span><span>Development preview · Not an offer to trade or hold digital assets</span></div></div></footer>;
 }
