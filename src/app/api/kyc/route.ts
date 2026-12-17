@@ -70,13 +70,15 @@ export async function POST(request: NextRequest) {
       fullLegalName: z.string().trim().min(2).max(120),
       dateOfBirth: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       documentType: z.enum(documentTypes),
-      issuingCountry: z.string().regex(/^[A-Z]{2}$/)
+      issuingCountry: z.string().regex(/^[A-Z]{2}$/),
+      consent: z.literal("true")
     });
     const parsed = schema.safeParse({
       fullLegalName: form.get("fullLegalName"),
       dateOfBirth: form.get("dateOfBirth"),
       documentType: form.get("documentType"),
-      issuingCountry: form.get("issuingCountry")
+      issuingCountry: form.get("issuingCountry"),
+      consent: form.get("consent")
     });
     if (!parsed.success) return NextResponse.json({ error: "Enter your legal name, date of birth, document type and issuing country." }, { status: 400 });
     if (!isAdult(parsed.data.dateOfBirth)) return NextResponse.json({ error: "You must be at least 18 and enter a valid date of birth." }, { status: 400 });
@@ -127,7 +129,9 @@ export async function POST(request: NextRequest) {
       p_identity_document_type: parsed.data.documentType,
       p_issuing_country: parsed.data.issuingCountry,
       p_document_paths: [documentPath],
-      p_selfie_path: selfiePath
+      p_selfie_path: selfiePath,
+      p_consented_at: new Date().toISOString(),
+      p_consent_version: "binx-kyc-consent-v1"
     });
     if (saveError || !saved?.[0]) throw saveError ?? new Error("KYC case was not saved.");
 
