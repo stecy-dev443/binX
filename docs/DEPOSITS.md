@@ -33,3 +33,13 @@ No further migration needs to be pasted into SQL Editor for this set.
 - No sandbox payment has been executed yet.
 - No production payment is enabled.
 - Card deposits are not connected to an acquiring provider. The customer interface must not collect card details until an approved PCI-compliant provider-hosted flow is implemented.
+
+
+## Additional payment methods and merchant presentation
+
+- The customer deposit screen now presents M-Pesa, Airtel Money and card as distinct payment choices.
+- M-Pesa is wired to the existing authenticated Daraja STK Push route. The customer reviews the KES amount and phone number, then explicitly requests the phone prompt. The customer approves on the handset. BinX checks the provider status and only reports success when the ledger workflow reaches `reconciled`.
+- The STK request uses the transaction description `BinX Deposit` and a BinX deposit reference. The merchant/payee name displayed by the handset is controlled by the registered Daraja shortcode/business profile at Safaricom; application code cannot override that registered merchant identity. The shortcode must be registered to the intended BinX legal/business name before production.
+- Airtel Money is displayed but is not live. It requires an approved Airtel Money merchant/collection account, the applicable Airtel Africa API product and credentials, a callback/verification implementation, and an audited ledger posting path. Do not display it as available until those are supplied and sandbox tests pass.
+- Card UI is prepared as a secure provider-hosted checkout / contactless-ready experience, but no card acquiring integration exists yet. Online card acceptance requires an acquiring/payment provider account and hosted checkout or tokenized SDK. The physical “tap card on a mall terminal” flow additionally requires a certified POS terminal and merchant acquiring agreement; a normal website cannot turn a phone/browser into a certified card-present POS terminal. BinX must never collect raw PAN/CVV in its own form.
+- No live card or Airtel transaction can be successfully processed until those external provider accounts, credentials, callback URLs and compliance approvals are completed. UI selection is not evidence of payment availability.
