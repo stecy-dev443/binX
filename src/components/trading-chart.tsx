@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Activity, AlertCircle, RefreshCw } from "lucide-react";
 
 type Candle = { time: number; open: number; high: number; low: number; close: number; volume: number };
@@ -22,12 +22,14 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [error, setError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const hasPayload = useRef(false);
+  hasPayload.current = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
 
   useEffect(() => {
     let active = true;
     let inFlight = false;
     let currentController: AbortController | null = null;
-    if (!payload) setLoading(true);
+    if (!hasPayload.current) setLoading(true);
     else setRefreshing(true);
     setError("");
 
@@ -50,10 +52,10 @@ export function TradingChart({ symbol }: { symbol: string }) {
           (i === 0 || c.time > all[i - 1].time)
         );
         if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
-        if (active) { setPayload(result); setError(""); }
+        if (active) { setPayload(result); hasPayload.current = true; setError(""); }
       } catch (cause) {
         if (active && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          if (!payload) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
+          if (!hasPayload.current) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
           else setError("Refresh delayed — showing the last verified candles.");
         }
       } finally {
@@ -71,7 +73,8 @@ export function TradingChart({ symbol }: { symbol: string }) {
     };
   }, [symbol, interval, refreshNonce]);
 
-  const candles = payload?.candles ?? [];
+  const visiblePayload = payload?.symbol === symbol && payload.interval === interval ? payload : null;
+  const candles = visiblePayload?.candles ?? [];
   const geometry = useMemo(() => {
     if (candles.length < 2) return null;
     const left = 12, top = 16, width = 900, height = 300;
@@ -100,7 +103,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
     <div className="bx-chart-legend">
       <span>{symbol.replace("USDT", "")}/USDT</span>
       {active && <><strong className={active.close >= active.open ? "chart-positive" : "chart-negative"}>{price(active.close)}</strong><small>O {price(active.open)} · H {price(active.high)} · L {price(active.low)} · C {price(active.close)}</small></>}
-      <span className="bx-chart-source"><i/> {payload?.source ?? "Binance public candles"}</span>
+      <span className="bx-chart-source"><i/> {visiblePayload?.source ?? "Binance public candles"}</span>
     </div>
     <div className="bx-chart-stage">
       {geometry && !loading ? <svg className="bx-market-svg" viewBox="0 0 1000 370" role="img" aria-label={`${symbol} ${interval} market chart`} onPointerMove={event => { const rect = event.currentTarget.getBoundingClientRect(); setPointerX(Math.max(0, Math.min(900, (event.clientX - rect.left) / rect.width * 1000 - 12))); }} onPointerLeave={() => setPointerX(null)}>
@@ -111,6 +114,6 @@ export function TradingChart({ symbol }: { symbol: string }) {
         <text x="12" y="350" className="chart-axis">{new Date(candles[0].time).toLocaleString()}</text><text x="930" y="350" textAnchor="end" className="chart-axis">{new Date(candles[candles.length-1].time).toLocaleString()}</text>
       </svg> : <div className="bx-chart-state">{loading ? <><RefreshCw size={18} className="chart-spin"/><strong>Loading verified market candles…</strong></> : <><AlertCircle size={20}/><strong>{error || "Chart data unavailable"}</strong><span>No sample or fabricated candles are displayed.</span><button type="button" className="outline-action" onClick={() => setRefreshNonce(v => v + 1)}>Try again</button></>}</div>}
     </div>
-    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Connecting" : error ? "Last verified data" : "Auto-refresh active"}</span><span>{payload ? "Updated " + new Date(payload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>Refreshes every 10 seconds · Public market data</span></div>
+    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Connecting" : error ? "Last verified data" : "Auto-refresh active"}</span><span>{visiblePayload ? "Updated " + new Date(visiblePayload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>Refreshes every 10 seconds · Public market data</span></div>
   </section>;
 }
