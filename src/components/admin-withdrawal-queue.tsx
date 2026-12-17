@@ -23,8 +23,8 @@ export function AdminWithdrawalQueue({ initialItems }: { initialItems: Withdrawa
   const [message, setMessage] = useState("");
 
   async function review(item: WithdrawalQueueItem, decision: "approve" | "reject" | "cancel") {
-    if (decision === "reject" && !reason[item.id]?.trim()) {
-      setMessage("Enter a reason before rejecting a withdrawal.");
+    if (decision !== "approve" && !reason[item.id]?.trim()) {
+      setMessage("Enter a reason before rejecting or cancelling a withdrawal.");
       return;
     }
     setBusyId(item.id);
@@ -55,10 +55,13 @@ export function AdminWithdrawalQueue({ initialItems }: { initialItems: Withdrawa
         <div style={{textAlign:"right"}}><strong style={{fontSize:22}}>{item.currency_code} {formatMinorUnits(BigInt(item.amount_minor),item.minor_unit)}</strong><p>Fee: {formatMinorUnits(BigInt(item.fee_minor),item.minor_unit)} {item.currency_code}</p><p>{new Date(item.created_at).toLocaleString()}</p></div>
       </div>
       {(item.status === "reserved" || item.status === "approved") && <div style={{display:"grid",gap:10,marginTop:12}}>
-        <textarea value={reason[item.id] ?? ""} onChange={e=>setReason(current=>({...current,[item.id]:e.target.value}))} placeholder="Review note (required for rejection)" rows={2} style={{background:"#090a0b",border:"1px solid #34393d",borderRadius:8,padding:12,color:"#f4f5f2",resize:"vertical"}}/>
+        <textarea value={reason[item.id] ?? ""} onChange={e=>setReason(current=>({...current,[item.id]:e.target.value}))} placeholder="Review note (required for rejection or cancellation)" rows={2} style={{background:"#090a0b",border:"1px solid #34393d",borderRadius:8,padding:12,color:"#f4f5f2",resize:"vertical"}}/>
         <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-          <button className="btn btn-primary" type="button" disabled={busyId===item.id} onClick={()=>review(item,"approve")}>{busyId===item.id?"Processing…":"Approve request"}</button>
-          <button className="btn btn-ghost" type="button" disabled={busyId===item.id} onClick={()=>review(item,"reject")}>Reject and release funds</button>
+          {item.status === "reserved" && <>
+            <button className="btn btn-primary" type="button" disabled={busyId===item.id} onClick={()=>review(item,"approve")}>{busyId===item.id?"Processing…":"Approve request"}</button>
+            <button className="btn btn-ghost" type="button" disabled={busyId===item.id} onClick={()=>review(item,"reject")}>Reject and release funds</button>
+          </>}
+          <button className="btn btn-ghost" type="button" disabled={busyId===item.id} onClick={()=>review(item,"cancel")}>Cancel withdrawal</button>
         </div>
       </div>}
       {item.status === "processing" && <p className="muted" style={{fontSize:11}}>Payout processing has started. Cancellation is disabled to avoid conflicting with an external payment.</p>}
