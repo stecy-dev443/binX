@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: existing } = await actor.service.from("staff_invitations")
-      .select("id,status,auth_user_id").ilike("email", email).maybeSingle();
+      .select("id,status,auth_user_id,role").ilike("email", email).maybeSingle();
     if (existing && (existing.status !== "invited" || existing.auth_user_id)) {
       return NextResponse.json({ error: "This email already has an accepted, linked or closed staff invitation." }, { status: 409 });
     }
