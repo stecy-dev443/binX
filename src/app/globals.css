@@ -277,3 +277,18 @@ button,input,select{font:inherit}
 .order-tabs button:disabled{opacity:.48;cursor:not-allowed}
 @media(max-width:720px){.bx-chart-toolbar{align-items:flex-start;flex-direction:column;padding:9px 10px;gap:7px}.bx-chart-legend{gap:8px;padding:8px 10px}.bx-chart-source{margin-left:0}.bx-market-svg{min-height:235px}.bx-chart-stage{min-height:235px}.bx-chart-footer{justify-content:flex-start;gap:7px 14px}.terminal-panel-head{padding:0 10px}.terminal-tabs{gap:9px}.terminal-tabs button{padding:0 3px}}
 @media(max-width:390px){.bx-chart-intervals button,.bx-chart-modes button{min-width:31px;padding:0 6px}.bx-chart-legend small{width:100%}.bx-market-svg{min-height:220px}}
+
+
+/* Accessible exchange More navigation */
+.ex-more-wrap{position:relative;height:100%;display:flex;align-items:center}
+.ex-more-trigger{height:100%;display:flex;align-items:center;gap:6px;border:0;border-bottom:2px solid transparent;background:transparent;color:#c4c9d0;font-size:13px;cursor:pointer}
+.ex-more-trigger:hover,.ex-more-trigger[aria-expanded="true"]{color:#f0b90b;border-color:#f0b90b}
+.ex-more-menu{position:absolute;top:calc(100% - 1px);right:-20px;width:260px;padding:7px;background:#171d23;border:1px solid #343d47;border-radius:8px;box-shadow:0 18px 50px #0009;z-index:50}
+.ex-more-menu a,.ex-mobile-more a{display:flex;flex-direction:column;gap:4px;padding:11px 12px;border-radius:5px}
+.ex-more-menu a:hover,.ex-mobile-more a:hover{background:#242b33}
+.ex-more-menu strong,.ex-mobile-more strong{font-size:11px;color:#eaecef}
+.ex-more-menu small,.ex-mobile-more small{font-size:9px;color:#89949f}
+.ex-mobile-nav button{display:flex;flex-direction:column;align-items:center;gap:4px;border:0;background:transparent;color:#aeb7c1;font-size:9px;cursor:pointer}
+.ex-mobile-nav button svg{color:#f0b90b}
+.ex-mobile-more{display:none}
+@media(max-width:720px){.ex-mobile-more{display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:8px 12px;background:#171d23;border-bottom:1px solid #2a313a}.ex-mobile-more a{padding:10px 9px}.ex-more-menu{display:none}}
