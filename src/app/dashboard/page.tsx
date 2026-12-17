@@ -58,7 +58,7 @@ export default async function DashboardPage() {
         <div className="customer-hero-card">
           <span className="customer-eyebrow">YOUR BINX ACCOUNT</span>
           <h1>Welcome{firstName === "there" ? " to BinX" : `, ${firstName}`}.</h1>
-          <p>Your account is ready. Explore the markets, set up your wallet and complete the next steps as services become available.</p>
+          <p>Your account is ready. Explore markets, set up your wallet and complete identity verification when you're ready.</p>
           <div className="customer-hero-actions">
             <Link className="customer-primary-link" href="/markets">Explore markets</Link>
             <Link className="customer-secondary-link" href="/assets">View my assets</Link>
@@ -71,7 +71,7 @@ export default async function DashboardPage() {
           </div>
           <div>
             <h2>You're off to a good start</h2>
-            <p>Your sign-in is active. We'll guide you through identity checks when the secure verification service is ready. You won't need to send documents through chat or email.</p>
+            <p>Identity verification is available below. You can complete it later, but withdrawals and other restricted account actions require approval. Your documents stay inside BinX's secure review process.</p>
           </div>
         </aside>
       </section>
