@@ -25,7 +25,7 @@ export async function GET() {
     const actor = await getReviewer();
     if ("response" in actor) return actor.response;
     const { data, error } = await actor.service.from("kyc_cases")
-      .select("id,user_id,identity_document_type,issuing_country,status,automation_status,automation_provider,automation_flags,document_object_paths,selfie_object_path,submitted_at")
+      .select("id,user_id,full_legal_name,date_of_birth,identity_document_type,issuing_country,status,automation_status,automation_provider,automation_flags,document_object_paths,selfie_object_path,submitted_at")
       .in("status", ["pending", "needs_more_info"])
       .order("submitted_at", { ascending: true }).limit(100);
     if (error) throw error;
@@ -40,7 +40,13 @@ export async function GET() {
         const { data: signed } = await actor.service.storage.from("binx-kyc-private").createSignedUrl(item.selfie_object_path, 60);
         selfieUrl = signed?.signedUrl ?? null;
       }
-      return { ...item, documents: documents.filter(Boolean), selfieUrl };
+      const identity = await actor.service.auth.admin.getUserById(item.user_id);
+      return {
+        ...item,
+        customerEmail: identity.data.user?.email ?? null,
+        documents: documents.filter((url): url is string => Boolean(url)),
+        selfieUrl
+      };
     }));
     return NextResponse.json({ cases }, { headers: { "Cache-Control": "no-store" } });
   } catch {
@@ -64,22 +70,15 @@ export async function PATCH(request: NextRequest) {
     if (parsed.data.decision !== "approved" && !parsed.data.reason) {
       return NextResponse.json({ error: "A reason is required for this decision." }, { status: 400 });
     }
-    const { data, error } = await actor.service.from("kyc_cases").update({
-      status: parsed.data.decision,
-      reviewed_by: actor.user.id,
-      reviewed_at: new Date().toISOString(),
-      review_reason: parsed.data.reason ?? null,
-      updated_at: new Date().toISOString(),
-    }).eq("id", parsed.data.caseId).in("status", ["pending", "needs_more_info"])
-      .select("id,status").maybeSingle();
-    if (error) throw error;
-    if (!data) return NextResponse.json({ error: "This case has already been reviewed or is no longer available." }, { status: 409 });
-    await actor.service.from("audit_events").insert({
-      actor_id: actor.user.id, action: `kyc.${parsed.data.decision}`,
-      target_type: "kyc_case", target_id: data.id,
-      details: { reason: parsed.data.reason ?? null },
+    const { data, error } = await actor.service.rpc("review_kyc_case", {
+      p_case_id: parsed.data.caseId,
+      p_reviewer_id: actor.user.id,
+      p_decision: parsed.data.decision,
+      p_reason: parsed.data.reason ?? null
     });
-    return NextResponse.json({ ok: true, status: data.status });
+    if (error) throw error;
+    if (!data?.[0]) return NextResponse.json({ error: "This case has already been reviewed or is no longer available." }, { status: 409 });
+    return NextResponse.json({ ok: true, status: data[0].case_status });
   } catch {
     return NextResponse.json({ error: "KYC decision could not be saved." }, { status: 503 });
   }
