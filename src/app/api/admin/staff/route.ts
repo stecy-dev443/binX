@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
       redirectTo: `${origin}/auth/callback`,
     });
     if (inviteError || !invited.user) {
-      await actor.service.from("staff_invitations").delete().eq("id", invitation.id);
+      await actor.service.from("staff_invitations").delete().eq("id", invitationId);
       return NextResponse.json({ error: inviteError?.message ?? "The invitation could not be sent." }, { status: 400 });
     }
 
@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
       target_id: invitation.id,
       details: { role, email },
     });
-    return NextResponse.json({ ok: true, invitationId: invitation.id, message: "Invitation sent. The role activates after the invite is accepted and the email is confirmed." }, { status: 201 });
+    return NextResponse.json({ ok: true, invitationId, message: "Invitation sent. The role activates after the invite is accepted and the email is confirmed." }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "The staff invitation could not be completed." }, { status: 500 });
   }
