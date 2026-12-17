@@ -111,7 +111,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
           <input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" style={fieldStyle}/>
         </label>
         <label style={{fontSize:11,color:"var(--muted)"}}>M-Pesa destination
-          <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
+          <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
         </label>
       </div>}
       <button type="button" className="btn btn-primary" disabled={busy || !kycApproved || !kesWallet} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
