@@ -1,0 +1,27 @@
+# BinX spot trading rollout
+
+## Current safety state
+
+The matching core is deterministic and uses integer ticks/lots. This does not by itself make an exchange production-ready.
+
+The database foundation migration `20261217090000_binx_spot_trading_foundation.sql` adds market metadata, execution controls, risk-limit configuration, customer order history, fills and append-only order events. It deliberately does not create an order-entry RPC or ledger settlement routine.
+
+All execution controls default to OFF. No markets are enabled by this migration. No customer balances are reserved or moved. No external liquidity provider is assumed.
+
+## Required rollout gates
+
+1. Select and contract an appropriately licensed liquidity/custody provider for the jurisdictions and assets BinX supports.
+2. Establish verified asset custody, deposit crediting, withdrawal signing and reserve reconciliation. A quote feed is not spendable liquidity.
+3. Implement a server-only order-entry transaction that authenticates the caller, locks the market/book and relevant wallet accounts, checks idempotency, market state, price bands, notional and open-order limits, reserves funds, and persists the accepted order atomically.
+4. Integrate the matching core under serializable/explicit row-lock protection. Persist maker/taker fills and order state in the same transaction. Prevent self-trading and stale-book execution.
+5. Implement balanced, immutable double-entry settlement per fill. Reconcile base and quote asset movements and fees; never derive customer balances from order or fill rows.
+6. Implement cancel/replace, reservation release, failure recovery, replay/idempotency, provider reconciliation and operational monitoring.
+7. Run deterministic unit tests, database concurrency tests, failure-injection tests, security/RLS review and a full sandbox certification before any live flag is enabled.
+
+## Liquidity policy
+
+Internal customer orders are the only eligible internal counterparties. Public market-data depth is informational and must never be treated as BinX executable liquidity. External routing remains disabled until a real provider adapter, contractual permissions, balances, risk controls and reconciliation are in place. Unmatched quantities must remain unfilled or be cancelled according to time-in-force.
+
+## Activation policy
+
+Never enable order entry merely because the UI is ready or a matching function returns fills. The kill switch must remain OFF until every rollout gate is signed off. Production activation requires explicit Super Admin approval and applicable regulatory authorization.
