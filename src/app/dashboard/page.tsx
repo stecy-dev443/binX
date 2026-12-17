@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ElementType, ReactNode } from "react";
 import { redirect } from "next/navigation";
 import {
   ArrowDownToLine, ArrowLeftRight, ArrowUpRight, Bell, BookOpen,
@@ -24,7 +25,7 @@ type WalletBalance = {
 };
 
 function SidebarLink({ href, icon: Icon, children, active = false, badge }: {
-  href: string; icon: React.ElementType; children: React.ReactNode; active?: boolean; badge?: string;
+  href: string; icon: ElementType; children: ReactNode; active?: boolean; badge?: string;
 }) {
   return <Link href={href} className={`bx-account-nav-link${active ? " active" : ""}`}>
     <Icon size={17} strokeWidth={1.8}/><span>{children}</span>{badge && <small>{badge}</small>}
