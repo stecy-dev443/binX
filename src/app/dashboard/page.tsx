@@ -28,6 +28,15 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
 
+  try {
+    const roleService = createSupabaseAdminClient();
+    const { data: staffProfile } = await roleService.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+    if (staffProfile?.staff_status === "active" && staffProfile.role === "support") redirect("/support");
+    if (staffProfile?.staff_status === "active" && ["admin", "finance_admin"].includes(staffProfile.role)) redirect("/admin");
+  } catch {
+    // Customer dashboard remains available if the staff-role lookup is temporarily unavailable.
+  }
+
   let wallets: WalletBalance[] = [];
   let walletUnavailable = false;
   try {
