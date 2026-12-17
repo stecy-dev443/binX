@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
+import { KycSubmissionForm } from "@/components/kyc-submission-form";
 import "./dashboard.css";
 
 type WalletBalance = {
@@ -119,9 +120,11 @@ export default async function DashboardPage() {
           <article className="customer-info-panel"><h3>Add funds</h3><p>Check Assets for the deposit methods currently available to your account. Review the amount and payment details before approving any prompt.</p><Link className="customer-status-pill" href="/assets#deposit">View deposit options</Link></article>
           <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Check Assets for withdrawal eligibility, fees and the current review process.</p><Link className="customer-status-pill" href="/assets#withdraw">View withdrawal options</Link></article>
           <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#convert">Open converter</Link></article>
-          <article className="customer-info-panel" id="verification"><h3>Identity verification</h3><p>We'll notify you when secure identity verification opens and explain exactly what information is needed and why.</p><span className="customer-status-pill">We'll guide you</span></article>
+          
         </div>
       </section>
+
+      <section className="customer-section" id="verification"><KycSubmissionForm /></section>
 
       <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
     </main>
