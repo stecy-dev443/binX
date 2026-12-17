@@ -81,7 +81,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   return <section className="market-card" style={{marginTop:24,maxWidth:720}}>
     <div className="market-head"><div><strong>M-Pesa withdrawal request</strong><br/><small>KES only · administrator approval required</small></div><span className="pill">REVIEW REQUIRED</span></div>
     {!kesWallet && <p className="muted" style={{fontSize:12,marginTop:20}}>Open a KES wallet before requesting a withdrawal.</p>}
-    {kesWallet && <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,paddingTop:20}}>
+    {kesWallet && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,paddingTop:20}}>
       <label style={{fontSize:11,color:"var(--muted)"}}>Amount (KES)
         <input value={amount} onChange={e=>setAmount(e.target.value)} inputMode="decimal" placeholder="0.00" style={fieldStyle}/>
       </label>
