@@ -100,12 +100,12 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: latest, error: latestError } = await actor.service.from("kyc_cases")
-      .select("id,status,document_object_paths,selfie_object_path")
+      .select("id,status,expires_at,document_object_paths,selfie_object_path")
       .eq("user_id", actor.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (latestError) throw latestError;
-    if (latest?.status === "approved") return NextResponse.json({ error: "Your identity is already verified." }, { status: 409 });
+    if (latest?.status === "approved" && (!latest.expires_at || new Date(latest.expires_at).getTime() > Date.now())) return NextResponse.json({ error: "Your identity is already verified." }, { status: 409 });
     if (latest?.status === "pending") return NextResponse.json({ error: "Your documents are already under review. You can submit again when the review team requests more information." }, { status: 409 });
-    if (latest && !["needs_more_info", "rejected", "expired"].includes(latest.status)) {
+    if (latest && !["needs_more_info", "rejected", "expired"].includes(latest.status) && !(latest.status === "approved" && latest.expires_at && new Date(latest.expires_at).getTime() <= Date.now())) {
       return NextResponse.json({ error: "This account is not currently eligible to submit another verification case." }, { status: 409 });
     }
 
