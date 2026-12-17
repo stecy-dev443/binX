@@ -109,7 +109,6 @@ export function ExchangeNav() {
             <NavLink href="/discover#support" onClick={closeDrawer}><CircleHelp/><strong>Help & support</strong></NavLink>
           </div>
         </div>
-        <section className="exchange-sidebar-help"><div className="exchange-sidebar-help-title"><LockKeyhole/><strong>Security & support</strong></div><small>Find help and manage your account protection options.</small><Link href="/dashboard#security" onClick={closeDrawer}>Security centre <ArrowUpRight size={12}/></Link><Link href="/discover#support" onClick={closeDrawer}>Help & support <ArrowUpRight size={12}/></Link></section>
         <div className="binx-drawer-footer">BinX development preview · Customer features shown as available</div>
       </aside>
     </div>}
