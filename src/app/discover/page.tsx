@@ -8,7 +8,7 @@ export const metadata = {
 };
 
 const services = [
-  { icon: Users, id: "p2p", title: "P2P marketplace", text: "A peer-to-peer marketplace with customer safeguards and verified payment workflows.", status: "COMING SOON" },
+  { icon: Users, id: "p2p", title: "P2P marketplace", text: "Explore the planned peer-to-peer marketplace layout. Offers, escrow, payment confirmation and dispute handling are preview-only until the required safeguards and payment integrations are connected.", status: "PREVIEW" },
   { icon: GraduationCap, id: "learn-earn", title: "Learn & Earn", text: "Short lessons and practical learning rewards to build digital-asset knowledge.", status: "COMING SOON" },
   { icon: Sparkles, id: "binx-alpha", title: "BinX Alpha", text: "A research-led space to discover emerging digital-asset projects.", status: "COMING SOON" },
   { icon: BookOpen, id: "word-of-day", title: "Word of the Day", text: "One useful crypto and finance concept, explained clearly each day.", status: "COMING SOON" },

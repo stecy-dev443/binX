@@ -716,3 +716,23 @@ html{scroll-behavior:auto}
   .binx-drawer-tiles>a>svg{width:19px;height:19px}
   .binx-drawer-tiles>a strong{font-size:11px}
 }
+
+
+/* BinX live-market and customer account refinements */
+.chart-current-price line{stroke:#f0b90b;stroke-width:1.2;stroke-dasharray:5 4;opacity:.95}
+.chart-current-price rect{fill:#f0b90b;stroke:#171a1d;stroke-width:1}
+.chart-current-price text{fill:#151719;font-size:10px;font-weight:800}
+.chart-user-drawing{stroke:#f2a93b;stroke-width:1.7;stroke-dasharray:7 4;pointer-events:none}
+.chart-user-drawing-point{fill:#f2a93b;stroke:#171a1d;stroke-width:1.5}
+.bx-market-svg{touch-action:pan-y}
+.depth-levels{display:grid;gap:2px;padding:6px 10px}
+.depth-row{position:relative;display:grid;grid-template-columns:1.2fr .9fr .9fr;gap:6px;padding:5px 4px;border-radius:2px;font-size:9px;font-variant-numeric:tabular-nums;text-align:right;overflow:hidden}
+.depth-row span{position:relative;z-index:1;white-space:nowrap}
+.depth-row span:first-child{text-align:left;font-weight:700}
+.depth-row.ask{color:#f07883;background:linear-gradient(90deg,rgba(246,70,93,.10),rgba(246,70,93,.02))}
+.depth-row.bid{color:#35c994;background:linear-gradient(90deg,rgba(14,203,129,.10),rgba(14,203,129,.02))}
+.depth-row.ask span:first-child,.depth-row.bid span:first-child{font-weight:800}
+.asset-display-currency{display:inline-flex;align-items:center;gap:9px;margin-top:12px;color:#9ca6b0;font-size:11px}
+.asset-display-currency select{background:#101519;border:1px solid #343d45;border-radius:6px;padding:7px 10px;color:#f4f6f7;font-size:11px}
+.asset-native-balance{margin-top:-10px!important;color:#7f8994!important;font-size:10px!important}
+@media(max-width:640px){.depth-row{font-size:8px;padding:5px 2px}.asset-display-currency{display:flex}.bx-chart-modes button{padding:0 6px}.market-table th:nth-child(3),.market-table td:nth-child(3){white-space:nowrap}}

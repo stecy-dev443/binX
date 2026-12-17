@@ -51,6 +51,14 @@ export default async function DashboardPage() {
         <h1 style={{fontSize:42,letterSpacing:-2}}>Welcome to BinX.</h1>
         <p className="hero-copy">Signed in as {user.email}. Your account session is active.</p>
       </section>
+      <section id="verification" style={{marginTop:28}}>
+        <div className="section-head"><div><div className="eyebrow">ACCOUNT SECURITY</div><h2>Verify your account</h2></div><span className="pill">NOT STARTED</span></div>
+        <div className="feature">
+          <h3>Complete identity verification</h3>
+          <p>Your account is signed in, but identity checks are not yet connected to an approved verification provider. We will enable document submission only after the provider, consent flow, data-retention rules and review process are configured.</p>
+          <p><strong>For now:</strong> no identity documents are collected or stored through this preview.</p>
+        </div>
+      </section>
       <section style={{marginTop:34}}>
         <div className="section-head"><div><div className="eyebrow">Your accounts</div><h2>Multi-currency wallet</h2></div>{!walletError && <OpenWalletForm />}</div>
         {walletError && <div className="notice">{walletError}</div>}
