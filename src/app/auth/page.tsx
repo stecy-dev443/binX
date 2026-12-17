@@ -25,7 +25,17 @@ export default function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        router.replace("/dashboard");
+        const { data: { user } } = await supabase.auth.getUser();
+        const { data: profile } = user
+          ? await supabase.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle()
+          : { data: null };
+        const destination = profile?.staff_status === "active"
+          ? profile.role === "super_admin" ? "/owner"
+            : profile.role === "compliance_admin" ? "/admin/kyc"
+            : ["admin", "finance_admin"].includes(profile.role) ? "/admin"
+            : "/dashboard"
+          : "/dashboard";
+        router.replace(destination);
         router.refresh();
       } else {
         const { data, error } = await supabase.auth.signUp({
