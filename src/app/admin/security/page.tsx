@@ -12,12 +12,12 @@ export default async function AdminSecurityPage() {
   let profile;
   try {
     const admin = createSupabaseAdminClient();
-    const result = await admin.from("profiles").select("role").eq("id", user.id).maybeSingle();
+    const result = await admin.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
     profile = result.data;
   } catch {
     redirect("/dashboard");
   }
-  if (!profile || !["finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
+  if (!profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
 
   return <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
     <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
