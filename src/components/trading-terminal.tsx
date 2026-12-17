@@ -16,6 +16,7 @@ export function TradingTerminal() {
   const [symbol, setSymbol] = useState(pairs.includes(requested) ? requested : "BTCUSDT");
   const [data, setData] = useState<MarketResponse | null>(null);
   const [tab, setTab] = useState(tabs[0]);
+  const [orderNotice, setOrderNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -30,7 +31,7 @@ export function TradingTerminal() {
       }
     };
     void load();
-    const timer = window.setInterval(() => void load(), 30_000);
+    const timer = window.setInterval(() => void load(), 5_000);
     return () => { active = false; window.clearInterval(timer); };
   }, []);
 
@@ -65,7 +66,8 @@ export function TradingTerminal() {
       <div className="spread-line"><span>Market reference</span><strong>{market ? "$" + Number(market.price).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong></div>
       <div className="order-entry">
         <div className="terminal-side-head"><strong>Place order</strong><span className="pill-disabled">Unavailable</span></div>
-        <div className="order-tabs"><button className="buy" type="button" disabled aria-disabled="true">Buy</button><button className="sell" type="button" disabled aria-disabled="true">Sell</button></div>
+        <div className="order-tabs"><button className="buy" type="button" onClick={() => setOrderNotice("Buy orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Buy</button><button className="sell" type="button" onClick={() => setOrderNotice("Sell orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Sell</button></div>
+        {orderNotice && <p className="order-action-notice" role="status">{orderNotice}</p>}
         <div className="order-disabled" aria-label="Trading is not enabled"><LockKeyhole size={14}/> Trading not enabled</div>
         <p>Order placement stays disabled until BinX's matching engine, liquidity, risk controls and operational approvals are ready.</p>
       </div>
