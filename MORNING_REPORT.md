@@ -29,12 +29,13 @@ Scores are evidence-based source-review scores, not visual certification. No 9/1
 - Updated GitHub Actions triggers for the release branch and pull requests.
 - Corrected the trading-engine test's expected remaining-book ordering with stronger assertions. The matcher itself was not changed.
 - Removed unused imports/code and fixed JSX text escaping in the home, dashboard, Discover and trading-terminal files.
+- Corrected an HTML entity mistakenly embedded in the Discover lesson's JavaScript string; it now renders a normal apostrophe. Commit: `d243489324f15f423db58d8796b59cc8360c65db`.
 - Opened draft [PR #5](https://github.com/stecy-dev443/binX/pull/5), targeting `feature/binx-polish-review`, not `main`.
 - Preserved BinX branding, existing features and financial safeguards.
 
 ## Test evidence
 - CI run #184: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests failed 1/7 due to the incorrect remaining-book assertion.
-- CI run #185 / #191: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7. ESLint failed with 17 errors and 7 warnings at that run. The failures included React state updates inside effects, chart ref access during render, JSX apostrophe escaping and unused imports. Targeted JSX escaping and unused-code cleanup was subsequently committed, but a fresh CI run has not yet confirmed the new head.
+- CI run #185 / #191: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7. ESLint failed with 17 errors and 7 warnings at that run. The failures included React state updates inside effects, chart ref access during render, JSX apostrophe escaping and unused imports. Targeted JSX escaping and unused-code cleanup was subsequently committed, including the Discover lesson copy correction (`d243489`). GitHub did not return a workflow run for that commit at the time of this report refresh, so the new head is not CI-verified.
 - Database tests and production build were skipped after lint failed.
 - No local interactive runtime, phone/desktop screenshots, preview build, authenticated E2E or browser QA was completed.
 
