@@ -22,7 +22,9 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
-  const [zoom, setZoom] = useState(1);\n  const [panOffset, setPanOffset] = useState(0);\n  const [panStart, setPanStart] = useState<{x:number;offset:number}|null>(null);
+  const [zoom, setZoom] = useState(1);
+  const [panOffset, setPanOffset] = useState(0);
+  const [panStart, setPanStart] = useState<{x:number;offset:number}|null>(null);
   const [selectedDrawing, setSelectedDrawing] = useState<number | null>(null);
   const [editing, setEditing] = useState<{index:number;point:"start"|"end"}|null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);

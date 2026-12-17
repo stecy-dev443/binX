@@ -1,49 +1,43 @@
-# M-Pesa Daraja integration boundary
+# M-Pesa Daraja integration
 
-## Implemented adapter
+## Current implementation
 
-`src/lib/payments/daraja.ts` contains server-only functions for:
+The BinX server-side Daraja adapter, authenticated STK Push endpoint and callback route are implemented. The callback is treated as a notification only: BinX correlates it to a previously stored CheckoutRequestID, queries Daraja status, checks the amount and phone against the deposit intent, and only then calls the service-role-only ledger posting function.
 
-- OAuth client-credentials token acquisition with short-lived in-process caching.
-- East Africa Time timestamp generation.
-- STK password construction.
-- STK Push initiation.
-- STK Push Query by CheckoutRequestID.
-- Sandbox/production base URL selection, input validation, timeouts and safe failure messages.
+An accepted STK Push response is not proof of payment. The wallet must not be credited until provider verification and atomic journal posting succeed. Duplicate callbacks must not credit twice.
 
-The adapter does not expose credentials to the browser. It is not yet wired to a deposit endpoint or callback persistence because the BinX Supabase project and service credentials have not been provided.
+## Supabase status
 
-## Required environment
+The eight BinX migrations are applied to the connected Supabase project. The deposit workflow routines create_deposit_intent, claim_deposit_intent, attach_stk_push_result, fail_deposit_intent and record_verified_deposit were also verified in the database catalog.
 
-- `DARAJA_ENVIRONMENT=sandbox`
-- `DARAJA_LIVE_ENABLED=false` — production mode is blocked unless the owner explicitly changes this after all provider and legal approvals.
-- `DARAJA_CONSUMER_KEY`
-- `DARAJA_CONSUMER_SECRET`
-- `DARAJA_SHORTCODE`
-- `DARAJA_PASSKEY`
-- `DARAJA_CALLBACK_URL` — public HTTPS callback URL owned by BinX.
+This does not mean a sandbox payment has been tested. No end-to-end Daraja payment has been executed yet.
 
-For local testing, use a temporary HTTPS tunnel and set the exact callback URL in both the environment and Daraja app configuration. Never accept a callback URL supplied by a browser request.
+## Where credentials go
 
-## Callback trust model
+Add the following as encrypted Environment Variables in Vercel → project binx → Settings → Environment Variables. Do not put Daraja secrets in Supabase SQL, GitHub, source code, browser code or chat.
 
-Daraja's STK callback is asynchronous and should be correlated to the CheckoutRequestID saved when BinX initiated the request. Do not treat the callback body as a cryptographically signed payment proof. The final callback handler must:
+- DARAJA_ENVIRONMENT=sandbox
+- DARAJA_LIVE_ENABLED=false
+- DARAJA_CONSUMER_KEY
+- DARAJA_CONSUMER_SECRET
+- DARAJA_SHORTCODE
+- DARAJA_PASSKEY
+- DARAJA_CALLBACK_URL=https://<your-preview-domain>/api/webhooks/daraja
 
-1. Find the pre-existing pending deposit intent by the stored CheckoutRequestID.
-2. Reject unknown, expired, mismatched or already-processed requests.
-3. Query Daraja's STK status endpoint using the stored CheckoutRequestID.
-4. Verify the provider result, amount, shortcode, currency, account reference and phone against the original intent.
-5. Insert the provider event using a unique provider/event key.
-6. Post the balanced journal entry exactly once inside a database transaction.
-7. Return an acknowledgement only after durable persistence.
+Set these for Preview first (and Development only if you are running locally). The callback must be a publicly reachable HTTPS URL. Register the same callback URL in the Daraja sandbox app. Do not use localhost as the callback target.
 
-An accepted STK Push response means only that Daraja accepted the request. It is not proof that the customer paid. Failed, cancelled, timed-out and duplicate callbacks must never credit a wallet.
+After adding or changing environment variables, trigger a new Preview deployment so the serverless functions receive them. Keep production variables empty until sandbox tests pass and the business has the required provider approval.
 
-## Remaining work
+## Sandbox acceptance tests
 
-- Persist deposit intents before calling STK Push.
-- Store MerchantRequestID and CheckoutRequestID.
-- Implement callback route and idempotent event storage.
-- Add transactional verified-deposit posting.
-- Run sandbox tests for success, cancellation, failure, duplicate callbacks and query reconciliation.
-- Obtain production onboarding and approval before changing the environment to production.
+1. Successful STK payment: provider status is verified and one balanced KES journal entry is posted.
+2. Customer cancellation: no wallet credit.
+3. Provider failure: no wallet credit.
+4. Duplicate callback: no duplicate journal entry or credit.
+5. Callback with mismatched amount, phone or request identifiers: rejected and not credited.
+6. Delayed callback / timeout: intent remains pending until safely reconciled; never ask the customer to retry blindly.
+7. Reconciliation after an accepted STK request whose callback is delayed or lost.
+
+## Production gate
+
+Production mode remains disabled. Do not set DARAJA_ENVIRONMENT=production or DARAJA_LIVE_ENABLED=true until owner approval, Safaricom/Daraja production onboarding, callback security review, finance reconciliation, customer support procedures and applicable legal/compliance approvals are complete.

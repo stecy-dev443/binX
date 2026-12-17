@@ -28,7 +28,8 @@ export function AssetsWorkspace() {
   const [error, setError] = useState("");
   const [displayCurrency, setDisplayCurrency] = useState("KES");
   const [convertedBalances, setConvertedBalances] = useState<Record<string, number>>({});
-  const [conversionLoading, setConversionLoading] = useState(false);\n  const [depositOpen, setDepositOpen] = useState(false);
+  const [conversionLoading, setConversionLoading] = useState(false);
+  const [depositOpen, setDepositOpen] = useState(false);
 
   const loadWallets = useCallback(async (manual = false) => {
     if (manual) setRefreshing(true);

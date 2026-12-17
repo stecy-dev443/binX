@@ -84,6 +84,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   return <section className="market-card" style={{marginTop:20,maxWidth:720}}>
     <button type="button" className="market-head" style={{width:"100%",border:0,background:"transparent",color:"inherit",textAlign:"left",cursor:"pointer"}} onClick={() => setExpanded(v => !v)} aria-expanded={expanded}><div style={{display:"flex",alignItems:"center",gap:12}}><span className="coin-icon"><ArrowUpFromLine size={19}/></span><div><strong>Withdraw funds</strong><br/><small>Choose a payout method and follow the steps</small></div></div><span className="pill">{expanded ? "CLOSE" : "OPEN"}</span></button>
     {expanded && <div style={{paddingTop:18}}>
+    <ol style={{fontSize:12,color:"var(--muted)",lineHeight:1.8,paddingLeft:20}}><li>Choose the amount you want to withdraw.</li><li>Enter your own M-Pesa number.</li><li>Submit the request for account and balance checks.</li><li>BinX reviews the request before any payout is released.</li></ol>
     {!kesWallet && <p className="muted" style={{fontSize:12,marginTop:20}}>Open a KES wallet before requesting a withdrawal.</p>}
     {kesWallet && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(190px,1fr))",gap:12,paddingTop:20}}>
       <label style={{fontSize:11,color:"var(--muted)"}}>Amount (KES)
@@ -102,6 +103,6 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
         <div><strong style={{fontSize:12}}>{item.currency_code} {formatMinorUnits(BigInt(item.amount_minor),item.minor_unit)}</strong><small>{item.status} · {new Date(item.created_at).toLocaleString()}</small></div>
         <div className="price">{formatMinorUnits(BigInt(item.fee_minor),item.minor_unit)} fee<small>{item.provider_reference ?? "No payout reference"}</small></div>
       </div>)}
-    </div>}
+    </div></div>}
   </section>;
 }
