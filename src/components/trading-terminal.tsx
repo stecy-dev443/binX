@@ -114,7 +114,7 @@ export function TradingTerminal() {
         <div className="order-tabs"><button className="buy" type="button" onClick={() => setOrderNotice("Buy orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Buy</button><button className="sell" type="button" onClick={() => setOrderNotice("Sell orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Sell</button></div>
         {orderNotice && <p className="order-action-notice" role="status">{orderNotice}</p>}
         <div className="order-disabled" aria-label="Trading is not enabled"><LockKeyhole size={14}/> Trading not enabled</div>
-        <p>Order placement stays disabled until BinX's matching engine, liquidity, risk controls and operational approvals are ready.</p>
+        <p>Order placement stays disabled until BinX&apos;s matching engine, liquidity, risk controls and operational approvals are ready.</p>
       </div>
     </aside>
   </div>;
