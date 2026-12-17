@@ -47,7 +47,10 @@ export async function GET() {
       .select("id,status,identity_document_type,issuing_country,submitted_at,reviewed_at,review_reason,expires_at,automation_status")
       .eq("user_id", actor.user.id).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (error) throw error;
-    return NextResponse.json({ case: data ?? null }, { headers: { "Cache-Control": "no-store" } });
+    const currentCase = data && data.status === "approved" && data.expires_at && new Date(data.expires_at).getTime() <= Date.now()
+      ? { ...data, status: "expired" }
+      : data;
+    return NextResponse.json({ case: currentCase ?? null }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Identity verification status is temporarily unavailable." }, { status: 503 });
   }
