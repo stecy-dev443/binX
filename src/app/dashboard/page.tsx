@@ -113,12 +113,12 @@ export default async function DashboardPage() {
 
       <section className="customer-section">
         <div className="customer-section-heading">
-          <div><span className="customer-eyebrow">COMING TO YOUR ACCOUNT</span><h2>Funding & transfers</h2><p>Open Assets to see the funding and transfer methods currently available to your account.</p></div>
+          <div><span className="customer-eyebrow">FUNDING & TRANSFERS</span><h2>Funding & transfers</h2><p>Open Assets to see the funding and transfer methods currently available to your account.</p></div>
         </div>
         <div className="customer-info-grid">
-          <article className="customer-info-panel"><h3>Add funds</h3><p>Deposit methods and supported currencies will appear here when funding is open. You'll always see the payment method, fees and timing before confirming.</p><span className="customer-status-pill">Not available yet</span></article>
-          <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Withdrawal options will appear once the required account checks and payout services are ready.</p><span className="customer-status-pill">Not available yet</span></article>
-          <article className="customer-info-panel"><h3>Convert currencies</h3><p>When conversion launches, you'll see the exchange rate and any applicable fee before you confirm.</p><span className="customer-status-pill">In preparation</span></article>
+          <article className="customer-info-panel"><h3>Add funds</h3><p>Check Assets for the deposit methods currently available to your account. Review the amount and payment details before approving any prompt.</p><Link className="customer-status-pill" href="/assets#deposit">View deposit options</Link></article>
+          <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Check Assets for withdrawal eligibility, fees and the current review process.</p><Link className="customer-status-pill" href="/assets#withdraw">View withdrawal options</Link></article>
+          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#convert">Open converter</Link></article>
           <article className="customer-info-panel" id="verification"><h3>Identity verification</h3><p>We'll notify you when secure identity verification opens and explain exactly what information is needed and why.</p><span className="customer-status-pill">We'll guide you</span></article>
         </div>
       </section>
