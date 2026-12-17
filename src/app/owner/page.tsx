@@ -34,7 +34,7 @@ export default async function OwnerControlPage() {
     <p className="hero-copy">Private access to staff appointments, access status and the protected activity record.</p>
     <div style={{display:"flex",gap:10,flexWrap:"wrap",marginTop:24}}>
       <Link className="btn btn-primary" href="/admin">Open operations</Link>
-      <Link className="btn btn-secondary" href="/admin/staff">Manage staff</Link>
+      <Link className="btn btn-secondary" href="/admin/staff">Manage staff</Link>\n      <Link className="btn btn-secondary" href="/admin/deposits">Deposit monitor</Link>\n      <Link className="btn btn-secondary" href="/admin/kyc">KYC review</Link>
     </div>
     <StaffManager ownerMode />
     <section style={{marginTop:44}}>
