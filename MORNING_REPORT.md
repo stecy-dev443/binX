@@ -3,40 +3,45 @@
 **Preview URL:** Not deployed. No safe isolated preview has been verified.
 
 ## What to check first
-1. Review the latest CI run and remaining lint failures.
-2. Review the exchange home, Markets, Trade, Assets, Discover and customer dashboard on phone and desktop.
-3. Verify authentication, wallet reads and KYC submission/review only against isolated test accounts and a disposable database.
-4. Keep order placement, live payouts and production mutations disabled until their release gates pass.
+1. Open [draft PR #5](https://github.com/stecy-dev443/binX/pull/5) and review the branch diff.
+2. Check GitHub Actions for a fresh run after the latest source cleanup; the last verified full run is #191 and it failed at ESLint.
+3. Review the exchange home, Markets, Trade, Assets, Discover and customer dashboard on phone and desktop once a safe preview exists.
+4. Verify authentication, wallet reads and KYC only with isolated test accounts and a disposable database.
+5. Keep order placement, live payouts and production mutations disabled until release gates pass.
 
 ## Before / after scores
 Scores are evidence-based source-review scores, not visual certification. No 9/10 claim is made without runtime and device verification.
 
-| Area | Before | After | Status |
+| Area | Before | Current verified | Status |
 |---|---:|---:|---|
 | Visual design | 7 | 7 | No runtime visual comparison available |
 | Mobile | 6 | 6 | No phone screenshot or device test |
 | Navigation | 7 | 7 | Prior source anchor audit; full route crawl outstanding |
 | Core user flows | 5 | 5 | Authenticated E2E/provider tests outstanding |
 | Speed | 6 | 6 | No current performance measurement |
-| Reliability | 5 | 5 | Unit tests pass; CI blocked by lint |
+| Reliability | 5 | 5 | TypeScript/unit tests passed on earlier CI; latest full CI blocked by lint |
 | Security | 7 | 7 | Source controls present; isolation and independent review outstanding |
 | Accessibility | 5 | 5 | Focus styles present; no formal audit |
 
 ## What changed
-- Created isolated branch `feature/binx-release-polish`.
+- Created isolated branch `feature/binx-release-polish`, based on the prior committed review branch.
 - Added `PLAN.md`, `DECISIONS.md` and this report.
-- Updated GitHub Actions so the release branch and all pull requests are covered.
+- Updated GitHub Actions triggers for the release branch and pull requests.
 - Corrected the trading-engine test's expected remaining-book ordering with stronger assertions. The matcher itself was not changed.
+- Removed unused imports/code and fixed JSX text escaping in the home, dashboard, Discover and trading-terminal files.
+- Opened draft [PR #5](https://github.com/stecy-dev443/binX/pull/5), targeting `feature/binx-polish-review`, not `main`.
 - Preserved BinX branding, existing features and financial safeguards.
 
 ## Test evidence
 - CI run #184: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests failed 1/7 due to the incorrect remaining-book assertion.
-- CI run #185: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7. ESLint failed with 17 errors and 7 warnings. The errors span auth, dashboard, discover, assets, navigation, KYC, markets and chart components. Database tests and production build were skipped after lint failed.
+- CI run #185 / #191: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7. ESLint failed with 17 errors and 7 warnings at that run. The failures included React state updates inside effects, chart ref access during render, JSX apostrophe escaping and unused imports. Targeted JSX escaping and unused-code cleanup was subsequently committed, but a fresh CI run has not yet confirmed the new head.
+- Database tests and production build were skipped after lint failed.
 - No local interactive runtime, phone/desktop screenshots, preview build, authenticated E2E or browser QA was completed.
 
 ## Known problems and unverified areas
 - No preview deployment URL is available for this branch.
 - Preview isolation from the dedicated Supabase project has not been established; no preview deployment was attempted.
+- React effect/state lint findings and chart ref handling remain to be resolved and re-tested.
 - Spot order persistence/API/atomic settlement are not implemented; trading remains disabled.
 - Automated KYC identity verification is not connected.
 - P2P remains out of scope for this release pass.
