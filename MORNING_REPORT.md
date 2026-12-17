@@ -3,13 +3,13 @@
 **Preview URL:** Not deployed. No safe isolated preview has been verified.
 
 ## What to check first
-1. Open the release branch and review its latest CI result.
+1. Review the latest CI run and remaining lint failures.
 2. Review the exchange home, Markets, Trade, Assets, Discover and customer dashboard on phone and desktop.
-3. Verify authentication, wallet reads, and KYC submission/review only against isolated test accounts and a disposable database.
+3. Verify authentication, wallet reads and KYC submission/review only against isolated test accounts and a disposable database.
 4. Keep order placement, live payouts and production mutations disabled until their release gates pass.
 
 ## Before / after scores
-Scores below are source-review scores, not visual certification. No 9/10 claim is made without runtime and device verification.
+Scores are evidence-based source-review scores, not visual certification. No 9/10 claim is made without runtime and device verification.
 
 | Area | Before | After | Status |
 |---|---:|---:|---|
@@ -18,7 +18,7 @@ Scores below are source-review scores, not visual certification. No 9/10 claim i
 | Navigation | 7 | 7 | Prior source anchor audit; full route crawl outstanding |
 | Core user flows | 5 | 5 | Authenticated E2E/provider tests outstanding |
 | Speed | 6 | 6 | No current performance measurement |
-| Reliability | 5 | 5 | CI rerun #185 pending |
+| Reliability | 5 | 5 | Unit tests pass; CI blocked by lint |
 | Security | 7 | 7 | Source controls present; isolation and independent review outstanding |
 | Accessibility | 5 | 5 | Focus styles present; no formal audit |
 
@@ -26,13 +26,13 @@ Scores below are source-review scores, not visual certification. No 9/10 claim i
 - Created isolated branch `feature/binx-release-polish`.
 - Added `PLAN.md`, `DECISIONS.md` and this report.
 - Updated GitHub Actions so the release branch and all pull requests are covered.
-- Corrected the trading-engine test's expected remaining-book ordering. The matcher itself was not changed.
-- Preserved the existing BinX branding, features and financial safeguards.
+- Corrected the trading-engine test's expected remaining-book ordering with stronger assertions. The matcher itself was not changed.
+- Preserved BinX branding, existing features and financial safeguards.
 
 ## Test evidence
-- CI run #184: dependency install passed, npm audit reported 0 vulnerabilities, TypeScript passed, finance tests passed (6/6). Trading tests: 6/7 passed; one test assertion was inconsistent with the matcher's correctly sorted remaining book.
-- CI run #185 reruns the corrected assertion and full pipeline; result pending at report creation.
-- No local interactive runtime, phone/desktop screenshots, preview build, authenticated E2E, or browser QA was completed.
+- CI run #184: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests failed 1/7 due to the incorrect remaining-book assertion.
+- CI run #185: npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7. ESLint failed with 17 errors and 7 warnings. The errors span auth, dashboard, discover, assets, navigation, KYC, markets and chart components. Database tests and production build were skipped after lint failed.
+- No local interactive runtime, phone/desktop screenshots, preview build, authenticated E2E or browser QA was completed.
 
 ## Known problems and unverified areas
 - No preview deployment URL is available for this branch.
@@ -41,7 +41,7 @@ Scores below are source-review scores, not visual certification. No 9/10 claim i
 - Automated KYC identity verification is not connected.
 - P2P remains out of scope for this release pass.
 - Authenticated mobile/desktop E2E, disposable-database tests, provider sandbox and accessibility checks remain required.
-- The site is not certified as a production-ready exchange.
+- BinX is not certified as a production-ready exchange.
 
 ## How to run locally
 1. Install Node.js 20.9+ and npm 10+.
