@@ -21,7 +21,7 @@
 5. Files are uploaded server-side to the private bucket using a per-user random folder. No public document URLs or storage paths are sent to the customer.
 6. A server-only database function creates or updates the case and records the submission audit event atomically.
 7. The reviewer queue displays applicant name/email, document type, country, date of birth and short-lived signed evidence links.
-8. Reviewer decision and audit event are written atomically. Rejections and requests for more information require a reason.
+8. Reviewer decision and audit event are written atomically. Every reviewer decision requires a reason.
 9. When more information is requested, the customer can replace the submitted evidence and return the case to pending review.
 
 ## Transaction control
