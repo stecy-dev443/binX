@@ -123,7 +123,7 @@ export function AssetsWorkspace() {
       : <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
     </section>
 
-    <section className="asset-funding-section">
+    <section className="asset-funding-section" id="convert">
       <div className="asset-section-heading"><div><span className="ex-eyebrow">CURRENCY TOOLS</span><h2>Convert</h2><p>Check indicative exchange-rate equivalents before any future transfer.</p></div><span className="pill">REFERENCE ONLY</span></div>
       <CurrencyConverter/>
       <p className="asset-safety-note">The converter does not move customer funds. Actual conversions will require an approved quote provider, disclosed fees and a ledger-backed transaction workflow.</p>
