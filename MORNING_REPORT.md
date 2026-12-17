@@ -1,26 +1,47 @@
 # BinX Morning Report — 18 December 2026
 
-**Preview URL:** Not deployed. No safe isolated preview has been verified yet.
+**Preview URL:** Not deployed. No safe isolated preview has been verified.
 
 ## What to check first
-1. Confirm the release branch and inspect the latest commit.
+1. Open the release branch and review its latest CI result.
 2. Review the exchange home, Markets, Trade, Assets, Discover and customer dashboard on phone and desktop.
 3. Verify authentication, wallet reads, and KYC submission/review only against isolated test accounts and a disposable database.
 4. Keep order placement, live payouts and production mutations disabled until their release gates pass.
 
-## Before / after scorecard
-Baseline is recorded in [PLAN.md](PLAN.md). Final scores will be updated only with test evidence. No 9/10 claim is made without runtime and device verification.
+## Before / after scores
+Scores below are source-review scores, not visual certification. No 9/10 claim is made without runtime and device verification.
+
+| Area | Before | After | Status |
+|---|---:|---:|---|
+| Visual design | 7 | 7 | No runtime visual comparison available |
+| Mobile | 6 | 6 | No phone screenshot or device test |
+| Navigation | 7 | 7 | Prior source anchor audit; full route crawl outstanding |
+| Core user flows | 5 | 5 | Authenticated E2E/provider tests outstanding |
+| Speed | 6 | 6 | No current performance measurement |
+| Reliability | 5 | 5 | CI rerun #185 pending |
+| Security | 7 | 7 | Source controls present; isolation and independent review outstanding |
+| Accessibility | 5 | 5 | Focus styles present; no formal audit |
 
 ## What changed
-See the commit history and [DECISIONS.md](DECISIONS.md). This report will be completed after the implementation and verification pass.
+- Created isolated branch `feature/binx-release-polish`.
+- Added `PLAN.md`, `DECISIONS.md` and this report.
+- Updated GitHub Actions so the release branch and all pull requests are covered.
+- Corrected the trading-engine test's expected remaining-book ordering. The matcher itself was not changed.
+- Preserved the existing BinX branding, features and financial safeguards.
+
+## Test evidence
+- CI run #184: dependency install passed, npm audit reported 0 vulnerabilities, TypeScript passed, finance tests passed (6/6). Trading tests: 6/7 passed; one test assertion was inconsistent with the matcher's correctly sorted remaining book.
+- CI run #185 reruns the corrected assertion and full pipeline; result pending at report creation.
+- No local interactive runtime, phone/desktop screenshots, preview build, authenticated E2E, or browser QA was completed.
 
 ## Known problems and unverified areas
-- Local runtime and device screenshots were not available at report creation.
-- Preview deployment safety and current deployment quota need verification.
-- Spot order persistence/API/settlement are not implemented; trading remains disabled.
+- No preview deployment URL is available for this branch.
+- Preview isolation from the dedicated Supabase project has not been established; no preview deployment was attempted.
+- Spot order persistence/API/atomic settlement are not implemented; trading remains disabled.
 - Automated KYC identity verification is not connected.
 - P2P remains out of scope for this release pass.
-- Authenticated mobile/desktop E2E, database isolation, provider sandbox and accessibility checks remain required.
+- Authenticated mobile/desktop E2E, disposable-database tests, provider sandbox and accessibility checks remain required.
+- The site is not certified as a production-ready exchange.
 
 ## How to run locally
 1. Install Node.js 20.9+ and npm 10+.
