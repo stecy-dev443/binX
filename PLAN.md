@@ -31,7 +31,8 @@ Scores reflect the repository and documented validation evidence at branch start
 4. **Test diagnosis:** initial CI exposed an incorrect remaining-book assertion. The matcher correctly sorted remaining asks by best price; the test incorrectly expected the worse-priced ask first. Replaced the assertion with exact checks for both remaining orders, their price priority and quantities.
 5. **Verified checks in CI run #185:** npm install passed; npm audit found 0 vulnerabilities; TypeScript passed; finance tests passed 6/6; trading tests passed 7/7.
 6. **Outstanding CI blocker:** ESLint failed with 17 errors and 7 warnings across auth, dashboard, discover, assets, navigation, KYC, markets and chart components. Most errors concern state updates in effects; the chart also mutates a ref during render. Database tests and production build were skipped because the workflow stops after lint failure. No lint rule was disabled.
-7. **Visual/runtime QA:** not completed; no preview deployment or phone/desktop screenshots available.
+7. **Targeted copy correction:** corrected an HTML entity embedded in the Discover lesson JavaScript string (commit `d243489`); this prevents literal `&apos;` text from appearing in the lesson.
+8. **Visual/runtime QA:** not completed; no preview deployment or phone/desktop screenshots available. The GitHub Actions API returned no run for the latest commit when checked, so no new CI pass is established.
 
 ## Current blockers
 - Local interactive runtime and device screenshots were not available in this session.
