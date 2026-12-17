@@ -71,6 +71,11 @@ export function AssetsWorkspace() {
   const totalBalance = useMemo(() => wallets.reduce((sum, wallet) => sum + (convertedBalances[wallet.wallet_account_id] ?? 0), 0), [wallets, convertedBalances]);
   const balanceReady = wallets.length > 0 && wallets.every(wallet => convertedBalances[wallet.wallet_account_id] !== undefined || wallet.currency_code === displayCurrency);
   const jumpTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const openFunding = (id: "deposit" | "withdraw") => {
+    if (id === "deposit") setDepositOpen(true);
+    else setWithdrawOpen(true);
+    window.requestAnimationFrame(() => jumpTo(id));
+  };
 
   return <div className="assets-workspace bx-wallet">
     {authRequired ? <div className="bx-empty"><Wallet size={28}/><strong>Sign in to access your wallet</strong><p>Your balances and funding activity are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely</Link></div> : <>
@@ -79,8 +84,8 @@ export function AssetsWorkspace() {
         <div className="bx-total-line"><strong>{loading ? "••••••" : showBalance ? (balanceReady ? displayMoney(totalBalance) : "—") : "••••••"}</strong><button type="button" className="bx-refresh" onClick={() => void loadWallets(true)} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Updating" : "Refresh"}</button></div>
         <div className="bx-total-foot"><span>{displayCurrency} estimated total</span><label>Display in <select value={displayCurrency} onChange={event => {setDisplayCurrency(event.target.value);try{window.localStorage.setItem("binx:display-currency",event.target.value);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
         <div className="bx-actions">
-          <button type="button" onClick={() => {setDepositOpen(true);jumpTo("deposit");}}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
-          <button type="button" onClick={() => {setWithdrawOpen(true);jumpTo("withdraw");}}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
+          <button type="button" aria-controls="deposit-panel" aria-expanded={depositOpen} onClick={() => openFunding("deposit")}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
+          <button type="button" aria-controls="withdraw-panel" aria-expanded={withdrawOpen} onClick={() => openFunding("withdraw")}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
           <button type="button" onClick={() => jumpTo("exchange")}><span className="bx-action-icon bx-purple"><ArrowLeftRight size={19}/></span><b>Exchange</b></button>
           <button type="button" onClick={() => jumpTo("earn")}><span className="bx-action-icon bx-gold"><Sparkles size={19}/></span><b>Earn</b></button>
         </div>
@@ -94,13 +99,13 @@ export function AssetsWorkspace() {
         <div className="bx-add-currency"><div><strong>Add another asset</strong><small>Open an additional supported currency wallet.</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div>
       </section>
 
-      <section className="bx-funding-card" id="deposit"><div className="bx-section-heading"><div><span className="bx-kicker">ADD MONEY</span><h2>Deposit</h2><p>Fund your BinX wallet securely.</p></div><span className="bx-method-tag"><Smartphone size={14}/> M-Pesa</span></div>
-        <button type="button" className="bx-expand-action" onClick={() => setDepositOpen(v => !v)}><span><ArrowDownToLine size={17}/> Deposit funds</span><span>{depositOpen ? "Close −" : "Open +"}</span></button>
+      <section className="bx-funding-card" id="deposit" aria-label="Deposit funds"><div className="bx-section-heading"><div><span className="bx-kicker">ADD MONEY</span><h2>Deposit</h2><p>Fund your BinX wallet securely.</p></div><span className="bx-method-tag"><Smartphone size={14}/> M-Pesa</span></div>
+        <button type="button" id="deposit-panel" className="bx-expand-action" aria-expanded={depositOpen} onClick={() => setDepositOpen(v => !v)}><span><ArrowDownToLine size={17}/> Deposit funds</span><span>{depositOpen ? "Close −" : "Open +"}</span></button>
         {depositOpen && <DepositForm onSettled={() => void loadWallets(true)}/>}
       </section>
 
-      <section className="bx-funding-card" id="withdraw"><div className="bx-section-heading"><div><span className="bx-kicker">CASH OUT</span><h2>Withdraw</h2><p>Send available funds to your payout destination.</p></div><span className="bx-method-tag"><Landmark size={14}/> Payout</span></div>
-        <button type="button" className="bx-expand-action" onClick={() => setWithdrawOpen(v => !v)}><span><ArrowUpFromLine size={17}/> Withdraw funds</span><span>{withdrawOpen ? "Close −" : "Open +"}</span></button>
+      <section className="bx-funding-card" id="withdraw" aria-label="Withdraw funds"><div className="bx-section-heading"><div><span className="bx-kicker">CASH OUT</span><h2>Withdraw</h2><p>Send available funds to your payout destination.</p></div><span className="bx-method-tag"><Landmark size={14}/> Payout</span></div>
+        <button type="button" id="withdraw-panel" className="bx-expand-action" aria-expanded={withdrawOpen} onClick={() => setWithdrawOpen(v => !v)}><span><ArrowUpFromLine size={17}/> Withdraw funds</span><span>{withdrawOpen ? "Close −" : "Open +"}</span></button>
         {withdrawOpen && <WithdrawalPanel wallets={wallets.map(wallet => ({ wallet_account_id: wallet.wallet_account_id, currency_code: wallet.currency_code, minor_unit: wallet.minor_unit }))}/>}
       </section>
 
