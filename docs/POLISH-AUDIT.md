@@ -33,7 +33,7 @@
 - Currency conversion is indicative reference-rate calculation only; it does not move funds.
 - P2P, BinX Alpha and red-packet send/claim remain preview experiences.
 - The Assets page currently exposes withdrawal history, not a consolidated deposit-and-withdrawal transaction ledger. The shortcut is labelled accurately rather than pretending a full history page exists.
-- Customer account settings and password reset are not complete product workflows.
+- Customer account settings and password reset are not complete product workflows. KYC submission is implemented on the review branch but is not deployed or production-verified.
 - Staff-only pages require an authorized staff account and MFA/AAL2.
 
 ## Validation record
