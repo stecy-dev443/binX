@@ -27,6 +27,7 @@ const statusCopy: Record<string, { title: string; detail: string }> = {
 export function KycSubmissionForm() {
   const [kycCase, setKycCase] = useState<KycCase | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusUnavailable, setStatusUnavailable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [fullLegalName, setFullLegalName] = useState("");
@@ -38,12 +39,15 @@ export function KycSubmissionForm() {
 
   async function loadStatus() {
     setLoading(true);
+    setStatusUnavailable(false);
     try {
       const response = await fetch("/api/kyc", { cache: "no-store" });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Verification status could not be loaded.");
       setKycCase(payload.case ?? null);
+      setStatusUnavailable(false);
     } catch (error) {
+      setStatusUnavailable(true);
       setMessage(error instanceof Error ? error.message : "Verification status could not be loaded.");
     } finally { setLoading(false); }
   }
@@ -91,6 +95,7 @@ export function KycSubmissionForm() {
       <span className="kyc-customer-icon"><ShieldCheck size={22}/></span>
     </div>
     {loading ? <div className="kyc-customer-state">Loading your verification status…</div>
+    : statusUnavailable ? <div className="kyc-customer-state" role="alert"><strong>Verification status unavailable</strong><p>We could not safely confirm your current case. Please retry before submitting documents.</p><button type="button" className="customer-primary-link" onClick={() => void loadStatus()}>Try again</button></div>
     : copy ? <div className={"kyc-customer-state kyc-status-" + status}>
         <div className="kyc-customer-state-title"><FileCheck2 size={18}/><strong>{copy.title}</strong></div>
         <p>{copy.detail}</p>
@@ -99,7 +104,7 @@ export function KycSubmissionForm() {
         {kycCase?.expires_at && <small>Valid until {new Date(kycCase.expires_at).toLocaleDateString()}</small>}
       </div>
     : <div className="kyc-customer-state"><strong>Not started</strong><p>You can complete verification later. Some account actions will remain restricted until your identity is approved.</p></div>}
-    {!loading && status !== "approved" && status !== "pending" && status !== "suspended" && (
+    {!loading && !statusUnavailable && status !== "approved" && status !== "pending" && status !== "suspended" && (
       <form className="kyc-customer-form" onSubmit={submit}>
         <div className="kyc-form-grid">
           <label>Full legal name<input required minLength={2} maxLength={120} autoComplete="name" value={fullLegalName} onChange={e=>setFullLegalName(e.target.value)} placeholder="As shown on your document"/></label>
