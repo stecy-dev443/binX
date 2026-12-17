@@ -89,8 +89,6 @@ export function AssetsWorkspace() {
     style: "currency", currency: displayCurrency, maximumFractionDigits: 2
   }).format(amount);
 
-  const kesWallet = wallets.some(wallet => wallet.currency_code === "KES");
-
   return <div className="assets-workspace">
     <section className="asset-account-panel">
       <div className="asset-account-heading">
