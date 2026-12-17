@@ -81,8 +81,8 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     } finally { setBusy(false); }
   }
 
-  return <section className="market-card" style={{marginTop:20,maxWidth:720}}>
-    <button type="button" className="market-head" style={{width:"100%",border:0,background:"transparent",color:"inherit",textAlign:"left",cursor:"pointer"}} onClick={() => setExpanded(v => !v)} aria-expanded={expanded}><div style={{display:"flex",alignItems:"center",gap:12}}><span className="coin-icon"><ArrowUpFromLine size={19}/></span><div><strong>Withdraw funds</strong><br/><small>Choose a payout method and follow the steps</small></div></div><span className="pill">{expanded ? "CLOSE" : "OPEN"}</span></button>
+  return <section className="market-card asset-form-card asset-withdraw-form">
+    <button type="button" className="market-head asset-withdraw-toggle" onClick={() => setExpanded(v => !v)} aria-expanded={expanded}><div style={{display:"flex",alignItems:"center",gap:12}}><span className="coin-icon"><ArrowUpFromLine size={19}/></span><div><strong>Withdraw funds</strong><br/><small>Choose a payout method and follow the steps</small></div></div><span className="pill">{expanded ? "CLOSE" : "OPEN"}</span></button>
     {expanded && <div style={{paddingTop:18}}>
     <ol style={{fontSize:12,color:"var(--muted)",lineHeight:1.8,paddingLeft:20}}><li>Choose the amount you want to withdraw.</li><li>Enter your own M-Pesa number.</li><li>Submit the request for account and balance checks.</li><li>BinX reviews the request before any payout is released.</li></ol>
     {!kesWallet && <p className="muted" style={{fontSize:12,marginTop:20}}>Open a KES wallet before requesting a withdrawal.</p>}
@@ -94,7 +94,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
         <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
       </label>
     </div>}
-    <button type="button" className="btn btn-primary" disabled={busy} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
+    <button type="button" className="asset-submit-action" disabled={busy} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
     <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Requests remain disabled until an administrator enables the owner-approved KES fee schedule. Approval is not payout confirmation.</p>
     <div style={{borderTop:"1px solid var(--line)",paddingTop:15,marginTop:18}}>
