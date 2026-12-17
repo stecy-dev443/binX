@@ -43,6 +43,7 @@ export function KycReviewQueue() {
 
   async function decide(item: KycCase, decision: "approved" | "rejected" | "needs_more_info") {
     const reason = reasons[item.id]?.trim() ?? "";
+    if ((decision === "approved" || decision === "rejected") && !window.confirm("Confirm " + decision + " for " + (item.full_legal_name || item.customerEmail || "this customer") + "?")) return;
     if (!reason) { setMessage("Add a reviewer reason before saving this decision."); return; }
     setBusy(item.id); setMessage("");
     try {
