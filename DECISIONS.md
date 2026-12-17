@@ -10,3 +10,8 @@
 - **Product integrity:** External Binance ticker/depth is public reference data only. Keep order entry disabled until BinX order persistence, atomic reservation, settlement, risk controls and approvals are verified.
 - **KYC:** Keep manual exception review; automated verification is not connected. Never auto-approve without a verified identity provider and policy checks.
 - **Reversible design choice:** Prefer incremental changes to existing components and tokens; do not replace the product shell or introduce new paid dependencies.
+
+## 2026-12-18 — Follow-up verification
+- **Discover copy correction:** Replaced an HTML entity inside a JavaScript lesson string with a normal apostrophe. HTML entities are decoded in JSX text, but not inside ordinary JavaScript strings; leaving it encoded would display the literal `&apos;` to users. Commit `d243489`.
+- **Verification:** The GitHub Actions API returned no push or pull-request workflow run for `d243489` at the time of the check. Do not treat this change or the current branch head as CI-passing. Vercel also returned no Preview deployment for this branch.
+- **No release claim:** The previous CI lint failures remain the last verified full-suite result. No runtime or device QA is claimed.
