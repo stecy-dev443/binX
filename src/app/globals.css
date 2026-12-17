@@ -970,3 +970,67 @@ html{scroll-behavior:auto}
  .asset-method-choice{min-height:45px;font-size:11px}
  .asset-withdraw-toggle>div{gap:10px}
 }
+
+
+/* BinX branded deposit and provider checkout workspace */
+.binx-deposit-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;padding-top:18px}
+.binx-pay-method{min-height:91px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:5px;padding:12px;border:1px solid #343d46;border-radius:12px;background:#111920;color:#dce4e9;text-align:left;cursor:pointer;transition:border-color .18s,background .18s,transform .18s}
+.binx-pay-method svg{color:#f0c84b}
+.binx-pay-method strong{font-size:12px}
+.binx-pay-method small{font-size:10px;color:#94a1aa}
+.binx-pay-method.active{border-color:#e8bd39;background:linear-gradient(145deg,#302a18,#171e22);box-shadow:inset 0 0 0 1px #e8bd3924}
+.binx-pay-method:focus-visible,.binx-text-button:focus-visible,.binx-status-button:focus-visible{outline:2px solid #f1c94a;outline-offset:3px}
+.binx-pay-content{display:grid;gap:14px;padding-top:18px}
+.binx-provider-banner{display:flex;align-items:center;gap:12px;padding:13px 14px;border:1px solid #34414a;border-radius:12px;background:#151e25}
+.binx-provider-banner>div{display:grid;gap:3px;flex:1;min-width:0}
+.binx-provider-banner strong{font-size:12px;color:#f4f6f7}
+.binx-provider-banner small{font-size:10px;color:#9eabb3;line-height:1.4}
+.binx-provider-mark{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#f1d64c;color:#172018;font-size:20px;font-weight:900}
+.binx-provider-banner.mpesa .binx-provider-mark{background:#45bd72;color:#062d17}
+.binx-provider-banner.airtel .binx-provider-mark{background:#e94d58;color:white}
+.binx-provider-banner.card .binx-provider-mark{background:#e6b943;color:#211a08}
+.binx-provider-light{color:#49d28a;font-size:12px;filter:drop-shadow(0 0 5px #49d28a)}
+.binx-provider-tag{padding:5px 7px;border-radius:6px;background:#342b18;color:#edc75b;font-size:8px;font-weight:800;letter-spacing:.5px;white-space:nowrap}
+.binx-pay-label{display:grid;gap:7px;color:#aeb9c1;font-size:11px;font-weight:650}
+.binx-pay-label>span{font-size:9px;color:#e8c75e}
+.binx-pay-label input{width:100%;min-height:48px;padding:12px 14px;border:1px solid #394650;border-radius:9px;background:#0d141a;color:#f5f7f8;font-size:15px;outline:none}
+.binx-pay-label input:focus{border-color:#e8c75e;box-shadow:0 0 0 3px #e8c75e20}
+.binx-pay-label>small{color:#85939d;font-size:10px;font-weight:400}
+.binx-approve-card{display:grid;gap:12px;padding:15px;border:1px solid #b38c2c66;border-radius:13px;background:linear-gradient(145deg,#282515,#171e22)}
+.binx-approve-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:11px;background:#eac64a;color:#211b09}
+.binx-approve-heading{display:grid;gap:3px}
+.binx-approve-heading strong{font-size:13px;color:#f7e9b7}
+.binx-approve-heading small{font-size:10px;color:#a9a99a}
+.binx-approve-row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff12;font-size:11px}
+.binx-approve-row span{color:#9da8ac}
+.binx-approve-row strong{color:#f2f4ef;text-align:right}
+.binx-approve-note{margin:0;padding:11px;border-radius:8px;background:#10171c;color:#aab5bb;font-size:10px;line-height:1.65}
+.binx-text-button{justify-self:center;padding:5px 12px;background:transparent;border:0;color:#d6b94f;font-size:11px;cursor:pointer}
+.binx-payment-state{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid #42515b;border-radius:10px;background:#151f25;color:#e4c65c}
+.binx-payment-state.pending{border-color:#826c2c;background:#282416;color:#f0cf61}
+.binx-payment-state.success{border-color:#277d55;background:#14291f;color:#66d99b}
+.binx-payment-state.failed{border-color:#854448;background:#2b191b;color:#ff9696}
+.binx-payment-state>div{min-width:0}
+.binx-payment-state strong{font-size:12px}
+.binx-payment-state p{margin:4px 0 0;color:#b5c0c4;font-size:10px;line-height:1.6}
+.binx-status-button{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:7px 10px;border:1px solid #8b7535;border-radius:7px;background:#302a18;color:#f3d56e;font-size:10px;cursor:pointer}
+.binx-status-button:disabled{opacity:.6;cursor:wait}
+.binx-provider-unavailable{display:grid;justify-items:center;gap:9px;padding:23px 18px;border:1px dashed #4b5861;border-radius:12px;background:#111920;text-align:center;color:#c1ccd1}
+.binx-provider-unavailable>svg{color:#e5c14b}
+.binx-provider-unavailable strong{font-size:12px;color:#f0f3f4}
+.binx-provider-unavailable p{max-width:480px;margin:0;color:#9eabb3;font-size:10px;line-height:1.7}
+.binx-provider-unavailable.compact{padding:16px}
+.binx-tap-terminal{display:grid;justify-items:center;gap:12px;padding:16px;border:1px solid #46515a;border-radius:15px;background:radial-gradient(ellipse at 50% 0%,#3b3420 0%,#182129 52%,#10171d 100%);text-align:center;overflow:hidden}
+.binx-terminal-top{width:100%;display:flex;justify-content:space-between;gap:8px;color:#d9c16c;font-size:9px;font-weight:850;letter-spacing:.8px}
+.binx-terminal-top span:last-child{display:flex;align-items:center;gap:5px;color:#91b6a0;font-size:8px}
+.binx-contactless{position:relative;width:90px;height:90px;display:grid;place-items:center;border:1px solid #b8963e77;border-radius:25px;background:linear-gradient(145deg,#3b321c,#17212a);color:#f2cb54;box-shadow:0 0 32px #e9c34b14}
+.binx-nfc-symbol{position:absolute;right:8px;top:22px;font-size:21px;font-weight:900;transform:rotate(90deg);letter-spacing:-5px;color:#f2cb54}
+.binx-tap-terminal>strong{font-size:13px;color:#f5f5f1}
+.binx-tap-terminal>p{max-width:340px;margin:0;color:#9eabb3;font-size:10px;line-height:1.6}
+.binx-terminal-amount{color:#b7c0c4;font-size:10px;letter-spacing:.8px}
+.binx-terminal-amount span{color:#f3d36a;font-size:19px;font-weight:800;letter-spacing:0}
+.binx-deposit-security{display:flex;align-items:flex-start;gap:8px;padding-top:12px;border-top:1px solid #ffffff12;color:#8e9da6;font-size:9px;line-height:1.55}
+.binx-deposit-security svg{flex:none;color:#e7c44d}
+.binx-spin{animation:binx-spin .9s linear infinite}
+@keyframes binx-spin{to{transform:rotate(360deg)}}
+@media(max-width:520px){.binx-deposit-methods{gap:6px}.binx-pay-method{min-height:82px;padding:9px}.binx-pay-method strong{font-size:10px}.binx-pay-method small{font-size:9px}.binx-provider-banner{padding:11px}.binx-provider-tag{font-size:7px}.binx-approve-card{padding:12px}.binx-approve-row{font-size:10px}}
