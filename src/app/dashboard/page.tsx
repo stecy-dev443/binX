@@ -137,7 +137,7 @@ export default async function DashboardPage() {
             <div className="customer-section-heading"><div><span className="customer-eyebrow">ACCOUNT SECURITY</span><h2>Verification & security</h2><p>Account access and identity checks are separate controls.</p></div></div>
             <div className="customer-info-grid">
               <article className="customer-info-panel"><h3>Identity verification</h3><p>Verification workflow availability will be shown here when the identity provider is connected. Do not send identity documents through chat or email.</p><span className="customer-status-pill">Provider setup pending</span></article>
-              <article className="customer-info-panel" id="settings"><h3>Account settings</h3><p>Use your account security settings to manage sign-in protection and keep your credentials private.</p><Link className="customer-inline-link" href="/dashboard/security">Open security settings ↗</Link></article>
+              <article className="customer-info-panel" id="settings"><h3>Account settings</h3><p>Use your account security settings to manage sign-in protection and keep your credentials private.</p><span className="customer-status-pill">Security controls will appear here when enabled</span></article>
             </div>
           </section>
           <p className="customer-footnote">Your account balance changes only after a transaction is verified and recorded. BinX will never ask you to share your password, verification code, M-Pesa PIN or private wallet keys with support.</p>
