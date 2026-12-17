@@ -38,9 +38,9 @@
 
 ## Validation record
 
-- Source-level route/anchor review performed across Home, Markets, Trade, Assets, Discover, Authentication, Customer Dashboard and protected Admin/Owner page sources.
+- Source-level route/anchor review performed across Home, Markets, Trade, Assets, Discover, Authentication, Customer Dashboard and protected Admin/Owner page sources. Twelve explicit navigation/anchor assertions were checked against the updated source; all expected present/absent states matched.
 - Public preview HTTP routes were checked before the polish edits. Protected pages redirected to authentication when fetched without a session, as expected.
-- The new branch must pass its Vercel preview build and GitHub CI before being called ready. A successful deployment is not assumed until Vercel reports READY.
+- A preview deployment was requested but Vercel rejected the build because the project exceeded its free daily deployment allowance (100 deployments; retry window reported as 24 hours). GitHub Actions did not run because this review PR targets the existing feature branch while the repository workflow only triggers PRs targeting main. The code is therefore not build-verified; a Vercel preview build and CI run remain release gates.
 - No real user session, wallet, payment, deposit, withdrawal, order, or staff action was used for testing.
 - The available browser inspection returned server-rendered HTML; it did not provide a real interactive viewport, device emulation, or authenticated browser session. Therefore phone/desktop visual and interaction QA is still a release gate, not a claimed pass.
 
