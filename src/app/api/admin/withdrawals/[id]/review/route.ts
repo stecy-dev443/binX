@@ -6,7 +6,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export const dynamic = "force-dynamic";
 
 const reviewSchema = z.object({
-  decision: z.enum(["approve", "reject"]),
+  decision: z.enum(["approve", "reject", "cancel"]),
   reason: z.string().max(500).optional()
 });
 
@@ -25,8 +25,8 @@ export async function POST(request: NextRequest, context: { params: Promise<{ id
     }
     const parsed = reviewSchema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Invalid review decision." }, { status: 400 });
-    if (parsed.data.decision === "reject" && !parsed.data.reason?.trim()) {
-      return NextResponse.json({ error: "A reason is required when rejecting a withdrawal." }, { status: 400 });
+    if (parsed.data.decision !== "approve" && !parsed.data.reason?.trim()) {
+      return NextResponse.json({ error: "A reason is required when rejecting or cancelling a withdrawal." }, { status: 400 });
     }
 
     const session = await createSupabaseServerClient();
