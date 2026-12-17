@@ -355,3 +355,15 @@ button,input,select{font:inherit}
 @media(max-width:950px){.exchange-home-layout{grid-template-columns:190px minmax(0,1fr);gap:14px}}
 @media(max-width:720px){.exchange-home-layout{grid-template-columns:1fr;gap:12px;padding-top:12px}.exchange-customer-sidebar{position:static;gap:8px}.exchange-sidebar-account{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;padding:10px}.exchange-sidebar-user{grid-column:1}.exchange-sidebar-signin{grid-column:2;grid-row:1;margin:0;padding:9px 10px}.exchange-sidebar-verification{grid-column:1/-1;padding-top:8px}.exchange-sidebar-nav{display:flex;flex-direction:row;align-items:center;overflow-x:auto;gap:5px;padding:8px;white-space:nowrap}.exchange-sidebar-nav>span{display:none}.exchange-sidebar-nav>a{flex:none;padding:8px 10px;border:1px solid #303943}.exchange-sidebar-help{display:none}.exchange-home-content .exchange-hero{padding-top:26px}}
 @media(max-width:390px){.exchange-sidebar-user strong{font-size:9px}.exchange-sidebar-signin{font-size:8px;padding:8px}.exchange-sidebar-nav>a{font-size:9px;padding:7px 8px}}
+
+/* Mobile navigation belongs at the bottom edge, not above page content. */
+@media(max-width:720px){
+  .ex-mobile-nav{position:fixed!important;z-index:1000!important;left:0;right:0;bottom:0;top:auto!important;height:62px;display:flex!important;align-items:center;justify-content:space-around;gap:2px;padding:5px 7px calc(5px + env(safe-area-inset-bottom));background:rgba(12,16,20,.97);border-top:1px solid #303943;box-shadow:0 -8px 28px #0006;backdrop-filter:blur(16px)}
+  .ex-mobile-nav a,.ex-mobile-nav button{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;border-radius:7px;background:transparent;color:#9da8b3;font-size:9px;white-space:nowrap}
+  .ex-mobile-nav a:hover,.ex-mobile-nav button:hover{color:#f0b90b;background:#252a30}
+  .ex-mobile-nav svg{width:17px;height:17px;color:#f0b90b}
+  .ex-mobile-more{position:fixed!important;z-index:999!important;left:10px;right:10px;bottom:calc(68px + env(safe-area-inset-bottom));display:grid!important;grid-template-columns:1fr 1fr;max-height:55vh;overflow:auto;border:1px solid #39424c;border-radius:12px;background:#171d23;box-shadow:0 15px 45px #000b}
+  body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .exchange-footer{padding-bottom:70px}
+}
+html{scroll-behavior:auto}
