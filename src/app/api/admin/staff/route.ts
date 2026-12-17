@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
 async function getActor() {
   const session = await createSupabaseServerClient();
@@ -14,8 +15,7 @@ async function getActor() {
     return { response: NextResponse.json({ error: "A verified authenticator session is required." }, { status: 403 }) };
   }
   const service = createSupabaseAdminClient();
-  const { data: profile } = await service.from("profiles")
-    .select("role,staff_status").eq("id", user.id).maybeSingle();
+  const { data: profile } = await service.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
   if (!profile || profile.staff_status !== "active" || !["admin", "super_admin"].includes(profile.role)) {
     return { response: NextResponse.json({ error: "Not authorised." }, { status: 403 }) };
   }
@@ -34,15 +34,13 @@ export async function GET() {
     let query = actor.service.from("staff_invitations")
       .select("id,email,role,status,auth_user_id,created_at,accepted_at,revoked_at")
       .order("created_at", { ascending: false }).limit(200);
-    // The operational Admin sees their team only. Owner-level appointments are omitted.
     if (actor.profile.role !== "super_admin") query = query.neq("role", "admin");
     const { data, error } = await query;
     if (error) throw error;
     const ids = (data ?? []).map(row => row.auth_user_id).filter((id): id is string => Boolean(id));
     const statusById = new Map<string, string>();
     if (ids.length) {
-      const { data: profiles } = await actor.service.from("profiles")
-        .select("id,staff_status").in("id", ids);
+      const { data: profiles } = await actor.service.from("profiles").select("id,staff_status").in("id", ids);
       for (const profile of profiles ?? []) statusById.set(profile.id, profile.staff_status);
     }
     return NextResponse.json({
@@ -50,7 +48,7 @@ export async function GET() {
         ...row,
         staff_status: row.auth_user_id ? statusById.get(row.auth_user_id) ?? "pending" : "pending",
       })),
-    });
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Unable to load staff records." }, { status: 500 });
   }
@@ -58,6 +56,9 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    if (request.headers.get("origin") !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+    }
     const actor = await getActor();
     if ("response" in actor) return actor.response;
     const parsed = inviteSchema.safeParse(await request.json());
@@ -68,34 +69,32 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "That staff appointment is not available." }, { status: 403 });
     }
 
-    const { data: invitation, error: insertError } = await actor.service
-      .from("staff_invitations")
+    const { data: existing } = await actor.service.from("staff_invitations")
+      .select("id,status").ilike("email", email).maybeSingle();
+    if (existing) return NextResponse.json({ error: "An invitation record already exists for this email. Contact the owner to review or reissue it." }, { status: 409 });
+
+    const { data: invitation, error: insertError } = await actor.service.from("staff_invitations")
       .insert({ email, role, invited_by: actor.user.id, status: "invited" })
       .select("id").single();
-    if (insertError) {
-      if (insertError.code === "23505") return NextResponse.json({ error: "An invitation already exists for this email." }, { status: 409 });
-      throw insertError;
-    }
+    if (insertError || !invitation) throw insertError ?? new Error("Could not create invitation.");
 
-    const origin = request.nextUrl.origin;
     const { data: invited, error: inviteError } = await actor.service.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${origin}/auth/callback`,
+      redirectTo: `${request.nextUrl.origin}/auth/callback`,
     });
     if (inviteError || !invited.user) {
-      await actor.service.from("staff_invitations").delete().eq("id", invitationId);
+      await actor.service.from("staff_invitations").delete().eq("id", invitation.id);
       return NextResponse.json({ error: inviteError?.message ?? "The invitation could not be sent." }, { status: 400 });
     }
 
-    await actor.service.from("staff_invitations")
-      .update({ auth_user_id: invited.user.id }).eq("id", invitation.id);
+    await actor.service.from("staff_invitations").update({ auth_user_id: invited.user.id }).eq("id", invitation.id);
     await actor.service.from("audit_events").insert({
-      actor_id: actor.user.id,
-      action: "staff.invited",
-      target_type: "staff_invitation",
-      target_id: invitation.id,
-      details: { role, email },
+      actor_id: actor.user.id, action: "staff.invited", target_type: "staff_invitation",
+      target_id: invitation.id, details: { role, email },
     });
-    return NextResponse.json({ ok: true, invitationId, message: "Invitation sent. The role activates after the invite is accepted and the email is confirmed." }, { status: 201 });
+    return NextResponse.json({
+      ok: true, invitationId: invitation.id,
+      message: "Invitation sent. The role activates after the invite is accepted and the email is confirmed.",
+    }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "The staff invitation could not be completed." }, { status: 500 });
   }
@@ -109,6 +108,9 @@ const changeSchema = z.object({
 
 export async function PATCH(request: NextRequest) {
   try {
+    if (request.headers.get("origin") !== request.nextUrl.origin) {
+      return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
+    }
     const actor = await getActor();
     if ("response" in actor) return actor.response;
     const parsed = changeSchema.safeParse(await request.json());
@@ -121,11 +123,12 @@ export async function PATCH(request: NextRequest) {
         .select("id,role,status").eq("id", invitationId).maybeSingle();
       if (!invite || invite.status !== "invited") return NextResponse.json({ error: "Only pending invitations can be revoked." }, { status: 404 });
       if (invite.role === "admin" && actor.profile.role !== "super_admin") return NextResponse.json({ error: "Not authorised." }, { status: 403 });
-      await actor.service.from("staff_invitations").update({ status: "revoked", revoked_at: new Date().toISOString() }).eq("id", invitationId);
+      const { error } = await actor.service.from("staff_invitations")
+        .update({ status: "revoked", revoked_at: new Date().toISOString() }).eq("id", invitationId);
+      if (error) throw error;
     } else {
       if (!userId) return NextResponse.json({ error: "Staff account ID required." }, { status: 400 });
-      const { data: target } = await actor.service.from("profiles")
-        .select("role").eq("id", userId).maybeSingle();
+      const { data: target } = await actor.service.from("profiles").select("role").eq("id", userId).maybeSingle();
       if (!target || target.role === "super_admin" || (target.role === "admin" && actor.profile.role !== "super_admin")) {
         return NextResponse.json({ error: "Not authorised to manage that account." }, { status: 403 });
       }
@@ -133,16 +136,15 @@ export async function PATCH(request: NextRequest) {
         return NextResponse.json({ error: "This is not a staff account." }, { status: 400 });
       }
       const staff_status = action === "suspend" ? "suspended" : "active";
-      const { error } = await actor.service.from("profiles").update({ staff_status, updated_at: new Date().toISOString() }).eq("id", userId);
+      const { error } = await actor.service.from("profiles")
+        .update({ staff_status, updated_at: new Date().toISOString() }).eq("id", userId);
       if (error) throw error;
     }
 
     await actor.service.from("audit_events").insert({
-      actor_id: actor.user.id,
-      action: `staff.${action}`,
+      actor_id: actor.user.id, action: `staff.${action}`,
       target_type: action === "revoke_invitation" ? "staff_invitation" : "staff_profile",
-      target_id: invitationId ?? userId ?? null,
-      details: {},
+      target_id: invitationId ?? userId ?? null, details: {},
     });
     return NextResponse.json({ ok: true });
   } catch {
