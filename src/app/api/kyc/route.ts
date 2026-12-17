@@ -6,10 +6,20 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
 const documentTypes = ["national_id", "passport"] as const;
 const documentMimeTypes = new Set(["image/jpeg", "image/png", "image/webp", "application/pdf"]);
 const selfieMimeTypes = new Set(["image/jpeg", "image/png", "image/webp"]);
+
+
+async function hasValidFileSignature(file: File) {
+  const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  if (file.type === "image/jpeg") return bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  if (file.type === "image/png") return [0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a].every((v,i) => bytes[i] === v);
+  if (file.type === "image/webp") return String.fromCharCode(...bytes.slice(0,4)) === "RIFF" && String.fromCharCode(...bytes.slice(8,12)) === "WEBP";
+  if (file.type === "application/pdf") return String.fromCharCode(...bytes.slice(0,5)) === "%PDF-";
+  return false;
+}
 
 async function getCustomer() {
   const session = await createSupabaseServerClient();
@@ -71,10 +81,17 @@ export async function POST(request: NextRequest) {
     const document = form.get("identityDocument");
     const selfie = form.get("selfie");
     if (!(document instanceof File) || document.size === 0 || !documentMimeTypes.has(document.type) || document.size > MAX_FILE_BYTES) {
-      return NextResponse.json({ error: "Upload a valid ID or passport image/PDF no larger than 10 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Upload a valid ID or passport image/PDF no larger than 2 MB." }, { status: 400 });
     }
     if (!(selfie instanceof File) || selfie.size === 0 || !selfieMimeTypes.has(selfie.type) || selfie.size > MAX_FILE_BYTES) {
       return NextResponse.json({ error: "Upload a clear selfie image (JPG, PNG or WebP) no larger than 10 MB." }, { status: 400 });
+    }
+
+    if (document.size + selfie.size > 4 * 1024 * 1024) {
+      return NextResponse.json({ error: "The combined upload must be no larger than 4 MB." }, { status: 400 });
+    }
+    if (!(await hasValidFileSignature(document)) || !(await hasValidFileSignature(selfie))) {
+      return NextResponse.json({ error: "The selected file content does not match its file type. Please choose a valid document and selfie." }, { status: 400 });
     }
 
     const { data: latest, error: latestError } = await actor.service.from("kyc_cases")
