@@ -33,7 +33,7 @@ export default async function AdminPage() {
   return <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
       <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
-      <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}>{profile.role !== "finance_admin" && <Link className="btn btn-secondary" href="/admin/kyc">KYC review</Link>}<Link className="btn btn-secondary" href="/admin/staff">Team management</Link><span className="pill">ADMIN · AAL2</span></div>
+      <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap"}}><Link className="btn btn-secondary" href="/admin/deposits">Deposits</Link>{profile.role !== "finance_admin" && <Link className="btn btn-secondary" href="/admin/kyc">KYC review</Link>}<Link className="btn btn-secondary" href="/admin/staff">Team management</Link><span className="pill">ADMIN · AAL2</span></div>
     </header>
     <div className="eyebrow" style={{marginTop:50}}>Financial operations</div>
     <h1 style={{fontSize:42,letterSpacing:-2}}>Withdrawal review.</h1>
