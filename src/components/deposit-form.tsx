@@ -1,16 +1,10 @@
 "use client";
 
-import { useState } from "react";
-import { CreditCard, Smartphone, ArrowRight, CheckCircle2, Loader2, AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { ArrowRight, CheckCircle2, Clock3, CreditCard, Loader2, Smartphone, AlertCircle, ShieldCheck } from "lucide-react";
 
-type Method = "mpesa" | "card";
-type DepositResult = {
-  depositIntentId?: string;
-  checkoutRequestId?: string | null;
-  status?: string;
-  message?: string;
-  error?: string;
-};
+type DepositResult = { depositIntentId?: string; checkoutRequestId?: string | null; status?: string; message?: string; error?: string; receiptNumber?: string | null; };
+type Props = { onSettled?: () => void };
 
 function normalizeKenyanPhone(value: string): string {
   const digits = value.replace(/\D/g, "");
@@ -19,91 +13,81 @@ function normalizeKenyanPhone(value: string): string {
   return "";
 }
 
-export function DepositForm() {
-  const [method, setMethod] = useState<Method>("mpesa");
+export function DepositForm({ onSettled }: Props) {
+  const [method, setMethod] = useState<"mpesa" | "bank">("mpesa");
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<DepositResult | null>(null);
   const [error, setError] = useState("");
-
   const amountKes = Number(amount);
   const validAmount = Number.isSafeInteger(amountKes) && amountKes >= 1 && amountKes <= 150000;
   const validPhone = Boolean(normalizeKenyanPhone(phone));
+  const completed = ["reconciled", "processed", "completed"].includes(result?.status ?? "");
+
+  useEffect(() => {
+    if (!result?.depositIntentId || completed || ["failed", "cancelled", "expired"].includes(result.status ?? "")) return;
+    let active = true;
+    const poll = async () => {
+      try {
+        const response = await fetch("/api/deposits/" + result.depositIntentId, { cache: "no-store" });
+        if (!response.ok) return;
+        const status = await response.json() as DepositResult;
+        if (!active) return;
+        setResult(current => current ? { ...current, ...status, message: status.status === "reconciled" || status.status === "processed" ? "Payment verified. Your wallet balance has been updated." : current.message } : current);
+        if (["reconciled", "processed", "completed"].includes(status.status ?? "")) onSettled?.();
+      } catch { /* Keep the pending state visible; the customer can refresh later. */ }
+    };
+    const timer = window.setInterval(() => { void poll(); }, 4000);
+    void poll();
+    return () => { active = false; window.clearInterval(timer); };
+  }, [result?.depositIntentId, result?.status, completed, onSettled]);
 
   async function submitDeposit() {
     if (!validAmount || !validPhone || busy) return;
-    setBusy(true);
-    setError("");
-    setResult(null);
+    setBusy(true); setError(""); setResult(null);
     try {
       const response = await fetch("/api/deposits/stk-push", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "same-origin",
-        body: JSON.stringify({
-          phoneNumber: normalizeKenyanPhone(phone),
-          amountKes,
-          idempotencyKey: crypto.randomUUID()
-        })
+        method: "POST", headers: { "Content-Type": "application/json" }, credentials: "same-origin",
+        body: JSON.stringify({ phoneNumber: normalizeKenyanPhone(phone), amountKes, idempotencyKey: crypto.randomUUID() })
       });
       const payload = await response.json() as DepositResult;
       if (!response.ok) throw new Error(payload.error || "The M-Pesa request could not be started.");
       setResult(payload);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "The deposit service is temporarily unavailable.");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
-  return (
-    <section className="market-card" style={{ marginTop: 20, maxWidth: 680 }}>
-      <div className="market-head">
-        <div><strong>Add funds</strong><br /><small>Choose how you would like to deposit</small></div>
-        <span className="pill">DEPOSIT</span>
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10, paddingTop: 18 }}>
-        <button type="button" className={method === "mpesa" ? "btn btn-primary" : "outline-action"} onClick={() => { setMethod("mpesa"); setResult(null); setError(""); }}>
-          <Smartphone size={16} /> M-Pesa
-        </button>
-        <button type="button" className={method === "card" ? "btn btn-primary" : "outline-action"} onClick={() => { setMethod("card"); setResult(null); setError(""); }}>
-          <CreditCard size={16} /> Bank card
-        </button>
-      </div>
-      {method === "mpesa" ? (
-        <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
-          <label style={labelStyle}>Deposit amount (KES)
-            <input value={amount} onChange={e => { setAmount(e.target.value.replace(/[^0-9]/g, "")); setResult(null); setError(""); }} inputMode="numeric" placeholder="e.g. 1,000" style={fieldStyle} />
-          </label>
-          <label style={labelStyle}>M-Pesa phone number
-            <input value={phone} onChange={e => { setPhone(e.target.value.replace(/[^0-9+ ]/g, "").slice(0, 16)); setResult(null); setError(""); }} inputMode="tel" placeholder="07XX XXX XXX or 2547XX XXX XXX" style={fieldStyle} />
-          </label>
-          <button type="button" className="btn btn-primary" disabled={!validAmount || !validPhone || busy} onClick={submitDeposit}>
-            {busy ? <><Loader2 size={15} className="animate-spin" /> Sending request…</> : <>Request M-Pesa prompt <ArrowRight size={15} /></>}
-          </button>
-          {error && <div role="alert" style={noticeStyle}><AlertCircle size={17} /><div><strong>Request not completed</strong><p>{error}</p><p>No wallet balance has been credited.</p></div></div>}
-          {result && <div role="status" style={reviewStyle}><CheckCircle2 size={17} /><div>
-            <strong>{result.status === "submitted" ? "M-Pesa prompt requested" : "Deposit request recorded"}</strong>
-            <p>{result.message || "Your deposit request has been recorded."}</p>
-            <p>Wallet credit is pending verified confirmation from Safaricom. Do not make another deposit request while this one is pending.</p>
-            {result.depositIntentId && <small>Reference: {result.depositIntentId}</small>}
-          </div></div>}
-          <small style={copyStyle}>Only approve the prompt on your own phone after checking the amount and merchant details. Your wallet is credited only after provider verification.</small>
-        </div>
-      ) : (
-        <div style={{ paddingTop: 18 }}>
-          <strong>Card deposits</strong>
-          <p style={copyStyle}>Card payments will appear here after BinX connects an approved card acquirer and completes payment-security checks. We will not ask you to enter card details before that is ready.</p>
-          <span className="pill">NOT AVAILABLE YET</span>
-        </div>
-      )}
-    </section>
-  );
+  return <section className="bx-flow">
+    <div className="bx-flow-methods">
+      <button type="button" className={method === "mpesa" ? "selected" : ""} onClick={() => setMethod("mpesa")}><Smartphone size={18}/><span><b>M-Pesa</b><small>Instant STK prompt</small></span><i>{method === "mpesa" ? "Selected" : "Choose"}</i></button>
+      <button type="button" className={method === "bank" ? "selected" : "disabled"} onClick={() => setMethod("bank")}><CreditCard size={18}/><span><b>Bank / Card</b><small>Card acquiring setup pending</small></span><i>Coming soon</i></button>
+    </div>
+    {method === "mpesa" ? <div className="bx-flow-form">
+      <div className="bx-form-intro"><span className="bx-step">01</span><div><strong>Enter deposit details</strong><small>We’ll send a secure payment prompt to your phone.</small></div></div>
+      <label>Amount to deposit <span>KES</span><div className="bx-input-wrap"><b>KES</b><input value={amount} onChange={e => {setAmount(e.target.value.replace(/[^0-9]/g, ""));setResult(null);setError("");}} inputMode="numeric" placeholder="1,000"/></div></label>
+      <label>M-Pesa phone number<div className="bx-input-wrap"><span className="bx-country">🇰🇪 +254</span><input value={phone} onChange={e => {setPhone(e.target.value.replace(/[^0-9+ ]/g, "").slice(0,16));setResult(null);setError("");}} inputMode="tel" placeholder="7XX XXX XXX"/></div></label>
+      <button type="button" className="bx-submit" disabled={!validAmount || !validPhone || busy} onClick={submitDeposit}>{busy ? <><Loader2 size={16} className="animate-spin"/> Sending prompt…</> : <>Request M-Pesa prompt <ArrowRight size={16}/></>}</button>
+      <div className="bx-secure-note"><ShieldCheck size={16}/><span>Check the amount and merchant name on your phone before entering your M-Pesa PIN. BinX never asks for your PIN.</span></div>
+      {error && <div className="bx-state error" role="alert"><AlertCircle size={18}/><div><b>We couldn’t start the deposit</b><p>{error}</p></div></div>}
+      {result && <div className={"bx-state " + (completed ? "success" : "pending")} role="status">{completed ? <CheckCircle2 size={19}/> : <Clock3 size={19}/>}<div><b>{completed ? "Deposit confirmed" : "Waiting for payment confirmation"}</b><p>{result.message || "Approve the prompt on your phone. This screen will update when Safaricom confirms the payment."}</p>{result.depositIntentId && <small>Reference · {result.depositIntentId.slice(0,8).toUpperCase()}</small>}{!completed && <small className="bx-poll-note">Checking for confirmation automatically…</small>}</div></div>}
+    </div> : <div className="bx-bank-soon"><CreditCard size={24}/><b>Bank and card deposits are coming soon</b><p>We’ll enable this option when the payment partner and settlement checks are complete.</p></div>}
+    <style jsx>{`
+      .bx-flow{margin-top:17px;padding:18px;border:1px solid #303d44;border-radius:14px;background:#10171b;color:#eaf0ed}
+      .bx-flow-methods{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      .bx-flow-methods button{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border:1px solid #34434a;border-radius:11px;background:#151e23;color:#c8d4ce;min-width:0}
+      .bx-flow-methods button.selected{border-color:#55b78b;background:#163329;color:#e9fff3}
+      .bx-flow-methods button.disabled{opacity:.72}
+      .bx-flow-methods span{display:grid;gap:3px;min-width:0}.bx-flow-methods b{font-size:12px}.bx-flow-methods small{font-size:9px;color:#92a19a}.bx-flow-methods i{font-style:normal;font-size:8px;color:#9db4a8;margin-left:auto;white-space:nowrap}
+      .bx-flow-form{display:grid;gap:14px;margin-top:20px}.bx-form-intro{display:flex;gap:10px;align-items:center}.bx-step{width:27px;height:27px;border-radius:9px;background:#244b3a;color:#9ae0bc;display:grid;place-items:center;font-size:11px;font-weight:800}.bx-form-intro div{display:grid;gap:3px}.bx-form-intro strong{font-size:13px}.bx-form-intro small{font-size:10px;color:#91a099}
+      .bx-flow-form label{display:grid;gap:7px;font-size:11px;color:#b9c6c0;font-weight:650}.bx-flow-form label>span{font-size:9px;color:#82c8a6}
+      .bx-input-wrap{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 13px;border:1px solid #35444a;border-radius:9px;background:#0c1216}.bx-input-wrap:focus-within{border-color:#5ac293;box-shadow:0 0 0 2px #5ac2931c}.bx-input-wrap b,.bx-country{font-size:11px;color:#82c8a6;white-space:nowrap}.bx-input-wrap input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f2f7f3;font-size:13px}.bx-input-wrap input::placeholder{color:#65736e}
+      .bx-submit{height:47px;display:flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:9px;background:linear-gradient(100deg,#21885c,#42b77e);color:white;font-size:12px;font-weight:800}.bx-submit:disabled{opacity:.45;cursor:not-allowed}
+      .bx-secure-note{display:flex;gap:8px;color:#8fa69a;font-size:9px;line-height:1.6}.bx-secure-note svg{flex:none;color:#6ec697}
+      .bx-state{display:flex;gap:10px;padding:13px;border-radius:10px;font-size:11px;line-height:1.6}.bx-state p{margin:3px 0}.bx-state small{display:block;font-size:9px;opacity:.8}.bx-state.success{background:#153629;border:1px solid #397d5b;color:#a7ebc4}.bx-state.pending{background:#352d19;border:1px solid #796532;color:#f0d995}.bx-state.error{background:#351f20;border:1px solid #784345;color:#f2b6b6}.bx-state>svg{flex:none}
+      .bx-bank-soon{display:grid;justify-items:center;text-align:center;gap:9px;padding:28px 12px;color:#aab9b1}.bx-bank-soon b{font-size:13px;color:#e8efeb}.bx-bank-soon p{max-width:330px;margin:0;font-size:10px;line-height:1.6}
+      @media(max-width:430px){.bx-flow{padding:13px}.bx-flow-methods{grid-template-columns:1fr}.bx-flow-methods i{font-size:8px}}
+    `}</style>
+  </section>;
 }
-
-const labelStyle = { fontSize: 12, color: "var(--muted)" };
-const fieldStyle = { display: "block", marginTop: 7, background: "#090a0b", border: "1px solid #34393d", borderRadius: 8, padding: 12, color: "#f4f5f2", width: "100%" };
-const copyStyle = { fontSize: 12, color: "var(--muted)", lineHeight: 1.6 };
-const reviewStyle = { display: "flex", gap: 10, alignItems: "flex-start", padding: 14, border: "1px solid var(--line)", borderRadius: 10, fontSize: 12, color: "var(--green)" };
-const noticeStyle = { display: "flex", gap: 10, alignItems: "flex-start", padding: 14, border: "1px solid #8b4545", borderRadius: 10, fontSize: 12, color: "#f0a0a0" };
