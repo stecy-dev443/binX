@@ -1,0 +1,86 @@
+/* BinX polish pass: interaction clarity, responsive guardrails and accessible focus. */
+:root {
+  color-scheme: dark;
+  --focus-ring: 0 0 0 3px rgba(240, 185, 11, .28);
+}
+html { scroll-padding-top: 88px; }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible,
+textarea:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--yellow);
+  outline-offset: 3px;
+  box-shadow: var(--focus-ring);
+}
+button:disabled, input:disabled, select:disabled, textarea:disabled {
+  cursor: not-allowed;
+  opacity: .58;
+}
+.ex-header { background: rgba(9, 11, 13, .96); border-bottom-color: rgba(255,255,255,.09); }
+.ex-primary-nav a, .ex-header-actions a { min-height: 40px; display: inline-flex; align-items: center; gap: 7px; }
+.ex-primary-nav a:hover, .ex-header-actions a:hover { color: var(--yellow); }
+.binx-drawer-tiles .binx-drawer-tile-disabled {
+  min-width: 0; min-height: 66px; padding: 10px; border: 1px solid #293239;
+  border-radius: 9px; display: flex; flex-direction: column; align-items: flex-start;
+  justify-content: center; gap: 7px; color: #78838b; background: rgba(255,255,255,.015);
+  cursor: not-allowed;
+}
+.binx-drawer-tiles .binx-drawer-tile-disabled svg { width: 18px; height: 18px; color: #78838b; }
+.binx-drawer-tiles .binx-drawer-tile-disabled strong { font-size: 10px; font-weight: 650; }
+.binx-drawer-tiles .binx-drawer-tile-disabled em {
+  color: #a9a18b; font-size: 8px; font-style: normal; font-weight: 800; letter-spacing: .6px;
+}
+.market-toolbar, .terminal-orders-panel, #verification, #support { scroll-margin-top: 92px; }
+.market-table tbody tr { transition: background .16s ease; }
+.market-table tbody tr:hover { background: rgba(255,255,255,.025); }
+.market-search:focus-within { border-color: var(--yellow); box-shadow: var(--focus-ring); }
+.terminal-layout, .terminal-main, .terminal-side, .assets-workspace { min-width: 0; }
+.terminal-chart-panel, .terminal-orders-panel, .asset-account-panel, .asset-funding-section,
+.discover-service-card { min-width: 0; }
+.discover-support-panel {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  margin: 24px 0; padding: 24px 26px; border: 1px solid rgba(240,185,11,.24);
+  border-radius: 12px; background: linear-gradient(110deg, rgba(240,185,11,.075), rgba(17,22,25,.94));
+}
+.discover-support-panel h2 { margin: 8px 0; font-size: 20px; letter-spacing: -.55px; }
+.discover-support-panel p { max-width: 650px; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.7; }
+.discover-support-panel .primary-action { flex: none; white-space: nowrap; }
+@media (max-width: 720px) {
+  html { scroll-padding-top: 72px; }
+  .ex-mobile-nav { padding-bottom: max(9px, env(safe-area-inset-bottom)); }
+  .discover-support-panel { align-items: flex-start; flex-direction: column; padding: 19px; }
+  .discover-support-panel .primary-action { width: 100%; justify-content: center; }
+  .market-table-wrap { overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .terminal-pair-select { overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; }
+  .terminal-tabs { overflow-x: auto; max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+/* Consistent form controls and action feedback across customer/admin workspaces. */
+button:not(:disabled) { cursor: pointer; }
+button:active:not(:disabled) { transform: translateY(1px); }
+input, select, textarea { min-width: 0; max-width: 100%; accent-color: var(--yellow); }
+input::placeholder, textarea::placeholder { color: #77838c; opacity: 1; }
+input:disabled, select:disabled, textarea:disabled { color: #8a949b; }
+.auth-form input, .asset-open-wallet input, .asset-open-wallet select,
+.asset-funding-section input, .asset-funding-section select,
+.asset-funding-section textarea, .discover-service-card input,
+.discover-service-card textarea {
+  max-width: 100%;
+}
+.market-card, .asset-account-panel, .asset-funding-section, .discover-service-card,
+.customer-info-panel, .customer-wallet-panel {
+  overflow-wrap: anywhere;
+}
+.primary-action:focus-visible, .outline-action:focus-visible, .btn:focus-visible {
+  outline-offset: 3px;
+}
+@media (max-width: 720px) {
+  .auth-card { width: 100%; }
+  .asset-open-wallet { align-items: flex-start; flex-direction: column; }
+  .asset-open-wallet > * { width: 100%; }
+  .asset-open-wallet button, .asset-open-wallet select { min-height: 42px; }
+  .customer-top-actions { flex-wrap: wrap; gap: 9px; }
+}

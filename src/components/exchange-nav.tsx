@@ -40,13 +40,13 @@ export function ExchangeNav() {
   }, []);
 
   return <>
-    <div className="ex-announcement"><span className="ex-dot"/> BINX DEVELOPMENT PREVIEW <span className="ex-announcement-copy">· Trading and money movement remain disabled in this environment</span><Link href="/dashboard">Account status <ArrowUpRight size={12}/></Link></div>
+    <div className="ex-announcement"><span className="ex-dot"/> BINX DEVELOPMENT PREVIEW <span className="ex-announcement-copy">· Preview environment · Live order execution is not enabled</span><Link href="/dashboard">Account status <ArrowUpRight size={12}/></Link></div>
     <header className="ex-header"><div className="ex-header-inner">
       <div className="ex-brand-group">
         <button type="button" className="ex-brand-mark ex-sidebar-trigger" aria-label="Open customer sidebar" aria-expanded={drawerOpen} aria-controls="binx-customer-drawer" onClick={() => setDrawerOpen(true)}><span>B</span></button>
         <Link href="/" className="ex-brand-word">bin<span>X</span></Link>
       </div>
-      <nav className="ex-primary-nav" aria-label="Primary navigation"><Link href="/markets"><Compass size={15}/> Markets</Link><Link href="/trade"><CandlestickChart size={15}/> Trade</Link><Link href="/assets"><Wallet size={15}/> Assets</Link><Link href="/discover">Products</Link><Link href="/discover">Learn</Link></nav>
+      <nav className="ex-primary-nav" aria-label="Primary navigation"><Link href="/markets"><Compass size={15}/> Markets</Link><Link href="/trade"><CandlestickChart size={15}/> Trade</Link><Link href="/assets"><Wallet size={15}/> Assets</Link><Link href="/discover">Products</Link><Link href="/discover#learn-earn">Learn</Link></nav>
       <div className="ex-header-actions">{accountEmail ? <><Link href="/dashboard" className="ex-login ex-account-link"><UserRound size={16}/> My account</Link><span className="ex-account-email">{accountEmail}</span><SignOutButton /></> : <><Link href="/auth?mode=signin" className="ex-login">Log in</Link><Link href="/auth" className="ex-register">Register</Link></>}</div>
     </div></header>
 
@@ -57,14 +57,14 @@ export function ExchangeNav() {
         <section className="exchange-sidebar-account">
           <div className="exchange-sidebar-user"><span className="exchange-sidebar-avatar"><UserRound size={19}/></span><div><strong>{accountEmail ? "Your profile" : "Customer profile"}</strong><small>{accountEmail ?? "Guest preview · Not signed in"}</small></div></div>
           <Link href={accountEmail ? "/dashboard" : "/auth?mode=signin"} className="exchange-sidebar-signin" onClick={closeDrawer}>{accountEmail ? "Open account dashboard" : "Log in / Create account"} <ArrowUpRight size={12}/></Link>{accountEmail && <div className="exchange-sidebar-signout"><SignOutButton /></div>}
-          <div className="exchange-sidebar-verification"><span>{accountEmail ? "Verify your account" : "Verification status"}</span><strong><i/> {accountEmail ? "Verification not started" : "Sign-in required"}</strong><small>{accountEmail ? "Complete identity checks to prepare your account for future services." : "Your identity verification status will appear here after you sign in."}</small>{accountEmail && <Link href="/dashboard#verification" onClick={closeDrawer}>Start verification <ArrowUpRight size={12}/></Link>}</div>
+          <div className="exchange-sidebar-verification"><span>{accountEmail ? "Verify your account" : "Verification status"}</span><strong><i/> {accountEmail ? "View verification status" : "Sign-in required"}</strong><small>{accountEmail ? "Check your current review status and submit identity documents from your dashboard." : "Your identity verification status will appear here after you sign in."}</small>{accountEmail && <Link href="/dashboard#verification" onClick={closeDrawer}>Open verification <ArrowUpRight size={12}/></Link>}</div>
         </section>
         <div className="binx-drawer-section">
           <div className="binx-drawer-section-title"><UserRound/><span>PERSONAL ACCOUNT</span></div>
           <div className="binx-drawer-tiles">
             <NavLink href="/dashboard" onClick={closeDrawer}><UserRound/><strong>Profile & account</strong></NavLink>
             <NavLink href="/dashboard#verification" onClick={closeDrawer}><ShieldCheck/><strong>Identity verification</strong></NavLink>
-            <NavLink href="/dashboard#settings" onClick={closeDrawer}><Settings/><strong>Account settings</strong></NavLink>
+            <NavLink href="/dashboard" onClick={closeDrawer}><Settings/><strong>Account overview</strong></NavLink>
           </div>
         </div>
         <div className="binx-drawer-section">
@@ -75,7 +75,7 @@ export function ExchangeNav() {
             <NavLink href="/trade#orders" onClick={closeDrawer}><History/><strong>Open orders</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><ChartNoAxesCombined/><strong>Order & trade history</strong></NavLink>
             <NavLink href="/markets#favorites" onClick={closeDrawer}><Sparkles/><strong>Favorite pairs</strong></NavLink>
-            <NavLink href="/markets#alerts" onClick={closeDrawer}><Bell/><strong>Price alerts</strong></NavLink>
+            <div className="binx-drawer-tile-disabled" aria-disabled="true"><Bell/><strong>Price alerts</strong><em>SOON</em></div>
           </div>
         </div>
         <div className="binx-drawer-section">
@@ -85,7 +85,7 @@ export function ExchangeNav() {
             <NavLink href="/assets#deposit" onClick={closeDrawer}><ArrowDownToLine/><strong>Deposit</strong></NavLink>
             <NavLink href="/assets#withdraw" onClick={closeDrawer}><ArrowUpFromLine/><strong>Withdraw</strong></NavLink>
             <NavLink href="/assets#convert" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
-            <NavLink href="/assets#history" onClick={closeDrawer}><History/><strong>Transaction history</strong></NavLink>
+            <NavLink href="/assets#withdraw" onClick={closeDrawer}><History/><strong>Withdrawal history</strong></NavLink>
           </div>
         </div>
         <div className="binx-drawer-section">

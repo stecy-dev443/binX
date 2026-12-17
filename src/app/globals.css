@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/typography.css";
+@import "../styles/polish.css";
 
 :root{--bg:#090b0d;--panel:#111519;--panel2:#151b20;--line:#252d33;--muted:#89949d;--text:#f4f6f7;--yellow:#f0b90b;--green:#0ecb81;--red:#f6465d;--gold-soft:rgba(240,185,11,.11)}
 *{box-sizing:border-box}

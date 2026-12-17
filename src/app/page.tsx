@@ -96,7 +96,7 @@ export default function Home() {
 
         <section className="bx2-trust-strip">
           <div className="bx2-trust-icon"><ShieldCheck size={23} /></div>
-          <div><span className="bx2-eyebrow">BUILT AROUND TRANSPARENCY</span><h2>Know what’s available. Know what’s not.</h2><p>Market prices are public references. Customer balances come from authenticated ledger records. Deposits, withdrawals and order execution remain unavailable until their required integrations and controls are enabled.</p></div>
+          <div><span className="bx2-eyebrow">BUILT AROUND TRANSPARENCY</span><h2>Know what’s available. Know what’s not.</h2><p>Market prices are public references. Customer balances come from authenticated ledger records. Live order execution is not enabled yet. Funding and withdrawal options, eligibility and review steps are shown in your Assets workspace.</p></div>
           <Link href="/discover#support" className="bx2-trust-link">Help & support <CircleHelp size={15} /></Link>
         </section>
       </div>
