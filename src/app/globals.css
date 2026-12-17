@@ -584,3 +584,37 @@ html{scroll-behavior:auto}
  .ex-mobile-more>a strong{font-size:10px}
  .ex-mobile-open-sidebar{min-height:40px;display:flex;align-items:center;gap:9px;padding:9px;border:1px solid #51451f;border-radius:7px;background:#252117;color:#f0b90b;font-size:10px;font-weight:800}
 }
+
+
+/* Signature BinX scrollbar — premium gold rail with a soft glow */
+.binx-customer-drawer,
+.ex-mobile-more{
+  scrollbar-width:thin;
+  scrollbar-color:#e9b949 #171e25;
+  scrollbar-gutter:stable;
+}
+.binx-customer-drawer::-webkit-scrollbar,
+.ex-mobile-more::-webkit-scrollbar{
+  width:9px;
+  height:9px;
+}
+.binx-customer-drawer::-webkit-scrollbar-track,
+.ex-mobile-more::-webkit-scrollbar-track{
+  margin:10px 0;
+  border-radius:999px;
+  background:linear-gradient(180deg,#11171d,#202832 50%,#11171d);
+  border:1px solid #303943;
+}
+.binx-customer-drawer::-webkit-scrollbar-thumb,
+.ex-mobile-more::-webkit-scrollbar-thumb{
+  min-height:46px;
+  border:2px solid #171e25;
+  border-radius:999px;
+  background:linear-gradient(180deg,#fff0a6 0%,#f0b90b 42%,#c98216 100%);
+  box-shadow:0 0 8px #f0b90b66, inset 0 1px 0 #ffffffa6;
+}
+.binx-customer-drawer::-webkit-scrollbar-thumb:hover,
+.ex-mobile-more::-webkit-scrollbar-thumb:hover{
+  background:linear-gradient(180deg,#fff6c9 0%,#ffd84d 45%,#e99b24 100%);
+  box-shadow:0 0 13px #f0b90bba,0 0 3px #fff0a6;
+}
