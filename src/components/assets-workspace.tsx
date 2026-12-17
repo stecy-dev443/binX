@@ -110,31 +110,31 @@ export function AssetsWorkspace() {
     </>}
     <style jsx global>{`
       .bx-wallet{display:grid;gap:22px;color:var(--text,#eaecef)}
-      .bx-overview{padding:25px;border-radius:18px;border:1px solid #2e3942;background:radial-gradient(ellipse at 88% 0%,#1b493d 0%,transparent 48%),linear-gradient(135deg,#121c20,#11161b 72%);box-shadow:0 18px 48px #0002}
+      .bx-overview{padding:25px;border-radius:18px;border:1px solid #2e3942;background:radial-gradient(ellipse at 88% 0%,rgba(240,185,11,.12) 0%,transparent 48%),linear-gradient(135deg,#171a1e,#111519 72%);box-shadow:0 18px 48px #0002}
       .bx-overview-top,.bx-total-line,.bx-total-foot,.bx-section-heading,.bx-add-currency{display:flex;align-items:center;justify-content:space-between;gap:14px}
-      .bx-kicker{font-size:10px;letter-spacing:1.6px;font-weight:800;color:#76c9a8}
+      .bx-kicker{font-size:10px;letter-spacing:1.6px;font-weight:800;color:var(--yellow,#f0b90b)}
       .bx-overview h2,.bx-section-heading h2{font-size:21px;letter-spacing:-.5px;margin:7px 0 4px}
       .bx-overview p,.bx-section-heading p{font-size:12px;color:#9ba8ae;margin:0;line-height:1.6}
       .bx-icon-button{width:38px;height:38px;border:1px solid #ffffff24;background:#ffffff0b;color:#eaf3ee;border-radius:11px;display:grid;place-items:center}
       .bx-total-line{justify-content:flex-start;flex-wrap:wrap;margin:22px 0 8px}
       .bx-total-line>strong{font-size:clamp(30px,6vw,43px);letter-spacing:-1.4px;font-weight:800}
       .bx-refresh{display:flex;align-items:center;gap:7px;border:1px solid #ffffff24;border-radius:20px;background:#ffffff0b;color:#c6d4ce;padding:8px 11px;font-size:11px}
-      .bx-total-foot{font-size:11px;color:#9ba8ae;flex-wrap:wrap}.bx-total-foot select{margin-left:6px;background:#1b2729;color:#edf5ef;border:1px solid #ffffff25;border-radius:7px;padding:6px}
+      .bx-total-foot{font-size:11px;color:#9ba8ae;flex-wrap:wrap}.bx-total-foot select{margin-left:6px;background:#111519;color:#edf5ef;border:1px solid #ffffff25;border-radius:7px;padding:6px}
       .bx-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px;padding-top:19px;border-top:1px solid #ffffff1c}
       .bx-actions button{display:flex;flex-direction:column;align-items:center;gap:9px;background:transparent;border:0;color:#eaf0ed;cursor:pointer;font-size:11px}
       .bx-action-icon{width:47px;height:47px;border-radius:15px;display:grid;place-items:center}
-      .bx-green{background:#1d4738;color:#79d8ad}.bx-blue{background:#1b3d50;color:#80c8f1}.bx-purple{background:#392b50;color:#c2a2ff}.bx-gold{background:#4b3a1d;color:#f3c76c}
-      .bx-assets-section,.bx-funding-card{padding:22px;border-radius:16px;background:#141a20;border:1px solid #29323b}
+      .bx-green{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-blue{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-purple{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-gold{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}
+      .bx-assets-section,.bx-funding-card{padding:22px;border-radius:16px;background:var(--panel,#111519);border:1px solid var(--line,#252d33)}
       .bx-count,.bx-method-tag,.bx-coming-soon{font-size:10px;color:#aab7b1;background:#ffffff0b;border:1px solid #ffffff16;border-radius:20px;padding:7px 10px;white-space:nowrap}
       .bx-asset-list{margin-top:17px;display:grid}
       .bx-asset-row{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #ffffff10}
-      .bx-coin{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#243c35;color:#8dd7b2;font-weight:800}
+      .bx-coin{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:var(--gold-soft,rgba(240,185,11,.11));color:var(--yellow,#f0b90b);font-weight:800}
       .bx-asset-name{display:grid;gap:4px;min-width:0}.bx-asset-name strong{font-size:13px}.bx-asset-name small,.bx-asset-value small,.bx-add-currency small{font-size:10px;color:#8e9aa2}
       .bx-asset-value{margin-left:auto;text-align:right;display:grid;gap:5px}.bx-asset-value strong{font-size:13px;font-variant-numeric:tabular-nums}
       .bx-add-currency{padding-top:17px;flex-wrap:wrap}.bx-add-currency>div{display:grid;gap:4px}.bx-add-currency strong{font-size:12px}
       .bx-funding-card{scroll-margin-top:20px}.bx-method-tag{display:flex;align-items:center;gap:6px}
-      .bx-expand-action{margin-top:17px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border-radius:11px;border:1px solid #35434a;background:#1a2529;color:#e9f2ed;font-size:12px;cursor:pointer}
-      .bx-expand-action span:first-child{display:flex;align-items:center;gap:9px;font-weight:750}.bx-expand-action span:last-child{color:#9eb2a7;font-size:11px}
+      .bx-expand-action{margin-top:17px;width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border-radius:11px;border:1px solid var(--line,#252d33);background:#171d22;color:#e9f2ed;font-size:12px;cursor:pointer}
+      .bx-expand-action span:first-child{display:flex;align-items:center;gap:9px;font-weight:750}.bx-expand-action span:last-child{color:var(--yellow,#f0b90b);font-size:11px}
       .bx-footnote{font-size:10px;line-height:1.6;color:#839099;margin:0}
       .bx-empty,.bx-loading{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:30px 16px;color:#a9b5b0}
       .bx-empty strong{color:#e8efeb;font-size:13px}.bx-empty p{max-width:370px;font-size:11px;line-height:1.6;margin:0;color:#8f9ba2}
