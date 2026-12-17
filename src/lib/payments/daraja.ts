@@ -14,6 +14,20 @@ type TokenResponse = { access_token?: string; expires_in?: string };
 
 let tokenCache: { token: string; expiresAt: number; baseUrl: string } | null = null;
 
+export function getDarajaReadiness(): "configured-not-probed" | "missing-credentials" | "invalid-environment" | "live-disabled" {
+  const environment = process.env.DARAJA_ENVIRONMENT ?? "sandbox";
+  if (environment !== "sandbox" && environment !== "production") return "invalid-environment";
+  if (environment === "production" && process.env.DARAJA_LIVE_ENABLED !== "true") return "live-disabled";
+  const required = [
+    process.env.DARAJA_CONSUMER_KEY,
+    process.env.DARAJA_CONSUMER_SECRET,
+    process.env.DARAJA_SHORTCODE,
+    process.env.DARAJA_PASSKEY,
+    process.env.DARAJA_CALLBACK_URL
+  ];
+  return required.every(value => Boolean(value?.trim())) ? "configured-not-probed" : "missing-credentials";
+}
+
 function getConfig(): DarajaConfig {
   const environment = (process.env.DARAJA_ENVIRONMENT ?? "sandbox") as DarajaEnvironment;
   if (environment !== "sandbox" && environment !== "production") {
