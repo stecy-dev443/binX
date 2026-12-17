@@ -10,7 +10,7 @@ import {
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
-import { SignOutButton } from "@/components/sign-out-button";
+import { ExchangeNav } from "@/components/exchange-nav";
 import "./dashboard.css";
 
 type WalletBalance = {
@@ -60,26 +60,7 @@ export default async function DashboardPage() {
 
   return (
     <main className="bx-account-app">
-      <header className="bx-account-topbar">
-        <div className="bx-account-brand-wrap">
-          <Link className="bx-account-brand" href="/"><span className="bx-account-brand-mark">B</span><span>bin<span>X</span></span></Link>
-          <span className="bx-account-divider"/>
-          <nav className="bx-account-topnav" aria-label="Main navigation">
-            <Link href="/markets">Buy Crypto</Link>
-            <Link href="/markets">Markets</Link>
-            <Link href="/trade">Trade</Link>
-            <Link href="/discover#learn-earn">Earn</Link>
-            <Link href="/discover">Discover</Link>
-          </nav>
-        </div>
-        <div className="bx-account-top-actions">
-          <Link href="/markets" className="bx-account-search"><Compass size={16}/><span>Explore markets</span></Link>
-          <Link href="/assets#deposit" className="bx-account-deposit"><ArrowDownToLine size={15}/> Deposit</Link>
-          <Link href="/discover#support" className="bx-account-icon-btn" aria-label="Help and support"><CircleHelp size={17}/></Link>
-          <div className="bx-account-user"><span className="bx-account-avatar">{initials}</span><span className="bx-account-user-name">{displayName}</span></div>
-          <SignOutButton />
-        </div>
-      </header>
+      <ExchangeNav />
 
       <div className="bx-account-layout">
         <aside className="bx-account-sidebar" aria-label="Account navigation">
