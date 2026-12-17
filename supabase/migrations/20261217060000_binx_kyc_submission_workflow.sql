@@ -104,7 +104,7 @@ begin
   if p_decision not in ('approved','rejected','needs_more_info') then
     raise exception 'invalid decision';
   end if;
-  if p_decision <> 'approved' and nullif(btrim(p_reason), '') is null then
+  if nullif(btrim(p_reason), '') is null then
     raise exception 'review reason required';
   end if;
 
