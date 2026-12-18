@@ -29,6 +29,9 @@ export function AccountIdentityPanel() {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
   const [addressUnavailable, setAddressUnavailable] = useState(false);
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState("");
+  const [savingName, setSavingName] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -41,6 +44,7 @@ export function AccountIdentityPanel() {
       const profilePayload = await profileResponse.json();
       if (!profileResponse.ok) throw new Error(profilePayload.error ?? "Account profile could not be loaded.");
       setProfile(profilePayload.profile);
+      setNameDraft(profilePayload.profile.displayName ?? "");
       if (addressResponse.ok) {
         const addressPayload = await addressResponse.json();
         setAddresses(Array.isArray(addressPayload.addresses) ? addressPayload.addresses : []);
@@ -82,6 +86,19 @@ export function AccountIdentityPanel() {
     return () => { active = false; };
   }, []);
 
+  async function saveDisplayName() {
+    const displayName = nameDraft.trim().replace(/\s+/g, " ");
+    setSavingName(true); setError("");
+    try {
+      const response = await fetch("/api/profile", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ displayName }) });
+      const payload = await response.json();
+      if (!response.ok) throw new Error(payload.error ?? "Name could not be saved.");
+      setProfile(current => current ? { ...current, displayName: payload.profile.displayName } : current);
+      setNameDraft(payload.profile.displayName); setEditingName(false);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Name could not be saved."); }
+    finally { setSavingName(false); }
+  }
+
   async function copyValue(value: string, key: string) {
     try {
       await navigator.clipboard.writeText(value);
@@ -103,8 +120,9 @@ export function AccountIdentityPanel() {
         <div className="bx-customer-id-copy"><span>BINX CUSTOMER ID</span><strong>{profile.customerId}</strong><small>Unique account reference · Keep this ID for support enquiries</small></div>
         <button type="button" onClick={() => void copyValue(profile.customerId, "customer")} aria-label="Copy BinX customer ID">{copied === "customer" ? <Check size={17}/> : <Copy size={17}/>}<span>{copied === "customer" ? "Copied" : "Copy ID"}</span></button>
       </div>
+      <div className="bx-identity-name-card"><div><span>YOUR DISPLAY NAME</span><strong>{profile.displayName || "Choose your customer name"}</strong><small>This is how your name appears across BinX. Your email is not your customer identity.</small></div><button type="button" onClick={() => { setNameDraft(profile.displayName ?? ""); setEditingName(value => !value); }}>{editingName ? "Cancel" : "Edit name"}</button></div>
+      {editingName && <form className="bx-name-editor" onSubmit={event => { event.preventDefault(); void saveDisplayName(); }}><label htmlFor="bx-display-name">Customer display name</label><input id="bx-display-name" value={nameDraft} onChange={event => setNameDraft(event.target.value)} minLength={2} maxLength={40} required placeholder="Enter the name you want displayed"/><button type="submit" disabled={savingName}>{savingName ? "Saving…" : "Save name"}</button></form>}
       <div className="bx-identity-details">
-        <div><span>Full name</span><strong>{profile.displayName || "Not added yet"}</strong></div>
         <div><span>Email address</span><strong>{profile.email || "Not available"}</strong></div>
         <div><span>Username</span><strong>{profile.username ? "@" + profile.username : "Not set"}</strong></div>
         <div><span>Phone number</span><strong>{profile.phoneNumber || "Not added yet"}</strong></div>
@@ -129,6 +147,9 @@ export function AccountIdentityPanel() {
       .bx-customer-id-copy strong{font-size:22px;letter-spacing:1.4px}
       .bx-customer-id-copy small{font-size:10px;color:#9ca7ad}
       .bx-customer-id-card button,.bx-crypto-address button{display:flex;align-items:center;gap:7px;border:1px solid #66551f;border-radius:8px;background:#f0b90b12;color:#f0c84f;padding:9px 11px;font-size:10px;font-weight:750}
+      .bx-identity-name-card{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 17px;border:1px solid #354149;border-radius:11px;background:linear-gradient(110deg,#1c252b,#141a1f)}
+      .bx-identity-name-card>div{display:grid;gap:5px;min-width:0}.bx-identity-name-card span{font-size:9px;letter-spacing:1.2px;color:#c6b16a;font-weight:800}.bx-identity-name-card strong{font-size:17px;overflow-wrap:anywhere}.bx-identity-name-card small{font-size:10px;color:#9ca7ad;line-height:1.5}.bx-identity-name-card button,.bx-name-editor button{border:1px solid #66551f;border-radius:8px;background:#f0b90b;color:#17191d;padding:9px 13px;font-size:10px;font-weight:800;white-space:nowrap}
+      .bx-name-editor{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;padding:13px;border:1px solid #354149;border-radius:10px;background:#101519}.bx-name-editor label{grid-column:1/-1;font-size:10px;color:#c6b16a;font-weight:700}.bx-name-editor input{min-width:0;height:38px;padding:0 11px;border:1px solid #354149;border-radius:7px;background:#0b0f12;color:#e9eef1;font-size:12px;outline:none}.bx-name-editor input:focus{border-color:#d9ae35}.bx-name-editor button:disabled{opacity:.6}
       .bx-identity-details{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;border:1px solid #273139;border-radius:10px;overflow:hidden;background:#273139}
       .bx-identity-details>div{display:grid;gap:6px;min-width:0;padding:13px;background:#12181c}
       .bx-identity-details span{font-size:9px;color:#84919a;text-transform:uppercase;letter-spacing:.6px}
@@ -148,7 +169,7 @@ export function AccountIdentityPanel() {
       .bx-crypto-address-info small{margin-left:7px;color:#9ba6ad;font-size:9px;font-weight:500}
       .bx-crypto-address-info code{font-size:10px;color:#b9c4ca;overflow-wrap:anywhere}
       .bx-crypto-address-info>span{font-size:9px;color:#a9b4ba}
-      @media(max-width:650px){.bx-identity-panel{padding:16px}.bx-identity-details{grid-template-columns:repeat(2,minmax(0,1fr))}.bx-customer-id-card{flex-wrap:wrap}.bx-customer-id-copy strong{font-size:19px}.bx-customer-id-card button{margin-left:auto}.bx-identity-heading{align-items:flex-start}.bx-identity-heading h2{font-size:16px}}
+      @media(max-width:650px){.bx-identity-panel{padding:16px}.bx-name-editor{grid-template-columns:1fr}.bx-name-editor label{grid-column:auto}.bx-identity-name-card{align-items:flex-start}.bx-identity-name-card strong{font-size:15px}.bx-identity-details{grid-template-columns:repeat(2,minmax(0,1fr))}.bx-customer-id-card{flex-wrap:wrap}.bx-customer-id-copy strong{font-size:19px}.bx-customer-id-card button{margin-left:auto}.bx-identity-heading{align-items:flex-start}.bx-identity-heading h2{font-size:16px}}
     `}</style>
   </section>;
 }
