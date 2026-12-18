@@ -121,3 +121,40 @@ Prevent unauthenticated or mis-correlated payment callbacks from changing a cust
 - `DARAJA_CALLBACK_TOKEN`: a high-entropy random secret.
 - `DARAJA_CALLBACK_URL`: the public HTTPS webhook URL with `?token=<same-secret>`.
 - Existing Daraja sandbox credentials and `SUPABASE_SERVICE_ROLE_KEY` are still required. Do not enable live mode without Safaricom production approval.
+
+
+### Verification update
+- Wallet restoration commit `5231630` CI run #277 completed successfully, including local Supabase migrations, database tests and production build.
+- Daraja hardening commit `d974fd4` CI run #288: dependency install, audit, typecheck, unit tests and ESLint have passed. Local Supabase startup is still running; database reset/tests and production build remain pending.
+
+## Next priority — hosted wallet credentials (blocked)
+### Goal
+Restore the server-side wallet API without exposing secrets or weakening Supabase security.
+
+### Three checks attempted
+1. Inspected all Vercel environment targets: `SUPABASE_SERVICE_ROLE_KEY` is absent/empty in Production, Preview and Development.
+2. Queried the connected BinX Supabase project details and project status: project is healthy, but the project-details response does not expose the service-role secret.
+3. Inspected the available Supabase key tools: the connector exposes publishable keys only, not the privileged service-role secret.
+
+### Decision
+- Do not substitute the publishable/anon key for the service-role key.
+- Do not create a fake secret or guess a key.
+- Do not write any secret into GitHub or chat.
+- This task requires the project owner to securely set the Supabase service-role secret in Vercel's encrypted environment settings. Until then, wallet API end-to-end tests are blocked.
+
+## Spot trading — source audit
+### Goal
+Determine whether the current trading terminal can safely accept and settle customer orders.
+
+### Findings
+- `/trade` explicitly labels the terminal as Preview and orders disabled.
+- `src/lib/trading/matching-engine.ts` contains a deterministic in-memory price/time-priority core only; its own contract requires callers to reserve funds and persist fills/book state transactionally.
+- The only market API found is read-only public ticker data. No order placement, cancellation, order book persistence or settlement API route exists under `src/app/api`.
+- The spot migration creates market/risk/order/fill/event tables and RLS, but deliberately creates no execution functions and leaves trading controls disabled.
+- Therefore no customer order can currently be submitted, persisted, matched or settled. Do not enable the Buy/Sell buttons or remove the disabled state.
+- The hosted Supabase project has not received this spot migration; the existing preview database is not isolated from production.
+
+### Decision
+- Do not wire the in-memory matcher directly to a client route or use non-transactional multi-step wallet writes.
+- Before enabling execution, implement and test a single database-transaction boundary for order acceptance, balance reservation, price/time matching, fill creation, fee posting, balance settlement, cancellation release, idempotency, self-trade prevention, risk limits and kill-switch checks.
+- Apply/test schema only in an isolated Supabase branch; branch cost/approval must be checked before creation.
