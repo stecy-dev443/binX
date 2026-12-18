@@ -17,8 +17,8 @@ const serviceLinks = [
   { title: "P2P marketplace", description: "Buy and sell directly with people", href: "/discover#p2p", icon: Users },
   { title: "Learn & Earn", description: "Learn crypto and collect rewards", href: "/discover#learn-earn", icon: GraduationCap, soon: true },
   { title: "BinX Alpha", description: "Explore emerging projects", href: "/discover#binx-alpha", icon: Sparkles, soon: true },
-  { title: "Convert", description: "Convert between supported currencies", href: "/assets#convert", icon: ArrowLeftRight },
-  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-the-day", icon: BookOpen, soon: true },
+  { title: "Convert", description: "Convert between supported currencies", href: "/assets#exchange", icon: ArrowLeftRight },
+  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-day", icon: BookOpen, soon: true },
   { title: "Pay Red Packet", description: "Send digital gifts and rewards", href: "/discover#red-packet", icon: Package, soon: true }
 ];
 
@@ -74,7 +74,7 @@ export function ExchangeNav() {
             <NavLink href="/trade" onClick={closeDrawer}><CandlestickChart/><strong>Spot trading</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><History/><strong>Open orders</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><ChartNoAxesCombined/><strong>Order & trade history</strong></NavLink>
-            <NavLink href="/markets#favorites" onClick={closeDrawer}><Sparkles/><strong>Favorite pairs</strong></NavLink>
+            <div className="binx-drawer-tile-disabled" aria-disabled="true"><Sparkles/><strong>Favorite pairs</strong><em>SOON</em></div>
             <div className="binx-drawer-tile-disabled" aria-disabled="true"><Bell/><strong>Price alerts</strong><em>SOON</em></div>
           </div>
         </div>
