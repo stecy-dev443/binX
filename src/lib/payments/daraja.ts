@@ -10,11 +10,28 @@ type DarajaConfig = {
   callbackUrl: string;
 };
 
+import { timingSafeEqual } from "node:crypto";
+
 type TokenResponse = { access_token?: string; expires_in?: string };
 
 let tokenCache: { token: string; expiresAt: number; baseUrl: string } | null = null;
 
-export function getDarajaReadiness(): "configured-not-probed" | "missing-credentials" | "invalid-environment" | "live-disabled" {
+export function isValidDarajaCallbackToken(supplied: string | null, expected: string | undefined): boolean {
+  if (!supplied || !expected) return false;
+  const actualBytes = Buffer.from(supplied, "utf8");
+  const expectedBytes = Buffer.from(expected, "utf8");
+  return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
+
+function callbackUrlMatchesToken(callbackUrl: string | undefined, token: string | undefined): boolean {
+  if (!callbackUrl || !token) return false;
+  try {
+    const url = new URL(callbackUrl);
+    return url.protocol === "https:" && url.searchParams.get("token") === token;
+  } catch { return false; }
+}
+
+export function getDarajaReadiness(): "configured-not-probed" | "missing-credentials" | "invalid-environment" | "invalid-callback-url" | "live-disabled" {
   const environment = process.env.DARAJA_ENVIRONMENT ?? "sandbox";
   if (environment !== "sandbox" && environment !== "production") return "invalid-environment";
   if (environment === "production" && process.env.DARAJA_LIVE_ENABLED !== "true") return "live-disabled";
@@ -45,7 +62,7 @@ function getConfig(): DarajaConfig {
     throw new Error("Daraja is not configured. Add the required server-side credentials and HTTPS callback URL.");
   }
   const callback = new URL(callbackUrl);
-  if (callback.protocol !== "https:" || callback.hostname === "localhost" || callback.hostname === "127.0.0.1") {
+  if (callback.protocol !== "https:" || callback.hostname === "localhost" || callback.hostname === "127.0.0.1" || callback.searchParams.get("token") !== callbackToken) {
     throw new Error("Daraja callback URL must be a public HTTPS endpoint.");
   }
   return {
