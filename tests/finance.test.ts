@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCurrencyCode, convertMinorUnits, formatMinorUnits, parseMinorUnits } from "../src/lib/finance/money";
 import { assertBalancedJournal, availableMinorUnits, customerLiabilityBalance } from "../src/lib/finance/ledger";
-import { buildStkPassword, formatDarajaTimestamp, isValidDarajaCallbackToken } from "../src/lib/payments/daraja";
+import { buildStkPassword, DarajaStkPushError, formatDarajaTimestamp, isDarajaStkPushOutcomeUnknown, isValidDarajaCallbackToken } from "../src/lib/payments/daraja";
 
 test("parses and formats integer minor units without floating point", () => {
   assert.equal(parseMinorUnits("123.45", 2), 12345n);
@@ -63,4 +63,10 @@ test("authenticates Daraja callbacks with a constant-time shared token check", (
   assert.equal(isValidDarajaCallbackToken("wrong-token", "secret-token"), false);
   assert.equal(isValidDarajaCallbackToken(null, "secret-token"), false);
   assert.equal(isValidDarajaCallbackToken("secret-token", undefined), false);
+});
+
+test("keeps an ambiguous Daraja STK outcome pending instead of falsely failing it", () => {
+  assert.equal(isDarajaStkPushOutcomeUnknown(new DarajaStkPushError("timeout", "unknown")), true);
+  assert.equal(isDarajaStkPushOutcomeUnknown(new DarajaStkPushError("rejected", "rejected")), false);
+  assert.equal(isDarajaStkPushOutcomeUnknown(new Error("configuration missing")), false);
 });
