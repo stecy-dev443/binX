@@ -82,10 +82,6 @@ export function AssetsWorkspace() {
   }, []);
 
   useEffect(() => {
-    void loadWallets();
-  }, [loadWallets]);
-
-  useEffect(() => {
     let active = true;
     if (!wallets.length) return () => { active = false; };
     Promise.all(wallets.map(async wallet => {
