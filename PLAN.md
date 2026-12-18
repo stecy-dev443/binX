@@ -40,3 +40,39 @@ Baseline scores reflect evidence at the start of this pass. Current scores incor
 - An isolated Supabase branch is required for safe Preview testing; branch creation is subject to Supabase cost and organization confirmation.
 - Spot engine persistence/API/atomic settlement are incomplete; order entry remains disabled.
 - Automated KYC provider is not connected; P2P remains out of scope.
+
+
+## 2026-12-18 — Wallet regression audit and restoration
+
+### Goal
+Restore the richer wallet experience without regressing the newer financial controls or reintroducing the React lint failures fixed on the release branch.
+
+### Findings
+- The richer UI exists on `feature/binx-wallet-experience`: total-balance overview, hide/show balance, Deposit and Withdraw quick actions, Exchange converter, Earn information panel, modal funding workflow and asset list.
+- The release branch had replaced that layout with a simpler Assets page. The deposit and withdrawal components themselves were still present; the richer navigation and wallet presentation were not.
+- No `advance` workflow was found in the wallet-experience branch. Do not present an advance product as available until its requirements and implementation are identified.
+- The BinX hosted Supabase project currently has the wallet and deposit tables, but its table inventory contains no `trading_orders` or `trading_fills`; the spot foundation migration on the release branch is not applied to that hosted database.
+- Hosted table inventory shows one wallet account and five deposit intents, but zero journal entries. This is not evidence that any deposit was successfully credited.
+- Vercel environment inspection confirms `SUPABASE_SERVICE_ROLE_KEY` is empty for Production, Preview and Development. Daraja credentials and callback URL are also empty. The server admin client therefore cannot execute wallet RPCs, and STK push cannot authenticate to Daraja.
+- The connected Supabase project does not expose its service-role secret through the available project tools. Do not attempt to infer, expose or replace it with the publishable key.
+
+### Change made
+- Commit `9e15003bfeb891366d77ea6a3c5a73a02632c0ad` restores the richer wallet overview, hide/show balance control, Deposit/Withdraw modal, Exchange section and Earn information panel in `src/components/assets-workspace.tsx`.
+- Kept the release branch's `useSyncExternalStore` display-currency subscription and asynchronous wallet loader rather than copying the older effect-driven state implementation.
+- Reused the current DepositForm and WithdrawalPanel; did not add simulated credits, fake payouts or an unimplemented advance feature.
+
+### Verification status
+- GitHub Actions returned no push or pull-request workflow run for commit `9e15003bfeb891366d77ea6a3c5a73a02632c0ad`.
+- The prior full CI pass on `c19fa021e13b38c954c10e20adefb84999e52b4e` does not verify this new commit.
+- A local repository clone could not be performed because the execution environment could not resolve `github.com`.
+- No deployment or production database mutation was made.
+- **Task status: NOT DONE** — source restoration is committed, but build, lint, tests and runtime verification on this commit remain outstanding.
+
+### Updated priority
+1. Restore/verify the missing server-side Supabase credential through the project owner's secure Supabase/Vercel settings; never substitute a publishable key.
+2. Obtain a runnable isolated test environment and run the complete CI suite against the wallet restoration commit.
+3. Verify the M-Pesa STK callback, provider status query, idempotent ledger credit and customer balance end to end in Daraja sandbox.
+4. Restore the remaining wallet dashboard navigation only after the current Assets workspace passes checks; preserve the existing wallet controls.
+5. Implement persistent spot order entry and atomic settlement only after isolated database tests and risk controls are complete.
+6. Connect an approved KYC provider before enabling automated decisions; keep exception review manual.
+7. Keep P2P disabled until escrow, dispute and release safeguards are implemented and tested.
