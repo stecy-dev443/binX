@@ -983,3 +983,8 @@ html{scroll-behavior:auto}
 .bx-home-security>a{display:inline-flex;align-items:center;gap:5px;margin-left:auto;color:#f0b90b;font-size:9px;white-space:nowrap}
 @media(max-width:800px){.bx-home-hero{grid-template-columns:1fr;gap:17px;padding:26px 0 20px}.bx-home-status{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:0;border:0}.bx-home-status>div{padding:9px 8px;border:1px solid #29323a;border-radius:5px}.bx-home-status strong{font-size:9px}.bx-home-action-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.bx-home-copy h1{font-size:37px;letter-spacing:-1.8px}.bx-home-status{grid-template-columns:1fr}.bx-home-status>div{display:flex;justify-content:space-between;align-items:center}.bx-home-action-grid{gap:7px}.bx-home-action{padding:10px}.bx-home-action>span{width:30px;height:30px}.bx-home-security{align-items:flex-start;flex-wrap:wrap}.bx-home-security>a{margin-left:31px}}
+
+/* BinX customer identity actions */
+.exchange-sidebar-copy-name{align-self:flex-start;border:1px solid #5a4b20;border-radius:6px;background:linear-gradient(110deg,#f0b90b1c,#f0b90b08);color:#f0c84b;padding:5px 8px;font-size:9px;font-weight:750;cursor:pointer;transition:background .15s,border-color .15s}
+.exchange-sidebar-copy-name:hover{background:#f0b90b25;border-color:#c99b18}
+.exchange-sidebar-customer-id{display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:5px 8px;border:1px solid #35414a;border-radius:6px;background:#0c1115;color:#d6bd70;font-size:9px;font-weight:750;letter-spacing:.35px;overflow-wrap:anywhere}
