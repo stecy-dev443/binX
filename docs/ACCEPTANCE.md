@@ -10,6 +10,8 @@ Last reviewed: 18 December 2026.
 - [x] Wallet opening and ledger-derived balance read paths implemented.
 - [x] Exact minor-unit financial arithmetic and double-entry journal controls implemented.
 - [x] Wallet reservations, withdrawal request flow and admin review foundation implemented.
+- [x] MFA-protected KES withdrawal fee configuration is available to authorized administrators; customer submission is disabled until the audited fee schedule is enabled.
+- [x] Customer withdrawal UI displays fee availability and prevents submission when the fee schedule is unavailable or disabled.
 - [x] Admin finance actions protected by staff authority and AAL2/TOTP checks in source.
 - [x] Daraja OAuth, STK Push, STK Query, callback token validation, callback correlation and verified-deposit posting path implemented.
 - [x] STK unknown-outcome handling prevents unsafe blind retry and false failure.
