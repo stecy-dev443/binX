@@ -107,6 +107,10 @@ export default async function DashboardPage() {
       </section>
 
       <section className="customer-section">
+        <AccountIdentityPanel />
+      </section>
+
+      <section className="customer-section">
         <div className="customer-section-heading">
           <div><span className="customer-eyebrow">GETTING STARTED</span><h2>Your next steps</h2><p>Everything you need is easy to find, right here.</p></div>
         </div>
