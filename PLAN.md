@@ -287,3 +287,12 @@ Determine whether the current trading terminal can safely accept and settle cust
 - **Decision:** do not add automatic matching, do not credit by phone/amount/time, do not retry the STK request, and do not mark these intents failed. Keep the existing pending/no-retry behavior. This task is **BLOCKED**, not done.
 - Required before implementation: approved Safaricom Daraja capability/credentials for transaction-status verification, secure Supabase service-role configuration, and a defined audited staff reconciliation procedure. Any manual association must be based on provider-confirmed transaction evidence and enforce one receipt to one deposit.
 - No hosted data was queried or mutated, no payment was initiated, and no deployment was made.
+
+
+## 2026-12-18 — Customer navigation destination fixes (verification pending)
+- **Goal:** ensure the primary navigation and account shortcuts land on existing, usable sections rather than dead anchors.
+- Source audit found `/discover#word-of-the-day` did not match the actual `word-of-day` section ID; Convert shortcuts targeted `/assets#convert` while the actual workspace section is `#exchange`; and Deposit/Withdraw shortcuts navigated to destinations that did not open the funding modal. The Favorites tile pointed to a non-existent `#favorites` section although favorites are not implemented.
+- Corrected the Word of the Day anchor and Convert destinations. Changed the unimplemented Favorite pairs entry to a clearly disabled “SOON” tile instead of a dead link.
+- Added URL destination handling in `AssetsWorkspace`: `/assets?funding=deposit`, `/assets?funding=withdraw`, `/assets#deposit` and `/assets#withdraw` now open the matching funding panel; hash and history changes are observed and listeners are cleaned up.
+- Commits: `82aa57c7b479a58f870e732473a3eae25d89875a`, `80711f8c76658e0d780ff79f390e76a041d66cf1`, `34fc45f8e3e6651f5dd76d45dc4abd535801208b`.
+- **Status: IN PROGRESS — NOT VERIFIED.** CI, build, and browser navigation checks remain required. No deployment or production data mutation was made.
