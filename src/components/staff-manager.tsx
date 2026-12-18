@@ -43,19 +43,16 @@ export function StaffManager({ ownerMode = false }: { ownerMode?: boolean }) {
 
   useEffect(() => {
     let active = true;
-    async function loadInitialStaff() {
-      try {
-        const response = await fetch("/api/admin/staff", { cache: "no-store" });
+    fetch("/api/admin/staff", { cache: "no-store" })
+      .then(async response => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Could not load staff.");
         if (active) setItems(payload.invitations ?? []);
-      } catch (error) {
+      })
+      .catch(error => {
         if (active) setNotice(error instanceof Error ? error.message : "Could not load staff.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadInitialStaff();
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
