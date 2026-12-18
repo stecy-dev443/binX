@@ -227,3 +227,11 @@ Determine whether the current trading terminal can safely accept and settle cust
 - CI for this head has not yet appeared in push or pull-request run queries. **Task status: IN PROGRESS — NOT VERIFIED** until typecheck, tests, lint, database tests and production build pass.
 - This reduces false-failure risk but does not provide automated recovery for a lost STK response with no CheckoutRequestID. Such intents require support reconciliation; do not tell customers to retry blindly. End-to-end sandbox verification remains blocked by missing hosted Daraja and service-role credentials.
 - No deployment, hosted database mutation or payment request was made.
+
+
+### CI closure — Daraja uncertain-outcome protection
+- **Goal:** verify the STK unknown-outcome safeguard before retaining it on the release branch.
+- Push run #321 (`50210049635`) and pull-request run #322 (`50210056283`) both completed successfully. Each passed dependency install, audit, typecheck, unit tests, lint, local Supabase startup, migration reset, database tests and production build.
+- Latest branch-head run #324 (`50210086004`) also passed all substantive checks through production build; GitHub cleanup steps were still completing at the time of this update.
+- **Task status: DONE for code/CI verification.** No real STK request, provider sandbox reconciliation or wallet credit was tested. An unknown response without a stored CheckoutRequestID still needs support reconciliation; no blind retry is safe.
+- No deployment, hosted database mutation or customer payment was made.
