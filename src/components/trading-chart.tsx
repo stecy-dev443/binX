@@ -19,9 +19,9 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [kind, setKind] = useState<"Candles" | "Line">("Candles");
   const [showEma, setShowEma] = useState(false);
   const [payload, setPayload] = useState<ChartPayload | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const requestKey = `${symbol}:${interval}:${refreshNonce}`;
+  const [requestState, setRequestState] = useState<{ key: string; status: "idle" | "success" | "error"; error: string }>({ key: "", status: "idle", error: "" });
+  const [streamError, setStreamError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [panOffset, setPanOffset] = useState(0);
@@ -52,24 +52,17 @@ export function TradingChart({ symbol }: { symbol: string }) {
           (i === 0 || c.time > all[i - 1].time)
         );
         if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
-        if (mounted) { setPayload(result); setError(""); }
+        if (mounted) { setPayload(result); setRequestState({ key: requestKey, status: "success", error: "" }); setStreamError(""); }
       } catch (cause) {
         if (mounted && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          setError(hasMatchingPayload ? "Live stream reconnecting — showing the last verified candles." : cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
+          setRequestState({ key: requestKey, status: "error", error: cause instanceof Error ? cause.message : "Chart data is temporarily unavailable." });
         }
-      } finally {
-        if (mounted) { setLoading(false); setRefreshing(false); }
       }
     }
 
-    const startTimer = window.setTimeout(() => {
-      setLoading(true);
-      setRefreshing(true);
-      setError("");
-      void loadHistory();
-    }, 0);
-    return () => { mounted = false; window.clearTimeout(startTimer); controller.abort(); };
-  }, [symbol, interval, refreshNonce]);
+    void loadHistory();
+    return () => { mounted = false; controller.abort(); };
+  }, [symbol, interval, refreshNonce, requestKey]);
 
   useEffect(() => {
     if (!hasMatchingPayload) return;
@@ -103,7 +96,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         else return previous;
         return { ...previous, candles: next.slice(-200), fetchedAt: new Date().toISOString() };
       });
-      setError("");
+      setStreamError("");
     };
 
     const connect = () => {
@@ -154,6 +147,10 @@ export function TradingChart({ symbol }: { symbol: string }) {
   }, [symbol, interval, hasMatchingPayload]);
 
   const visiblePayload = payload?.symbol === symbol && payload.interval === interval ? payload : null;
+  const requestMatches = requestState.key === requestKey;
+  const loading = !visiblePayload && !(requestMatches && requestState.status === "error");
+  const refreshing = Boolean(visiblePayload) && !(requestMatches && requestState.status === "success");
+  const error = requestMatches && requestState.status === "error" ? requestState.error : streamError;
   const candles = visiblePayload?.candles ?? EMPTY_CANDLES;
   const geometry = useMemo(() => {
     if (candles.length < 2) return null;
