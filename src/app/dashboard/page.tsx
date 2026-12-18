@@ -6,6 +6,7 @@ import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { SignOutButton } from "@/components/sign-out-button";
 import { KycSubmissionForm } from "@/components/kyc-submission-form";
+import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import "./dashboard.css";
 
 type WalletBalance = {
@@ -29,6 +30,17 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
 
+  let staffRole: string | null = null;
+  try {
+    const roleService = createSupabaseAdminClient();
+    const { data: staffProfile } = await roleService.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+    if (staffProfile?.staff_status === "active") staffRole = staffProfile.role;
+  } catch {
+    // Customer dashboard remains available if the staff-role lookup is temporarily unavailable.
+  }
+  if (staffRole === "support") redirect("/support");
+  if (staffRole === "admin" || staffRole === "finance_admin") redirect("/admin");
+
   let wallets: WalletBalance[] = [];
   let walletUnavailable = false;
   try {
@@ -44,14 +56,31 @@ export default async function DashboardPage() {
   const firstName = metadataName ? metadataName.split(/\s+/)[0] : "there";
 
   return (
-    <main className="customer-dashboard">
-      <header className="customer-topbar">
-        <Link className="customer-brand" href="/"><span className="customer-brand-mark">B</span>binX</Link>
-        <nav className="customer-top-actions" aria-label="Account navigation">
-          <Link href="/markets">Explore markets</Link>
-          <Link href="/discover#support">Help & support</Link>
-          <SignOutButton />
-        </nav>
+    <main className="exchange-page customer-account-page">
+      <ExchangeNav />
+      <div className="customer-account-layout">
+        <aside className="customer-account-sidebar" aria-label="Account navigation">
+          <div className="customer-sidebar-title">ACCOUNT CENTRE</div>
+          <Link className="customer-sidebar-link active" href="/dashboard"><span>⌂</span> Dashboard</Link>
+          <div className="customer-sidebar-group">ASSETS</div>
+          <Link className="customer-sidebar-link" href="/assets"><span>◈</span> Overview</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=deposit"><span>↓</span> Deposit</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=withdraw"><span>↑</span> Withdraw</Link>
+          <Link className="customer-sidebar-link" href="/assets#exchange"><span>⇄</span> Convert</Link>
+          <div className="customer-sidebar-group">MARKETS & ORDERS</div>
+          <Link className="customer-sidebar-link" href="/markets"><span>⌁</span> Markets</Link>
+          <Link className="customer-sidebar-link" href="/trade"><span>▥</span> Spot trading</Link>
+          <Link className="customer-sidebar-link" href="/trade#orders"><span>◷</span> Order history</Link>
+          <div className="customer-sidebar-group">ACCOUNT & SUPPORT</div>
+          <Link className="customer-sidebar-link" href="/dashboard#verification"><span>✓</span> Verification</Link>
+          <Link className="customer-sidebar-link" href="/dashboard#settings"><span>⚙</span> Settings</Link>
+          <Link className="customer-sidebar-link" href="/discover#support"><span>?</span> Help & support</Link>
+          <div className="customer-sidebar-foot">BinX account workspace</div>
+        </aside>
+        <div className="customer-dashboard">
+      <header className="customer-account-heading">
+        <div><span className="customer-eyebrow">ACCOUNT OVERVIEW</span><h1>Dashboard</h1><p>Manage your account, wallets and exchange activity.</p></div>
+        <div className="customer-profile-chip"><span className="customer-profile-avatar">{(metadataName || user.email || "B").slice(0,1).toUpperCase()}</span><div><strong>{metadataName || "BinX customer"}</strong><small>{user.email}</small></div></div>
       </header>
 
       <section className="customer-welcome">
@@ -127,6 +156,9 @@ export default async function DashboardPage() {
       <section className="customer-section" id="verification"><KycSubmissionForm /></section>
 
       <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
+        </div>
+      </div>
+      <ExchangeFooter />
     </main>
   );
 }
