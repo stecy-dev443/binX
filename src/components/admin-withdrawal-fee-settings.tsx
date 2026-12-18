@@ -7,6 +7,7 @@ type Fee = { enabled: boolean; feeMinor: string };
 export function AdminWithdrawalFeeSettings() {
   const [feeKes, setFeeKes] = useState("0.00");
   const [enabled, setEnabled] = useState(false);
+  const [approvalConfirmed, setApprovalConfirmed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -21,6 +22,7 @@ export function AdminWithdrawalFeeSettings() {
       const fee = payload.fee as Fee;
       setFeeKes((Number(fee.feeMinor) / 100).toFixed(2));
       setEnabled(Boolean(fee.enabled));
+      setApprovalConfirmed(false);
       setError(false);
       setNotice("");
     } catch (cause) {
@@ -37,6 +39,12 @@ export function AdminWithdrawalFeeSettings() {
     setBusy(true);
     setError(false);
     setNotice("");
+    if (enabled && !approvalConfirmed) {
+      setError(true);
+      setNotice("Confirm that the owner has approved this KES fee schedule before enabling withdrawals.");
+      setBusy(false);
+      return;
+    }
     try {
       const response = await fetch("/api/admin/withdrawal-fees", {
         method: "POST",
@@ -48,6 +56,7 @@ export function AdminWithdrawalFeeSettings() {
       const fee = payload.fee as Fee;
       setFeeKes((Number(fee.feeMinor) / 100).toFixed(2));
       setEnabled(Boolean(fee.enabled));
+      setApprovalConfirmed(false);
       setNotice(enabled
         ? "KES withdrawal requests are enabled with the saved fee."
         : "KES withdrawal requests are paused.");
@@ -70,10 +79,11 @@ export function AdminWithdrawalFeeSettings() {
         <input inputMode="decimal" value={feeKes} onChange={event => setFeeKes(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" disabled={loading || busy} />
       </label>
       <label className="toggle">
-        <input type="checkbox" checked={enabled} onChange={event => setEnabled(event.target.checked)} disabled={loading || busy} />
+        <input type="checkbox" checked={enabled} onChange={event => { setEnabled(event.target.checked); setApprovalConfirmed(false); }} disabled={loading || busy} />
         Enable KES withdrawal requests
       </label>
-      <button type="button" disabled={loading || busy} onClick={() => void save()}>
+      {enabled && <label className="toggle"><input type="checkbox" checked={approvalConfirmed} onChange={event => setApprovalConfirmed(event.target.checked)} disabled={loading || busy} /> I confirm the business owner has approved this fee schedule.</label>}
+      <button type="button" disabled={loading || busy || (enabled && !approvalConfirmed)} onClick={() => void save()}>
         {loading ? "Loading…" : busy ? "Saving…" : "Save withdrawal settings"}
       </button>
       {notice && <p className={error ? "error" : "notice"} role="status">{notice}</p>}
