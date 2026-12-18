@@ -53,22 +53,19 @@ export function KycSubmissionForm() {
 
   useEffect(() => {
     let active = true;
-    async function loadInitialStatus() {
-      try {
-        const response = await fetch("/api/kyc", { cache: "no-store" });
+    fetch("/api/kyc", { cache: "no-store" })
+      .then(async response => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Verification status could not be loaded.");
         if (active) { setKycCase(payload.case ?? null); setStatusUnavailable(false); }
-      } catch (error) {
+      })
+      .catch(error => {
         if (active) {
           setStatusUnavailable(true);
           setMessage(error instanceof Error ? error.message : "Verification status could not be loaded.");
         }
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadInitialStatus();
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
