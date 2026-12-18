@@ -274,3 +274,16 @@ Determine whether the current trading terminal can safely accept and settle cust
 ### Release-branch CI trigger state
 - Direct push checks run on `main`; the release branch is checked through its pull request and manual dispatch remains available.
 - Branch-scoped concurrency cancels stale runs within the PR branch group. Current PR run #335 passed in full.
+
+
+## 2026-12-18 — Daraja unknown-outcome reconciliation audit (BLOCKED)
+- **Goal:** recover a potentially paid STK request whose Daraja response was lost, without guessing which customer intent to credit.
+- Reviewed current STK route, callback route, customer deposit-status route, Daraja adapter and `20261214000500_binx_daraja_deposit_workflow.sql`.
+- Confirmed the unknown-outcome path intentionally leaves the intent in `initiating`. The STK adapter throws away any incomplete response; no `MerchantRequestID` or `CheckoutRequestID` is persisted in that case. The callback route only finds an intent by the saved `checkout_request_id`, then validates the saved merchant ID. Therefore a callback for an unknown-outcome intent cannot currently be matched safely.
+- Three approaches evaluated:
+  1. **Callback matching by CheckoutRequestID:** impossible when the identifier was lost and not stored. Matching only by phone, amount or time would be ambiguous and unsafe; rejected.
+  2. **Callback matching by MerchantRequestID:** also unavailable because neither identifier was persisted on the unknown path; no safe association key exists.
+  3. **Provider transaction-status/support reconciliation:** a separate, privileged reconciliation flow would need a verified M-Pesa receipt/provider transaction lookup, exact amount/phone/shortcode evidence, duplicate-receipt protection and audited manual association. The repository currently has no admin deposit-reconciliation route or such transaction-status integration. Daraja credentials and hosted service-role key are also absent, preventing provider verification.
+- **Decision:** do not add automatic matching, do not credit by phone/amount/time, do not retry the STK request, and do not mark these intents failed. Keep the existing pending/no-retry behavior. This task is **BLOCKED**, not done.
+- Required before implementation: approved Safaricom Daraja capability/credentials for transaction-status verification, secure Supabase service-role configuration, and a defined audited staff reconciliation procedure. Any manual association must be based on provider-confirmed transaction evidence and enforce one receipt to one deposit.
+- No hosted data was queried or mutated, no payment was initiated, and no deployment was made.
