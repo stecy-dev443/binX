@@ -44,7 +44,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 2. Add the Supabase project URL, publishable key and server-only service-role key.
 3. Add Daraja sandbox values only when testing the sandbox; include the callback token and matching public HTTPS callback URL.
 4. Install locked dependencies with npm ci.
-5. Run npm run check:env to check configuration presence without printing secret values.
+5. Confirm required variable names are present in .env.local and Vercel settings without printing secret values.
 6. Start development with npm run dev.
 7. Apply reviewed migrations only to a disposable development database.
 8. Run npm run typecheck, npm run test, npm run lint and npm run build.
