@@ -76,3 +76,10 @@ Restore the richer wallet experience without regressing the newer financial cont
 5. Implement persistent spot order entry and atomic settlement only after isolated database tests and risk controls are complete.
 6. Connect an approved KYC provider before enabling automated decisions; keep exception review manual.
 7. Keep P2P disabled until escrow, dispute and release safeguards are implemented and tested.
+
+
+### Follow-up CI diagnosis
+- Wallet UI restoration commit `9e15003` passed dependency installation, audit, TypeScript and unit tests, then failed ESLint because its initial load called a state-updating callback from an effect.
+- Commit `70c1286` moved the initial fetch into an asynchronous promise subscription. CI confirmed install, audit, TypeScript and unit tests passed, but ESLint still found a second, duplicate `useEffect(() => loadWallets())` left below the new subscription.
+- Commit `5231630` removes that duplicate effect. The next CI result is pending; no success claim is made.
+- Vercel's status check for these branch commits is failing with `build-rate-limit`. Do not trigger another deployment until the limit clears.
