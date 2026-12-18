@@ -131,7 +131,7 @@ export function KycSubmissionForm() {
         </div>
         <div className="kyc-upload-grid">
           <label className="kyc-upload"><UploadCloud size={19}/><strong>Identity document</strong><span>JPG, PNG, WebP or PDF · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setIdentityDocument(e.target.files?.[0] ?? null)}/><small>{identityDocument?.name ?? "Choose ID or passport file"}</small></label>
-          <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 10 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
+          <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
         </div>
         <label className="kyc-consent"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I confirm these details are accurate and agree to BinX processing my identity documents for verification and account security.</span></label>
         <p className="kyc-privacy-note">Your files are private and visible only to authorized verification reviewers. Never send identity documents through chat or email.</p>
