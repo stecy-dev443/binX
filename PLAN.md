@@ -244,3 +244,12 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Commit: `00229ea2807454029a78f5c704b63c194e413eb5`.
 - **Task status: IN PROGRESS — NOT VERIFIED.** TypeScript, lint, tests, database tests and production build must pass. The status endpoint depends on the missing hosted Supabase service-role key, so real status lookup and STK E2E remain blocked until that credential is configured.
 - No deployment, hosted database mutation or payment request was made.
+
+
+### CI runner contention mitigation — 18 December 2026
+- **Goal:** prevent redundant push and pull-request CI runs for the same branch from competing for Supabase Docker resources and delaying release verification.
+- Observed four concurrent workflow runs for the same branch head/nearby commits; each passed npm install, audit, TypeScript, unit tests and lint, then remained at `supabase start` with migration reset, DB tests and build pending.
+- Updated `.github/workflows/ci.yml` with a branch-scoped concurrency group and `cancel-in-progress: true`, so push and PR events from the same head branch share a single CI slot and stale runs are cancelled.
+- Commit: `63940bb9977f004654e5fbf52e94d25b9bd728f1`.
+- **Verification pending:** the new workflow run must complete local Supabase startup, migration reset, database tests, production build and cleanup. This configuration change is not itself proof of the deposit UI passing the full suite.
+- No deployment, hosted database mutation or payment request was made.
