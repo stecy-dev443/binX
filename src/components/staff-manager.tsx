@@ -29,7 +29,6 @@ export function StaffManager({ ownerMode = false }: { ownerMode?: boolean }) {
   const [notice, setNotice] = useState("");
 
   async function load() {
-    setLoading(true);
     try {
       const response = await fetch("/api/admin/staff", { cache: "no-store" });
       const payload = await response.json();
@@ -42,7 +41,7 @@ export function StaffManager({ ownerMode = false }: { ownerMode?: boolean }) {
     }
   }
 
-  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { void load(); }, []);
 
   async function invite(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -91,7 +90,7 @@ export function StaffManager({ ownerMode = false }: { ownerMode?: boolean }) {
       <div className="staff-intro">
         <div><span className="eyebrow">TEAM ACCESS</span><h2>{ownerMode ? "Staff and access control" : "Build your operations team"}</h2>
         <p>{ownerMode ? "Review appointments and manage staff access across the exchange." : "Invite Finance, KYC and Support colleagues. Their permissions activate only after they accept the email invitation."}</p></div>
-        <button type="button" className="refresh" onClick={() => void load()} disabled={busy}>Refresh</button>
+        <button type="button" className="refresh" onClick={() => { setLoading(true); void load(); }} disabled={busy}>Refresh</button>
       </div>
 
       <form className="invite-card" onSubmit={invite}>
