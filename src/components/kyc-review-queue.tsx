@@ -27,8 +27,6 @@ export function KycReviewQueue() {
   const [loading, setLoading] = useState(true);
 
   async function load() {
-    setLoading(true);
-    setMessage("");
     try {
       const response = await fetch("/api/admin/kyc", { cache: "no-store" });
       const payload = await response.json();
@@ -39,7 +37,7 @@ export function KycReviewQueue() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { const timer = window.setTimeout(() => { void load(); }, 0); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { void load(); }, []);
 
   async function decide(item: KycCase, decision: "approved" | "rejected" | "needs_more_info") {
     const reason = reasons[item.id]?.trim() ?? "";
@@ -61,7 +59,7 @@ export function KycReviewQueue() {
   }
 
   return <section className="kyc-queue">
-    <div className="queue-head"><div><span className="eyebrow">IDENTITY REVIEW</span><h2>KYC verification queue</h2><p>Automated results are advisory only. A reviewer makes the final decision.</p></div><button type="button" onClick={() => void load()} disabled={busy !== ""}>Refresh</button></div>
+    <div className="queue-head"><div><span className="eyebrow">IDENTITY REVIEW</span><h2>KYC verification queue</h2><p>Automated results are advisory only. A reviewer makes the final decision.</p></div><button type="button" onClick={() => { setLoading(true); setMessage(""); void load(); }} disabled={busy !== ""}>Refresh</button></div>
     {message && <div className="notice" role="status">{message}</div>}
     {loading ? <div className="empty">Loading verification cases…</div> : cases.length === 0 ? <div className="empty">No pending identity reviews.</div> :
       cases.map(item => <article className="case-card" key={item.id}>
