@@ -580,3 +580,27 @@ Choose the KES withdrawal fee and explicitly approve enabling the fee schedule. 
 4. Configure Supabase service-role and Daraja credentials/callback settings in Vercel; run real sandbox STK Push and callback E2E.
 5. Choose and approve the KES withdrawal fee; keep B2C payout manual until a verified provider integration exists.
 6. Complete trading reservations, atomic matching and double-entry settlement, then run concurrency, ledger, browser and production release checks.
+
+
+## 2026-12-18 — Navigation integrity and customer directory
+
+### Goal
+Ensure prominent customer and owner navigation links resolve to real destinations without removing existing account, trading or admin functionality.
+
+### Source findings
+- Owner dashboard linked its Customer accounts metric to `/admin/customers`, but no route existed.
+- Discover linked its converter card to `/assets#convert`, while the actual wallet converter section is `id="exchange"`.
+- Dashboard linked its trading activity shortcut to `/trade#orders`, but the trading activity panel had no matching anchor.
+- The Discover support anchor `/discover#support`, wallet funding deep links and dashboard verification/security anchors do have matching destinations.
+
+### Changes committed
+- Added `/admin/customers`: read-only customer directory protected by active super-admin role and AAL2. Displays profile display name, shortened account reference and registration date; does not expose email addresses, KYC documents or payment credentials. Customer records are read-only and capped at 100 per page.
+- Corrected Discover's converter link to `/assets#exchange`.
+- Added the `orders` anchor to the trading activity panel so the dashboard shortcut scrolls to the intended section.
+- Existing trading order entry remains disabled; this change only repairs navigation.
+
+### Verification
+- Source-level route and anchor audit confirmed the three mismatches above and verified the corresponding target components/route declarations.
+- Commits: `87178ca` (customer directory), `0a709ab` (converter link), `e172526` (trade activity anchor).
+- Full CI, authenticated browser QA and mobile visual QA are **pending** for this change set. Do not mark the task complete until CI is green.
+- No production deployment, hosted database mutation or customer-data modification was performed.
