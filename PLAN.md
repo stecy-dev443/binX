@@ -611,3 +611,12 @@ Ensure prominent customer and owner navigation links resolve to real destination
 - The workflow remains in progress at local Supabase stack startup. Migration reset, database tests and production build have not run yet. Repeated job/run/check-run inspection confirms the same in-progress step; job-log download returned 404 while the job was active. Do not claim full CI success.
 - The Vercel status check independently reports `build-rate-limit` and says retry in 24 hours. No deployment was attempted.
 - Navigation task remains **PARTIALLY DONE** until CI completes and browser QA is possible. The source-level fixes are committed; no production deployment or hosted data change occurred.
+
+
+### Final verification — navigation task
+- Expanded the static audit across all app pages and shared navigation components. No additional unresolved internal route or anchor targets were found after the three corrections above.
+- GitHub Actions run #408 (`50221447651`) completed with conclusion **success** on code commit `e172526621f66a87ab81f2777a187f9be49617af`.
+- All workflow steps passed: dependency install, npm audit, TypeScript, unit tests, ESLint, Supabase CLI setup/start, migration reset, database tests, production build and cleanup.
+- The documentation-only PLAN commits after the tested code commit do not change application behavior.
+- **Task status: DONE for source navigation fixes and full CI verification.** Browser/device visual QA is still outstanding; no safe Preview deployment was made.
+- Vercel continues to report a 24-hour build-rate limit. Do not retry deployment until that limit expires and the Preview's Supabase environment is isolated from production.
