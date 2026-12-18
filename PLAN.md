@@ -441,3 +441,27 @@ Make provider response handling deterministic and prove the STK adapter's safe o
 - Vercel Preview service-role and Daraja credential variables are empty; DARAJA_CALLBACK_TOKEN is absent.
 - No public callback URL is configured. Default Vercel deployment domains are SSO-protected.
 - Therefore STK Push, provider callback, verified ledger credit and customer wallet update have not been proven end-to-end. Keep live money movement disabled.
+
+
+## 2026-12-18 — Fail-closed KYC availability
+
+### Goal
+Stop customers and administrators from using KYC operations that the hosted database cannot currently support.
+
+### Changes committed
+- Added BINX_KYC_WORKFLOW_ENABLED, default false when unset and false in .env.example.
+- Customer dashboard continues to show available case status but hides the document upload form while the flag is false.
+- POST /api/kyc checks the flag after authentication and before reading multipart data or uploading any file.
+- Admin KYC page shows a clear paused state instead of the broken review queue.
+- Admin KYC GET/PATCH endpoints reject operations while the flag is false.
+- Added a pure availability helper and unit test proving the workflow is disabled unless explicitly enabled.
+- Updated README, KYC workflow, owner-input, deployment and acceptance documentation.
+
+### Verification
+- CI run #378 (`50214450952`) completed with conclusion **success** on commit `855c160b07265b41344e457182f25e02a884d978`.
+- npm install, npm audit, TypeScript, unit tests, ESLint, Supabase local startup, migration reset, database tests and Next.js production build all passed.
+- **Task status: DONE as a safety guard.** The KYC product workflow itself is not complete or operational; the flag must remain false until migration drift is reconciled and hosted RPCs are verified.
+- No hosted migration, document upload, customer KYC decision or Vercel deployment was performed. Browser visual QA remains outstanding because the available Preview is SSO-protected and stale.
+
+### Next priority
+Obtain explicit owner approval for any Supabase branch cost, reconcile the hosted and repository migration histories in an isolated branch, then test the KYC submission/review workflow before enabling the feature flag.
