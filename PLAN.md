@@ -179,3 +179,11 @@ Determine whether the current trading terminal can safely accept and settle cust
 - A second source check found the KYC form still advertised a 10 MB selfie limit while the API accepts at most 2 MB. Updated the form helper text to 2 MB in commit `ced32ab28dd96f8ad03a66e78b15f340ccda4a83`.
 - This is a copy/validation-consistency correction only. It does not connect an automated identity provider or change review decisions.
 - CI run #296 for the API message correction is still running at last check; this newer UI correction requires its own CI completion. No deployment or hosted KYC action performed.
+
+## 2026-12-18 — KYC upload-limit CI closure
+- **Goal:** verify the server and customer form consistently communicate the actual 2 MB selfie limit without changing KYC decisions or validation.
+- API error-message correction commit `02693f8e959c30588092969f334adfe3a0912882`: CI run #296 completed successfully. npm install, audit, TypeScript, unit tests, ESLint, Supabase startup, migration reset, database tests, production build and cleanup all passed.
+- Form helper-text correction commit `ced32ab28dd96f8ad03a66e78b15f340ccda4a83`: CI run #300 completed successfully with the same full set of checks.
+- Current release branch head `57e57be56585c4e42ed18bf170505d36e2828d17`: CI run #302 completed successfully with all checks, including migration reset, database tests and production build.
+- **Task status: DONE (source consistency and CI verification).** This is not end-to-end identity-provider verification. Automated KYC remains unavailable; no provider is connected and manual exception review remains the only supported process.
+- No hosted migration, identity-document access, KYC decision, deployment or customer-data mutation occurred.
