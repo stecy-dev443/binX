@@ -32,6 +32,33 @@ The connected BinX Supabase project currently records 15 migrations:
 
 The migration list was read from the hosted project's migration history on 18 December 2026. Do not reapply these migrations in the hosted database. Local CI separately starts a fresh Supabase instance, resets migrations and runs database tests.
 
+## 2A. Migration drift — deployment blocked
+
+The current release branch contains 15 migration files, and the hosted project records 15 migrations, but the two histories are not identical. Thirteen entries match exactly.
+
+**Present in the release branch but absent from hosted migration history:**
+- 20261217060000 — binx_kyc_submission_workflow
+- 20261217090000 — binx_spot_trading_foundation
+
+**Present in hosted migration history but absent from the release branch:**
+- 20261217175214 — fix_daraja_failed_intent_callback_timestamp
+- 20261217175736 — binx_transactional_email_outbox
+
+Related source files exist only on other branches and use different migration versions:
+- feature/binx-binance-reference-ui has 20261217180000_fix_daraja_failed_intent_callback_timestamp.sql.
+- feature/binx-transactional-emails has 20261217000100_binx_transactional_email_outbox.sql and a send-transactional-email Edge Function.
+
+Do not rename, replay, or apply these files to the hosted project until their SQL is compared against the already-applied versions and the migration history is reconciled. The Supabase SQL execution connector was unavailable during this review, so the exact applied SQL bodies could not be compared.
+
+**Confirmed hosted impact:**
+- The hosted kyc_cases table lacks full_legal_name, date_of_birth, consented_at and consent_version, which are added by the release-branch KYC submission migration.
+- Generated hosted database types do not expose submit_kyc_case or review_kyc_case. The current customer KYC route calls submit_kyc_case, so KYC submission is not operational against the hosted database. Do not collect real customer documents until this is fixed and tested.
+- The hosted database has email_delivery_events and the claim_email_delivery/finish_email_delivery functions, but the current release branch does not contain the corresponding migration or email worker. Do not claim transactional email is integrated in this release.
+- The hosted database has no spot order/fill tables. The release-branch spot foundation migration is intentionally not applied; order entry must remain disabled.
+
+The local CI migration reset validates the repository's migration set on a fresh local database. It does not prove that the hosted database matches that set. Use an isolated Supabase test branch and a reviewed reconciliation plan before any hosted schema change.
+
+
 ## 3. Environment configuration
 
 The browser-safe Supabase project URL and publishable key are configured in Vercel. The server-only service-role credential is required by wallet, deposit, withdrawal and staff RPC paths; the release status records it as not yet confirmed usable.
