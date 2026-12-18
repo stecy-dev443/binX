@@ -10,7 +10,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - **Identity & data:** Supabase Auth and PostgreSQL with Row Level Security.
 - **Financial core:** Immutable double-entry journal; wallet balances derive from posted journal lines, never client-side balance writes.
 - **Payments:** M-Pesa Daraja OAuth, STK Push, STK Query, callback authentication/correlation and verified KES deposit posting. B2C payout execution is not implemented.
-- **KYC:** Private document submission and staff review foundation. No automated identity-verification provider is connected; cases require manual review.
+- **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database is missing the customer-submission migration and required RPCs, so KYC submission is currently blocked; automated identity verification is not connected.
 - **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
 - **Crypto market watch:** Public Binance ticker/depth/trade data for display only; it is not BinX liquidity.
 - **Trading:** Persistent spot order lifecycle, matching and settlement are not implemented. Order submission remains disabled.
@@ -28,8 +28,8 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - Customer KES M-Pesa withdrawal requests with idempotency and balance checks.
 - MFA/AAL2-protected administrator withdrawal review queue.
 - KES M-Pesa STK deposit intent, pending-request lock, status lookup, authenticated callback and provider-query verification code.
-- KYC document submission and privileged staff review foundation.
-- Staff invitations/authority controls and transactional email outbox foundation.
+- KYC case foundation and privileged staff-review UI; customer submission is blocked on hosted migration drift.
+- Staff invitation/authority controls. Transactional email outbox is not integrated into this release branch.
 - Public crypto market watch and daily reference currency converter.
 
 ## Requirements
@@ -59,7 +59,7 @@ See .env.example, docs/OWNER-INPUT.md, docs/DEPLOYMENT.md, docs/DARAJA.md and do
 - GitHub Actions PR run #344 passed locked dependency installation, npm audit at the configured high-severity threshold, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, Next.js production build and cleanup.
 - Vercel reports READY deployments, but the latest inspected Preview and production-target deployments do not match the latest release-branch head. Default Vercel deployment domains are SSO-protected. The Preview shares the hosted Supabase project and is not safe for authenticated or data-mutating QA.
 - The server-only Supabase service-role credential and Daraja sandbox credentials/callback token are not confirmed usable in the hosted environment. No successful sandbox STK payment or wallet credit has been demonstrated.
-- Withdrawal requests and admin review are implemented, but Daraja B2C payout execution is not. Spot order persistence/matching/settlement and P2P are not implemented. KYC automation is not connected.
+- Withdrawal requests and admin review are implemented, but Daraja B2C payout execution is not. Spot order persistence/matching/settlement and P2P are not implemented. The KYC route calls submit_kyc_case, which is absent from the hosted database; do not collect customer documents until migration drift is resolved. KYC automation is not connected.
 - BinX is not a complete or publicly launched exchange and has not passed production financial, regulatory, custody, security or operational acceptance.
 
 ## Non-negotiable financial controls
