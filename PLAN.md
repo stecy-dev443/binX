@@ -391,3 +391,31 @@ Determine whether the hosted database actually matches the release branch before
 3. Correct the health endpoint so missing server-only Supabase credentials are distinguishable from a configured public URL.
 4. Resume Daraja sandbox testing only after the empty service-role/Daraja Preview variables and missing callback token are supplied directly in Vercel, and the callback host is public and current.
 5. Keep spot order entry and P2P disabled until their execution, custody, settlement and dispute controls exist.
+
+
+## 2026-12-18 — Health endpoint readiness accuracy
+
+### Goal
+Prevent the public health endpoint from reporting the database as configured when only browser-safe Supabase settings exist and the server-only service-role credential is missing.
+
+### Changes committed
+- Added a pure Supabase readiness helper with three states: not-configured, missing-server-credential, configured-not-probed.
+- Updated /api/health to check the Supabase URL, anon key and server-only service-role key without returning any secret values.
+- Added unit tests for all three readiness states and included them in the npm test script.
+- Removed an incorrect README instruction referencing a nonexistent npm run check:env script.
+
+### Verification
+- CI run #361 (`50213379889`) for the health change passed npm install, npm audit, TypeScript, the expanded unit-test suite and ESLint.
+- At last inspection, the run was still at Supabase local-stack startup. Migration reset, database tests and production build remain pending. Do not claim the full CI run passed yet.
+- CI run #353 passed the previous documentation-only head, but it does not replace full verification of the health code.
+- **Task status: PARTIALLY DONE.** Source, typecheck, unit tests and lint passed; final full CI/build verification is pending.
+
+### Migration test-environment blocker
+- The BinX Supabase project has no existing development branches.
+- A request to create a temporary branch was rejected because a cost confirmation ID is required. No branch was created and no cost was incurred.
+- Supabase branch creation may incur hourly charges. Obtain the organization-specific cost and explicit owner approval before creating an isolated migration-test branch. Do not bypass the confirmation gate.
+
+### Next actions
+1. Confirm CI #361 reaches successful Supabase startup, migration reset, database tests and production build; otherwise log the exact failing step.
+2. Obtain explicit approval for the Supabase branch cost before creating an isolated migration-test environment.
+3. Reconcile migration drift and repair KYC hosted availability only in that isolated environment first.
