@@ -125,9 +125,9 @@ export function DepositForm() {
         <div><strong>Add funds</strong><br /><small>Choose how you would like to deposit</small></div>
         <span className="pill">DEPOSIT</span>
       </div>
-      <div className="bx-method-tag" style={{display:"inline-flex",alignItems:"center",gap:7,marginTop:18}}>
+      <span className="pill" style={{display:"inline-flex",alignItems:"center",gap:7,marginTop:18}}>
         <Smartphone size={15}/> M-Pesa STK Push
-      </div>
+      </span>
       {(
         <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
           <label style={labelStyle}>Deposit amount (KES)
