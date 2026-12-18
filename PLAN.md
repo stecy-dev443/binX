@@ -261,3 +261,16 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Corrected `.github/workflows/ci.yml`: direct push verification remains on `main`; release-branch commits are verified by the existing pull request targeting the review branch; manual dispatch remains available. Branch-scoped concurrency cancels stale PR runs when a newer commit arrives.
 - Commit: `2f427409bb4712e077f94227a0626fb8c9d87a5a`.
 - **Verification pending:** the PR run for the current branch head must pass Supabase startup, migration reset, DB tests, production build and cleanup. No CI success is inferred from the cancelled runs.
+
+
+### CI closure — duplicate pending M-Pesa protection (18 December 2026)
+- **Goal:** verify the customer-side pending-intent lock and status-check changes before proceeding to payment recovery work.
+- Current branch-head PR run #335 (`50210882726`) for commit `858989e43665b3b5fbde94e3107437b3fd7426a7` completed with conclusion **success**.
+- All steps passed: npm install, npm audit, TypeScript, unit tests, ESLint, Supabase CLI setup, local Supabase startup, migration reset, database tests, production build and cleanup.
+- The duplicate-pending-intent UI change from commit `00229ea2807454029a78f5c704b63c194e413eb5` is included in the tested branch history.
+- **Task status: DONE for source/CI verification.** Authenticated owner-scoped status lookup, real Daraja sandbox STK, callback reconciliation and wallet credit remain unverified because the hosted service-role and Daraja configuration are missing.
+- No deployment, hosted migration, payment request or wallet mutation was performed.
+
+### Release-branch CI trigger state
+- Direct push checks run on `main`; the release branch is checked through its pull request and manual dispatch remains available.
+- Branch-scoped concurrency cancels stale runs within the PR branch group. Current PR run #335 passed in full.
