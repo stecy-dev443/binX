@@ -604,3 +604,10 @@ Ensure prominent customer and owner navigation links resolve to real destination
 - Commits: `87178ca` (customer directory), `0a709ab` (converter link), `e172526` (trade activity anchor).
 - Full CI, authenticated browser QA and mobile visual QA are **pending** for this change set. Do not mark the task complete until CI is green.
 - No production deployment, hosted database mutation or customer-data modification was performed.
+
+
+### CI and deployment follow-up
+- GitHub Actions run #408 (`50221447651`) on code commit `e172526621f66a87ab81f2777a187f9be49617af` passed dependency installation, npm audit, TypeScript, unit tests, ESLint and Supabase CLI setup.
+- The workflow remains in progress at local Supabase stack startup. Migration reset, database tests and production build have not run yet. Repeated job/run/check-run inspection confirms the same in-progress step; job-log download returned 404 while the job was active. Do not claim full CI success.
+- The Vercel status check independently reports `build-rate-limit` and says retry in 24 hours. No deployment was attempted.
+- Navigation task remains **PARTIALLY DONE** until CI completes and browser QA is possible. The source-level fixes are committed; no production deployment or hosted data change occurred.
