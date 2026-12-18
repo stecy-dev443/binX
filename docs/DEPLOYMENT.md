@@ -65,6 +65,7 @@ The browser-safe Supabase project URL and publishable key are configured in Verc
 
 Configure in Vercel encrypted environment settings for Preview first:
 
+- BINX_KYC_WORKFLOW_ENABLED=false — keep customer submission and admin review paused until migration drift is reconciled and the KYC workflow passes isolated end-to-end tests.
 - SUPABASE_SERVICE_ROLE_KEY — server-only secret; never use the publishable key as a substitute.
 - DARAJA_ENVIRONMENT=sandbox
 - DARAJA_LIVE_ENABLED=false
