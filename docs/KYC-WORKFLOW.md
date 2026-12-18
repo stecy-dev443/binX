@@ -65,3 +65,16 @@ The current customer API calls submit_kyc_case after uploading files. Against th
 Do not ask customers to upload real identity documents or represent KYC as operational until migration drift is reconciled, the migration is tested in an isolated Supabase branch, and the hosted schema/RPCs are verified. No hosted migration was applied during this audit.
 
 Automated identity verification remains unconfigured. Even after the submission migration is deployed, cases require human review; there is no connected face-match, liveness, document-authenticity or sanctions provider.
+
+
+## Fail-closed application gate
+
+The release branch now uses BINX_KYC_WORKFLOW_ENABLED. It defaults to false when unset and is explicitly false in .env.example.
+
+While false:
+- The customer page continues to show any available case status but does not render the document upload form.
+- POST /api/kyc returns 503 after authentication and before reading multipart form data or uploading files.
+- The administrator page displays a paused notice instead of the review queue.
+- Administrator GET/PATCH KYC endpoints return 503 and do not read or mutate cases.
+
+Do not set BINX_KYC_WORKFLOW_ENABLED=true until the hosted migration history is reconciled, the exact KYC submission/review SQL is tested in an isolated Supabase branch, the hosted columns and RPCs are confirmed, and customer submission plus staff review pass end-to-end tests. The switch does not connect an automated identity provider; all cases remain manual review.
