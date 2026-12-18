@@ -10,7 +10,7 @@ type MarketResponse = { markets: Market[]; fetchedAt: string };
 type DepthLevel = { price: string; quantity: string; total: number };
 type RecentTrade = { id: string; price: string; quantity: string; time: number; buyerMaker: boolean };
 
-const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","TONUSDT","SUIUSDT","NEARUSDT"];
+const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","GRAMUSDT","SUIUSDT","NEARUSDT"];
 const activityTabs = ["Open orders", "Order history", "Trade history", "Funds"];
 const orderTypes = ["Limit", "Market", "Stop-limit"];
 
