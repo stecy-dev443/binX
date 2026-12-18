@@ -305,3 +305,6 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Marked P2P as “SOON” and changed its description to a preview of the planned marketplace; the destination is a preview card, not a live buy/sell marketplace.
 - Commit: `7e187421f255cabe539c23f1d472d8a90eb655ee`.
 - **Verification pending:** the earlier navigation CI run #340 was still running and targets the prior commit; the new head needs its own complete CI run. Browser interaction testing remains outstanding.
+
+- A wider destination scan also found the account dashboard's converter shortcut still used `/assets#convert`; corrected it to `/assets#exchange` in commit `6a0584576f8bf1fd87b386d554673395c1f96c24`.
+- Confirmed the inspected `/trade#orders`, `/dashboard#verification`, `/dashboard#security`, `/discover#support`, `/assets#deposit` and `/assets#withdraw` destinations have matching anchors or URL handlers in source.
