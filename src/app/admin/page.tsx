@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AdminWithdrawalQueue, type WithdrawalQueueItem } from "@/components/admin-withdrawal-queue";
+import { AdminWithdrawalFeeSettings } from "@/components/admin-withdrawal-fee-settings";
 
 export default async function AdminPage() {
   let session;
@@ -38,6 +39,7 @@ export default async function AdminPage() {
     <div className="eyebrow" style={{marginTop:50}}>Financial operations</div>
     <h1 style={{fontSize:42,letterSpacing:-2}}>Withdrawal review.</h1>
     <p className="hero-copy">Approve or reject reserved requests. Approval is not payout confirmation; only verified provider settlement can mark a request paid.</p>
+    <AdminWithdrawalFeeSettings />
     {error ? <div className="notice">Withdrawal queue could not be loaded. Check that the latest database migrations have been applied.</div> : <AdminWithdrawalQueue initialItems={withdrawals} />}
   </main>;
 }
