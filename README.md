@@ -10,7 +10,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - **Identity & data:** Supabase Auth and PostgreSQL with Row Level Security.
 - **Financial core:** Immutable double-entry journal; wallet balances derive from posted journal lines, never client-side balance writes.
 - **Payments:** M-Pesa Daraja OAuth, STK Push, STK Query, callback authentication/correlation and verified KES deposit posting. B2C payout execution is not implemented.
-- **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database is missing the customer-submission migration and required RPCs, so KYC submission is currently blocked; automated identity verification is not connected.
+- **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database is missing the customer-submission migration and required RPCs, so KYC submission and review are paused by default with BINX_KYC_WORKFLOW_ENABLED=false; automated identity verification is not connected.
 - **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
 - **Crypto market watch:** Public Binance ticker/depth/trade data for display only; it is not BinX liquidity.
 - **Trading:** Persistent spot order lifecycle, matching and settlement are not implemented. Order submission remains disabled.
@@ -28,7 +28,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - Customer KES M-Pesa withdrawal requests with idempotency and balance checks.
 - MFA/AAL2-protected administrator withdrawal review queue.
 - KES M-Pesa STK deposit intent, pending-request lock, status lookup, authenticated callback and provider-query verification code.
-- KYC case foundation and privileged staff-review UI; customer submission is blocked on hosted migration drift.
+- KYC case foundation and privileged staff-review UI; customer submission and admin review are fail-closed until hosted migration drift is resolved.
 - Staff invitation/authority controls. Transactional email outbox is not integrated into this release branch.
 - Public crypto market watch and daily reference currency converter.
 
