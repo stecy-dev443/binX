@@ -546,3 +546,37 @@ Make the existing wallet clearer and give authorized staff a safe way to configu
 
 ### Owner action still required
 Choose the KES withdrawal fee and explicitly approve enabling the fee schedule. Keep it disabled until that decision is made.
+
+
+## Session closeout — 18 December 2026
+
+### Done
+- Daraja adapter response normalization and expanded automated safety tests.
+- Fail-closed KYC customer/admin workflow gate; customer uploads are blocked before file processing.
+- Binance-reference terminal upgraded with live public ticker, depth and trade tape while BinX order submission remains disabled.
+- Wallet UX refined: spendable balance headline, M-Pesa-only deposit method, no unused Earn/card placeholders, and clear indicative-converter labeling.
+- MFA/AAL2-protected KES withdrawal fee controls added with explicit owner-approval confirmation; customer withdrawal UI fails closed when fee settings are unavailable or disabled.
+- PLAN.md updated after each completed task. Latest code CI run #406 passed; the only commit after that run changes PLAN.md.
+
+### Not done
+- No live Daraja STK Push/callback/ledger-credit E2E; provider credentials and public callback configuration are missing.
+- KYC workflow is not operational; hosted migration history and required schema/RPC alignment are unresolved. BINX_KYC_WORKFLOW_ENABLED must remain false.
+- A persistent trading engine is not implemented. Current matching is in-memory only; no order API, database matching/settlement, crypto wallets, custody, or executable BinX liquidity.
+- Crypto deposit/withdrawal custody and network integration are absent.
+- Daraja B2C payout is not integrated; withdrawal requests still require controlled administrator review and verified payout completion.
+- No production deployment or visual browser QA was performed. Preview access is SSO-protected.
+
+### Risks and release gates
+- Keep BINX_KYC_WORKFLOW_ENABLED=false, DARAJA_LIVE_ENABLED=false, BINX_TRADING_ENABLED=false and trading_execution_controls disabled.
+- Keep the KES withdrawal fee schedule disabled until the owner chooses and approves the fee.
+- Hosted Supabase migration history differs from repository source. No hosted migration was applied.
+- Vercel Preview service-role/Daraja variables and callback token are absent.
+- Draft PR #6 was not merged: lint fails, it removes the KYC dashboard component, and it contains a conflicting Daraja migration. Only its safe terminal component/CSS were ported.
+
+### Next steps
+1. Confirm whether the first live trading model is an internal customer-to-customer limit order book or external liquidity routing.
+2. Select the crypto custody/deposit/withdrawal provider and supported assets.
+3. Approve the cost, if any, of an isolated Supabase branch; reconcile hosted migration history there before any production migration.
+4. Configure Supabase service-role and Daraja credentials/callback settings in Vercel; run real sandbox STK Push and callback E2E.
+5. Choose and approve the KES withdrawal fee; keep B2C payout manual until a verified provider integration exists.
+6. Complete trading reservations, atomic matching and double-entry settlement, then run concurrency, ledger, browser and production release checks.
