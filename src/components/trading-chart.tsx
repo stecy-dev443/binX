@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { PointerEvent } from "react";
 import { Activity, AlertCircle, RefreshCw, Minus, TrendingUp, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 
@@ -8,6 +8,7 @@ type Candle = { time: number; open: number; high: number; low: number; close: nu
 type ChartPayload = { symbol: string; interval: string; fetchedAt: string; candles: Candle[] };
 const intervals = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 type Interval = typeof intervals[number];
+const EMPTY_CANDLES: Candle[] = [];
 
 function price(value: number) {
   return value >= 1000 ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) : value >= 1 ? value.toFixed(4) : value.toPrecision(5);
@@ -31,16 +32,11 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [drawingTool, setDrawingTool] = useState<"none" | "horizontal" | "trend">("none");
   const [pendingPoint, setPendingPoint] = useState<{x:number;y:number}|null>(null);
   const [drawings, setDrawings] = useState<Array<{x1:number;y1:number;x2:number;y2:number}>>([]);
-  const hasPayload = useRef(false);
-  hasPayload.current = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
+  const hasMatchingPayload = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
 
   useEffect(() => {
     let mounted = true;
     const controller = new AbortController();
-    if (!hasPayload.current) setLoading(true);
-    else setRefreshing(true);
-    setError("");
-
     async function loadHistory() {
       try {
         const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, {
@@ -56,10 +52,10 @@ export function TradingChart({ symbol }: { symbol: string }) {
           (i === 0 || c.time > all[i - 1].time)
         );
         if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
-        if (mounted) { setPayload(result); hasPayload.current = true; setError(""); }
+        if (mounted) { setPayload(result); setError(""); }
       } catch (cause) {
         if (mounted && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          if (!hasPayload.current) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
+          if (!hasMatchingPayload) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
           else setError("Live stream reconnecting — showing the last verified candles.");
         }
       } finally {
@@ -67,12 +63,17 @@ export function TradingChart({ symbol }: { symbol: string }) {
       }
     }
 
-    void loadHistory();
-    return () => { mounted = false; controller.abort(); };
-  }, [symbol, interval, refreshNonce]);
+    const startTimer = window.setTimeout(() => {
+      if (!hasMatchingPayload) setLoading(true);
+      else setRefreshing(true);
+      setError("");
+      void loadHistory();
+    }, 0);
+    return () => { mounted = false; window.clearTimeout(startTimer); controller.abort(); };
+  }, [symbol, interval, refreshNonce, hasMatchingPayload]);
 
   useEffect(() => {
-    if (!payload || payload.symbol !== symbol || payload.interval !== interval) return;
+    if (!hasMatchingPayload) return;
     let mounted = true;
     let socket: WebSocket | null = null;
     let reconnectTimer: number | undefined;
@@ -151,10 +152,10 @@ export function TradingChart({ symbol }: { symbol: string }) {
       if (fallbackTimer !== undefined) window.clearInterval(fallbackTimer);
       socket?.close();
     };
-  }, [symbol, interval, Boolean(payload && payload.symbol === symbol && payload.interval === interval)]);
+  }, [symbol, interval, hasMatchingPayload]);
 
   const visiblePayload = payload?.symbol === symbol && payload.interval === interval ? payload : null;
-  const candles = visiblePayload?.candles ?? [];
+  const candles = visiblePayload?.candles ?? EMPTY_CANDLES;
   const geometry = useMemo(() => {
     if (candles.length < 2) return null;
     const left = 12, top = 16, width = 900, height = 300;
