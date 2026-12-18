@@ -465,3 +465,36 @@ Stop customers and administrators from using KYC operations that the hosted data
 
 ### Next priority
 Obtain explicit owner approval for any Supabase branch cost, reconcile the hosted and repository migration histories in an isolated branch, then test the KYC submission/review workflow before enabling the feature flag.
+
+
+## 2026-12-18 — Trading engine readiness and asset/custody audit
+
+### Goal
+Establish whether BinX can safely accept, match and settle real crypto orders, and identify the missing prerequisites before enabling order entry.
+
+### Verified source and database findings
+- src/lib/trading/matching-engine.ts is a deterministic in-memory price/time matcher. Its own contract says callers must reserve funds and persist fills/book state transactionally.
+- There are no order placement, cancellation, order-history or fill-history API routes under src/app/api.
+- The spot migration creates markets, risk controls, orders, fills and order events with RLS, but no order-entry, cancellation, matching or settlement RPCs.
+- The spot migration is not applied to hosted Supabase; hosted table inventory has no trading_orders or trading_fills.
+- The currency seed enables KES, USD, EUR and GBP; CAD/AUD/ZAR/UGX/TZS/NGN are disabled. No BTC, ETH or USDT currency is seeded. open_wallet_account refuses disabled currencies.
+- No crypto deposit/withdrawal network, custody provider, external liquidity provider, fee schedule or trading-reservation integration exists in the release branch.
+- Public Binance ticker/depth/trade data is display/reference data only and is not BinX executable liquidity.
+- The execution-control row and markets default disabled.
+
+### Changes committed
+- Updated docs/TRADING-ENGINE.md and docs/SPOT-TRADING-ROLLOUT.md with the asset, custody, API, persistence and settlement prerequisites.
+- Updated README to clarify that only fiat wallet currencies are currently enabled and that the matching core is not a persistent trading engine.
+- No trading route, fake liquidity, test balance, crypto asset or hosted database change was introduced.
+
+### Safety decision
+- Keep BINX_TRADING_ENABLED=false and all order-entry controls disabled.
+- Do not connect the pure matcher directly to a client route or perform multi-step non-transactional wallet writes.
+- Do not create fake crypto balances or represent public Binance depth as BinX liquidity.
+- A real first release requires an explicit choice between internal customer-to-customer matching and external liquidity routing, approved custody/deposit/withdrawal arrangements, crypto asset support, balance reservations that block withdrawals, atomic matching/fill/fee/journal settlement, idempotent APIs, cancellation release, self-trade prevention, price/risk limits and concurrency tests.
+- Isolated Supabase branch creation is still blocked pending cost confirmation and owner approval.
+
+### Verification
+- This was a source/schema audit and documentation update; no trading code or hosted schema was changed.
+- Prior CI run #378 passed the latest code head before these documentation-only changes. No new CI run was needed for source behavior, but the final full release check remains required.
+- **Task status: DONE for readiness audit; NOT DONE for trading engine implementation.** No customer order can currently be submitted, persisted, matched or settled.
