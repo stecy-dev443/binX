@@ -36,7 +36,7 @@ export function ExchangeNav() {
       void supabase.auth.getUser().then(({data}) => setAccountEmail(data.user?.email ?? null));
       const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,session) => setAccountEmail(session?.user?.email ?? null));
       return () => subscription.unsubscribe();
-    } catch { setAccountEmail(null); }
+    } catch { /* Auth client unavailable; keep the signed-out preview state. */ }
   }, []);
 
   return <>
