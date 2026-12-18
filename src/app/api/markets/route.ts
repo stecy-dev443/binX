@@ -9,7 +9,7 @@ const MARKET_ASSETS = [
   ["SOLUSDT", "Solana"], ["XRPUSDT", "XRP"], ["ADAUSDT", "Cardano"],
   ["DOGEUSDT", "Dogecoin"], ["TRXUSDT", "TRON"], ["LINKUSDT", "Chainlink"],
   ["AVAXUSDT", "Avalanche"], ["DOTUSDT", "Polkadot"], ["LTCUSDT", "Litecoin"],
-  ["BCHUSDT", "Bitcoin Cash"], ["TONUSDT", "Toncoin"], ["SUIUSDT", "Sui"],
+  ["BCHUSDT", "Bitcoin Cash"], ["GRAMUSDT", "Gram"], ["SUIUSDT", "Sui"],
   ["NEARUSDT", "NEAR Protocol"]
 ] as const;
 
