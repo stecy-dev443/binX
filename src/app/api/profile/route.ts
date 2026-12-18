@@ -64,8 +64,8 @@ export async function PATCH(request: Request) {
     const { data: { user }, error: authError } = await session.auth.getUser();
     if (authError || !user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     const body = await request.json().catch(() => null) as { displayName?: unknown } | null;
-    const displayName = typeof body?.displayName === "string" ? body.displayName.trim().replace(/\\s+/g, " ") : "";
-    if (displayName.length < 2 || displayName.length > 40 || !/^[\\p{L}\\p{M}][\\p{L}\\p{M} .’'-]*$/u.test(displayName)) {
+    const displayName = typeof body?.displayName === "string" ? body.displayName.trim().replace(/\s+/g, " ") : "";
+    if (displayName.length < 2 || displayName.length > 40 || !/^[\p{L}\p{M}][\p{L}\p{M} .’'-]*$/u.test(displayName)) {
       return NextResponse.json({ error: "Choose a name between 2 and 40 characters using letters, spaces, apostrophes, dots or hyphens." }, { status: 400 });
     }
     const admin = createSupabaseAdminClient();
