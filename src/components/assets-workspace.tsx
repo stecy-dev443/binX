@@ -118,7 +118,7 @@ export function AssetsWorkspace() {
       </div>
       {authRequired ? <div className="asset-empty-state"><Wallet size={25}/><strong>Sign in to access your assets</strong><p>Your balances, deposits and withdrawals are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely <ArrowDownToLine size={15}/></Link></div>
       : loading ? <div className="asset-empty-state"><RefreshCw size={20} className="chart-spin"/><span>Loading your ledger balances…</span></div>
-      : error ? <div className="asset-error-state" role="alert"><strong>Wallet unavailable</strong><p>{error}</p><button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets(true);}}>Try again</button></div>
+      : error ? <div className="asset-error-state" role="alert"><strong>Wallet unavailable</strong><p>{error}</p><button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets();}}>Try again</button></div>
       : wallets.length === 0 ? <div className="asset-empty-state"><Wallet size={25}/><strong>No wallets opened yet</strong><p>Open a currency wallet below. Creating a wallet does not create a balance or move funds.</p></div>
       : <div className="asset-balance-grid">{wallets.map(wallet => <article className="asset-balance-card" key={wallet.wallet_account_id}>
           <div className="asset-balance-top"><span className="asset-currency-mark">{wallet.currency_code.slice(0,1)}</span><span className="pill">{wallet.status.toUpperCase()}</span></div>
@@ -127,7 +127,7 @@ export function AssetsWorkspace() {
           <div className="asset-balance-meta"><span>Available</span><strong>{formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
           <div className="asset-balance-meta"><span>Reserved</span><strong>{formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
         </article>)}</div>}
-      {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => {setRefreshing(true);void loadWallets(true);}}/></div></>}
+      {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => {setRefreshing(true);void loadWallets();}}/></div></>}
     </section>
 
     <section className="asset-funding-section" id="deposit">
