@@ -235,3 +235,12 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Latest branch-head run #324 (`50210086004`) also passed all substantive checks through production build; GitHub cleanup steps were still completing at the time of this update.
 - **Task status: DONE for code/CI verification.** No real STK request, provider sandbox reconciliation or wallet credit was tested. An unknown response without a stored CheckoutRequestID still needs support reconciliation; no blind retry is safe.
 - No deployment, hosted database mutation or customer payment was made.
+
+
+## 2026-12-18 — Prevent duplicate pending M-Pesa requests (verification pending)
+- **Goal:** enforce the payment safety rule in the customer interface so a pending STK request cannot be accidentally duplicated.
+- Source review found the form left the submit button active after creating an intent, and editing fields or switching payment methods cleared the pending result. The server can receive a new idempotency key for each tap, so the copy alone did not prevent duplicate requests.
+- Updated `src/components/deposit-form.tsx` to lock amount, phone, payment-method switching and new submission while a deposit intent is non-terminal; retain the pending intent when the STK route returns an error together with its intent ID; and add an explicit status-check action using the existing owner-scoped `GET /api/deposits/[id]` route. Only `reconciled`, `failed` or `expired` statuses unlock a new request. Status lookup errors leave the request locked.
+- Commit: `00229ea2807454029a78f5c704b63c194e413eb5`.
+- **Task status: IN PROGRESS — NOT VERIFIED.** TypeScript, lint, tests, database tests and production build must pass. The status endpoint depends on the missing hosted Supabase service-role key, so real status lookup and STK E2E remain blocked until that credential is configured.
+- No deployment, hosted database mutation or payment request was made.
