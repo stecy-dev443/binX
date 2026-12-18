@@ -241,7 +241,7 @@ export function TradingTerminal() {
       </aside>
     </div>
 
-    <div className="terminal-orders-panel">
+    <div className="terminal-orders-panel" id="orders">
       <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{activityTabs.map(value =>
         <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>
       )}</div><span className="terminal-orders-filter">Spot</span></div>
