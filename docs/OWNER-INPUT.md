@@ -30,6 +30,7 @@ Create/open the BinX Safaricom Daraja developer application and use sandbox cred
 Set these encrypted Vercel Preview variables:
 
 - DARAJA_ENVIRONMENT=sandbox
+- BINX_KYC_WORKFLOW_ENABLED=false
 - DARAJA_LIVE_ENABLED=false
 - DARAJA_CONSUMER_KEY — sandbox consumer key
 - DARAJA_CONSUMER_SECRET — sandbox consumer secret
@@ -47,7 +48,11 @@ Important: Vercel's default deployment domains are SSO-protected in this project
 
 The callback token protects the webhook from unsolicited requests. It does not replace Daraja status verification or the stored intent checks. A successful STK request response is not proof that a customer paid.
 
-## 3. Current payment limitations
+## 3. KYC workflow gate
+
+BINX_KYC_WORKFLOW_ENABLED defaults to false. The customer upload form and administrator review queue remain paused because the hosted database is missing the release-branch KYC submission migration and required RPCs. Do not enable this variable until migration history is reconciled, the exact SQL is tested in an isolated Supabase branch, and both customer submission and staff review pass end-to-end verification. Automated identity verification is not connected; cases will remain manual review.
+
+## 4. Current payment limitations
 
 - No successful Daraja sandbox payment has been executed end-to-end.
 - If an STK request times out after provider acceptance but before BinX receives its CheckoutRequestID, the intent remains pending and cannot currently be matched automatically.
@@ -55,7 +60,7 @@ The callback token protects the webhook from unsolicited requests. It does not r
 - Daraja B2C payout execution is not implemented. Approved withdrawal requests are not automatically paid.
 - Keep all live Daraja settings disabled.
 
-## 4. Business, compliance and operational decisions
+## 5. Business, compliance and operational decisions
 
 These decisions and evidence cannot be invented by engineering:
 
@@ -69,7 +74,7 @@ These decisions and evidence cannot be invented by engineering:
 - Custody provider, key-management model, withdrawal approval policy and recovery plan.
 - Liquidity/execution arrangements and approved initial spot pairs.
 
-## 5. Release switches
+## 6. Release switches
 
 Keep these disabled until the corresponding capability is implemented, tested and approved:
 
@@ -80,7 +85,7 @@ Keep these disabled until the corresponding capability is implemented, tested an
 
 P2P remains unavailable until escrow, dispute and release safeguards are implemented and tested. Automated KYC remains unavailable until an approved identity provider is connected and verified.
 
-## Secret handling
+## 7. Secret handling
 
 - Never commit .env.local or a real .env file.
 - Never prefix server secrets with NEXT_PUBLIC_.
