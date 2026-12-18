@@ -24,7 +24,7 @@ const statusCopy: Record<string, { title: string; detail: string }> = {
   expired: { title: "Verification expired", detail: "Submit updated identity documents to renew your verification." }
 };
 
-export function KycSubmissionForm() {
+export function KycSubmissionForm({ workflowEnabled }: { workflowEnabled: boolean }) {
   const [kycCase, setKycCase] = useState<KycCase | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
@@ -121,7 +121,10 @@ export function KycSubmissionForm() {
         {kycCase?.expires_at && <small>Valid until {new Date(kycCase.expires_at).toLocaleDateString()}</small>}
       </div>
     : <div className="kyc-customer-state"><strong>Not started</strong><p>You can complete verification later. Some account actions will remain restricted until your identity is approved.</p></div>}
-    {!loading && !statusUnavailable && status !== "approved" && status !== "pending" && status !== "suspended" && (
+    {!loading && !statusUnavailable && !workflowEnabled && status !== "approved" && status !== "pending" && status !== "suspended" && (
+      <div className="kyc-customer-state" role="status"><strong>Verification submissions temporarily unavailable</strong><p>Your existing case status is still available, but new documents cannot be accepted safely while the verification service is being prepared. Please do not send identity documents through chat or email.</p></div>
+    )}
+    {workflowEnabled && !loading && !statusUnavailable && status !== "approved" && status !== "pending" && status !== "suspended" && (
       <form className="kyc-customer-form" onSubmit={submit}>
         <div className="kyc-form-grid">
           <label>Full legal name<input required minLength={2} maxLength={120} autoComplete="name" value={fullLegalName} onChange={e=>setFullLegalName(e.target.value)} placeholder="As shown on your document"/></label>
