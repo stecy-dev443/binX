@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCurrencyCode, convertMinorUnits, formatMinorUnits, parseMinorUnits } from "../src/lib/finance/money";
 import { assertBalancedJournal, availableMinorUnits, customerLiabilityBalance } from "../src/lib/finance/ledger";
-import { buildStkPassword, formatDarajaTimestamp } from "../src/lib/payments/daraja";
+import { buildStkPassword, formatDarajaTimestamp, isValidDarajaCallbackToken } from "../src/lib/payments/daraja";
 
 test("parses and formats integer minor units without floating point", () => {
   assert.equal(parseMinorUnits("123.45", 2), 12345n);
@@ -56,4 +56,11 @@ test("formats Daraja timestamps in East Africa Time and builds the STK password"
   const timestamp = formatDarajaTimestamp(new Date("2026-12-14T00:00:00.000Z"));
   assert.equal(timestamp, "20261214030000");
   assert.equal(buildStkPassword("174379", "pass", timestamp), Buffer.from("174379pass20261214030000").toString("base64"));
+});
+
+test("authenticates Daraja callbacks with a constant-time shared token check", () => {
+  assert.equal(isValidDarajaCallbackToken("secret-token", "secret-token"), true);
+  assert.equal(isValidDarajaCallbackToken("wrong-token", "secret-token"), false);
+  assert.equal(isValidDarajaCallbackToken(null, "secret-token"), false);
+  assert.equal(isValidDarajaCallbackToken("secret-token", undefined), false);
 });
