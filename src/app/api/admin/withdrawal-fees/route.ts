@@ -42,7 +42,8 @@ export async function GET() {
 
 const schema = z.object({
   feeKes: z.string().trim().regex(/^\d{1,10}(?:\.\d{1,2})?$/),
-  enabled: z.boolean()
+  enabled: z.boolean(),
+  ownerApproved: z.boolean().default(false)
 });
 
 export async function POST(request: NextRequest) {
@@ -60,6 +61,10 @@ export async function POST(request: NextRequest) {
     }
     const parsed = schema.safeParse(body);
     if (!parsed.success) return NextResponse.json({ error: "Enter a valid KES fee and status." }, { status: 400 });
+
+    if (parsed.data.enabled && !parsed.data.ownerApproved) {
+      return NextResponse.json({ error: "Owner approval must be confirmed before enabling KES withdrawals." }, { status: 400 });
+    }
 
     const feeMinor = parseMinorUnits(parsed.data.feeKes, 2);
     if (feeMinor < 0n || feeMinor > 100000000n) {
