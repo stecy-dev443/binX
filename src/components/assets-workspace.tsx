@@ -13,8 +13,10 @@ const DISPLAY_CURRENCY_EVENT = "binx:display-currency-change";
 const DISPLAY_CURRENCIES = ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"];
 function getDisplayCurrencySnapshot() {
   if (typeof window === "undefined") return "KES";
-  const saved = window.localStorage.getItem("binx:display-currency");
-  return saved && DISPLAY_CURRENCIES.includes(saved) ? saved : "KES";
+  try {
+    const saved = window.localStorage.getItem("binx:display-currency");
+    return saved && DISPLAY_CURRENCIES.includes(saved) ? saved : "KES";
+  } catch { return "KES"; }
 }
 function subscribeDisplayCurrency(callback: () => void) {
   window.addEventListener("storage", callback);
@@ -97,12 +99,12 @@ export function AssetsWorkspace() {
   return <div className="assets-workspace">
     <section className="asset-account-panel">
       <div className="asset-account-heading">
-        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
+        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));if(wallets.length)setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
         <button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets(true);}} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
       </div>
       {authRequired ? <div className="asset-empty-state"><Wallet size={25}/><strong>Sign in to access your assets</strong><p>Your balances, deposits and withdrawals are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely <ArrowDownToLine size={15}/></Link></div>
       : loading ? <div className="asset-empty-state"><RefreshCw size={20} className="chart-spin"/><span>Loading your ledger balances…</span></div>
-      : error ? <div className="asset-error-state" role="alert"><strong>Wallet unavailable</strong><p>{error}</p><button type="button" className="outline-action" onClick={() => void loadWallets(true)}>Try again</button></div>
+      : error ? <div className="asset-error-state" role="alert"><strong>Wallet unavailable</strong><p>{error}</p><button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets(true);}}>Try again</button></div>
       : wallets.length === 0 ? <div className="asset-empty-state"><Wallet size={25}/><strong>No wallets opened yet</strong><p>Open a currency wallet below. Creating a wallet does not create a balance or move funds.</p></div>
       : <div className="asset-balance-grid">{wallets.map(wallet => <article className="asset-balance-card" key={wallet.wallet_account_id}>
           <div className="asset-balance-top"><span className="asset-currency-mark">{wallet.currency_code.slice(0,1)}</span><span className="pill">{wallet.status.toUpperCase()}</span></div>
