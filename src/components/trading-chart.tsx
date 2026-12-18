@@ -55,8 +55,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         if (mounted) { setPayload(result); setError(""); }
       } catch (cause) {
         if (mounted && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          if (!hasMatchingPayload) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
-          else setError("Live stream reconnecting — showing the last verified candles.");
+          setError(hasMatchingPayload ? "Live stream reconnecting — showing the last verified candles." : cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
         }
       } finally {
         if (mounted) { setLoading(false); setRefreshing(false); }
@@ -64,13 +63,13 @@ export function TradingChart({ symbol }: { symbol: string }) {
     }
 
     const startTimer = window.setTimeout(() => {
-      if (!hasMatchingPayload) setLoading(true);
-      else setRefreshing(true);
+      setLoading(true);
+      setRefreshing(true);
       setError("");
       void loadHistory();
     }, 0);
     return () => { mounted = false; window.clearTimeout(startTimer); controller.abort(); };
-  }, [symbol, interval, refreshNonce, hasMatchingPayload]);
+  }, [symbol, interval, refreshNonce]);
 
   useEffect(() => {
     if (!hasMatchingPayload) return;
