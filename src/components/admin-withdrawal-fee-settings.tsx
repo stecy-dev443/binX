@@ -49,7 +49,7 @@ export function AdminWithdrawalFeeSettings() {
       const response = await fetch("/api/admin/withdrawal-fees", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ feeKes, enabled })
+        body: JSON.stringify({ feeKes, enabled, ownerApproved: approvalConfirmed })
       });
       const payload = await response.json();
       if (!response.ok) throw new Error(payload.error || "Could not save fee settings.");
