@@ -18,6 +18,10 @@ function acknowledgement() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isValidDarajaCallbackToken(request.nextUrl.searchParams.get("token"), process.env.DARAJA_CALLBACK_TOKEN)) {
+    return NextResponse.json({ error: "Unauthorized payment callback." }, { status: 401 });
+  }
+
   let payload: unknown;
   try { payload = await request.json(); } catch {
     return NextResponse.json({ error: "Invalid callback payload." }, { status: 400 });
@@ -38,6 +42,12 @@ export async function POST(request: NextRequest) {
     // Unknown callbacks are acknowledged but never create or credit a deposit.
     if (error) return NextResponse.json({ error: "Deposit intent lookup is temporarily unavailable." }, { status: 503 });
     if (!intent) return acknowledgement();
+    // Correlate both provider identifiers before any state mutation or query.
+    if (merchantId !== intent.merchant_request_id) {
+      return NextResponse.json({ error: "Payment callback identifiers do not match." }, { status: 403 });
+    }
+    if (intent.status === "reconciled") return acknowledgement();
+    if (intent.status !== "submitted") return acknowledgement();
 
     const { error: callbackSaveError } = await admin.from("deposit_intents").update({
       callback_received_at: new Date().toISOString(),
@@ -67,8 +77,7 @@ export async function POST(request: NextRequest) {
     const receiptNumber = metadata.MpesaReceiptNumber ?? "";
     const amountMinor = Number.isSafeInteger(amountKes) && amountKes > 0 ? amountKes * 100 : -1;
 
-    if (merchantId !== intent.merchant_request_id ||
-        amountMinor !== Number(intent.requested_amount_minor) ||
+    if (amountMinor !== Number(intent.requested_amount_minor) ||
         phoneNumber !== intent.phone_number ||
         !receiptNumber) {
       // Do not let an unauthenticated callback mark a real deposit failed.
