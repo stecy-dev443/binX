@@ -4,6 +4,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
+import { AccountIdentityPanel } from "@/components/account-identity-panel";
 import { KycSubmissionForm } from "@/components/kyc-submission-form";
 import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
