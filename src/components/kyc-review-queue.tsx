@@ -37,7 +37,23 @@ export function KycReviewQueue() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    async function loadInitialCases() {
+      try {
+        const response = await fetch("/api/admin/kyc", { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Could not load KYC cases.");
+        if (active) setCases(payload.cases ?? []);
+      } catch (error) {
+        if (active) setMessage(error instanceof Error ? error.message : "Could not load KYC cases.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void loadInitialCases();
+    return () => { active = false; };
+  }, []);
 
   async function decide(item: KycCase, decision: "approved" | "rejected" | "needs_more_info") {
     const reason = reasons[item.id]?.trim() ?? "";
