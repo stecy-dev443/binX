@@ -253,3 +253,11 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Commit: `63940bb9977f004654e5fbf52e94d25b9bd728f1`.
 - **Verification pending:** the new workflow run must complete local Supabase startup, migration reset, database tests, production build and cleanup. This configuration change is not itself proof of the deposit UI passing the full suite.
 - No deployment, hosted database mutation or payment request was made.
+
+
+### CI trigger correction — 18 December 2026
+- **Goal:** ensure a single authoritative PR verification run for each release-branch update without push/PR events cancelling each other.
+- The first branch concurrency change exposed that push and PR events share the same branch concurrency key; the two new runs cancelled one another. That configuration did not achieve the intended verification.
+- Corrected `.github/workflows/ci.yml`: direct push verification remains on `main`; release-branch commits are verified by the existing pull request targeting the review branch; manual dispatch remains available. Branch-scoped concurrency cancels stale PR runs when a newer commit arrives.
+- Commit: `2f427409bb4712e077f94227a0626fb8c9d87a5a`.
+- **Verification pending:** the PR run for the current branch head must pass Supabase startup, migration reset, DB tests, production build and cleanup. No CI success is inferred from the cancelled runs.
