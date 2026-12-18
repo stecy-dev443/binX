@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCurrencyCode, convertMinorUnits, formatMinorUnits, parseMinorUnits } from "../src/lib/finance/money";
 import { assertBalancedJournal, availableMinorUnits, customerLiabilityBalance } from "../src/lib/finance/ledger";
-import { buildStkPassword, DarajaStkPushError, formatDarajaTimestamp, getDarajaReadiness, initiateStkPush, isDarajaStkPushOutcomeUnknown, isValidDarajaCallbackToken, queryStkPush } from "../src/lib/payments/daraja";
+import { buildStkPassword, canReconcileStkCallback, DarajaStkPushError, formatDarajaTimestamp, getDarajaReadiness, initiateStkPush, isDarajaStkPushOutcomeUnknown, isValidDarajaCallbackToken, queryStkPush } from "../src/lib/payments/daraja";
+
 
 test("parses and formats integer minor units without floating point", () => {
   assert.equal(parseMinorUnits("123.45", 2), 12345n);
@@ -71,6 +72,28 @@ test("keeps an ambiguous Daraja STK outcome pending instead of falsely failing i
   assert.equal(isDarajaStkPushOutcomeUnknown(new Error("configuration missing")), false);
 });
 
+
+test("only submitted or explicitly recoverable failed STK intents can process callbacks", () => {
+  assert.equal(canReconcileStkCallback({ status: "submitted" }), true);
+  assert.equal(canReconcileStkCallback({
+    status: "failed",
+    failureReason: "STK Push initiation failed",
+    providerResultCode: null
+  }), true);
+  assert.equal(canReconcileStkCallback({
+    status: "failed",
+    failureReason: "STK Push initiation failed",
+    providerResultCode: "1032"
+  }), false);
+  assert.equal(canReconcileStkCallback({
+    status: "failed",
+    failureReason: "Provider query confirmed cancellation",
+    providerResultCode: "1032"
+  }), false);
+  assert.equal(canReconcileStkCallback({ status: "pending" }), false);
+  assert.equal(canReconcileStkCallback({ status: "initiating" }), false);
+  assert.equal(canReconcileStkCallback({ status: "reconciled" }), false);
+});
 
 test("reports Daraja readiness without exposing credentials", () => {
   const keys = [
