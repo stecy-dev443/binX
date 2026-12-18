@@ -35,6 +35,12 @@ The dedicated BinX Supabase project is healthy and its migration history current
 
 Do not use a SSO-protected default Vercel deployment URL as the Daraja callback. The callback must be reachable by Safaricom without interactive authentication.
 
+## Withdrawal fee control
+
+The administrator page now includes an MFA-protected KES withdrawal fee setting. It reads the withdrawal_fee_settings table and updates the fee through the audited set_withdrawal_fee database function. The fee remains disabled by default; the customer withdrawal panel displays the fee state and disables submission until an authorized administrator enables it. The reserve_mpesa_withdrawal database function independently rechecks that the configured fee is enabled and matches the submitted fee, preventing a client-side bypass.
+
+A withdrawal request reserves funds and waits for administrator review. Approval is not payout. Daraja B2C payout execution is not implemented, so no automatic M-Pesa payout is sent.
+
 ## Current limitations
 
 - KES only; cross-currency deposit conversion is not enabled.
