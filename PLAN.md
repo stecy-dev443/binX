@@ -417,3 +417,27 @@ Prevent the public health endpoint from reporting the database as configured whe
 1. Confirm CI #361 reaches successful Supabase startup, migration reset, database tests and production build; otherwise log the exact failing step.
 2. Obtain explicit approval for the Supabase branch cost before creating an isolated migration-test environment.
 3. Reconcile migration drift and repair KYC hosted availability only in that isolated environment first.
+
+
+## 2026-12-18 — Daraja source reliability and test coverage
+
+### Goal
+Make provider response handling deterministic and prove the STK adapter's safe outcomes without real payment credentials or live network requests.
+
+### Changes committed
+- Normalized Daraja ResponseCode and ResultCode values to strings before decisions, so numeric zero and string "0" are treated consistently.
+- Expanded automated Daraja coverage for configuration readiness, callback URL/token mismatch, production-live gate, invalid environment, numeric STK acceptance, numeric STK Query result, explicit provider rejection, ambiguous network timeout and invalid phone input.
+- Updated the security baseline to state the actual trust boundary: Daraja callbacks are not signed messages; the shared URL token is the endpoint authenticator; STK Query confirms checkout status but does not independently return callback amount/phone/receipt metadata. Live payment remains disabled until the separate transaction-detail verification approach is reviewed.
+- No credentials, callback token or real provider request was added to source or CI.
+
+### Verification
+- CI run #364 (`50213836466`) completed with conclusion **success**.
+- npm install, npm audit, TypeScript, ESLint, all unit tests, local Supabase startup, migration reset, database tests and Next.js production build passed.
+- The finance/Daraja test process reported 11 tests with 0 failures; trading tests reported 7 with 0 failures; Supabase readiness tests reported 3 with 0 failures.
+- Supabase database tests reported 13 tests across 2 files, all successful.
+- **Task status: DONE for source reliability and automated test coverage.** No real Daraja sandbox payment was attempted.
+
+### External E2E blocker remains
+- Vercel Preview service-role and Daraja credential variables are empty; DARAJA_CALLBACK_TOKEN is absent.
+- No public callback URL is configured. Default Vercel deployment domains are SSO-protected.
+- Therefore STK Push, provider callback, verified ledger credit and customer wallet update have not been proven end-to-end. Keep live money movement disabled.
