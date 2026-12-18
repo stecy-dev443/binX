@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { RefreshCw, Wallet, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Sparkles, Eye, EyeOff, X } from "lucide-react";
+import { RefreshCw, Wallet, ArrowDownToLine, ArrowUpFromLine, ArrowLeftRight, Eye, EyeOff, X } from "lucide-react";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { DepositForm } from "@/components/deposit-form";
@@ -137,8 +137,7 @@ export function AssetsWorkspace() {
         <div className="bx-actions">
           <button type="button" onClick={() => openFunding("deposit")}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
           <button type="button" onClick={() => openFunding("withdraw")}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
-          <button type="button" onClick={() => jumpTo("exchange")}><span className="bx-action-icon bx-purple"><ArrowLeftRight size={19}/></span><b>Exchange</b></button>
-          <button type="button" onClick={() => jumpTo("earn")}><span className="bx-action-icon bx-gold"><Sparkles size={19}/></span><b>Earn</b></button>
+          <button type="button" onClick={() => jumpTo("exchange")}><span className="bx-action-icon bx-purple"><ArrowLeftRight size={19}/></span><b>Convert</b></button>
         </div>
       </section>
 
@@ -164,8 +163,7 @@ export function AssetsWorkspace() {
         </section>
       </div>}
 
-      <section className="bx-funding-card" id="exchange"><div className="bx-section-heading"><div><span className="bx-kicker">MOVE BETWEEN CURRENCIES</span><h2>Exchange</h2><p>Check indicative currency equivalents.</p></div><span className="bx-method-tag">REFERENCE</span></div><CurrencyConverter/><p className="bx-footnote">The converter is indicative only and does not move funds or execute an exchange.</p></section>
-      <section className="bx-funding-card bx-earn-card" id="earn"><div className="bx-section-heading"><div><span className="bx-kicker">GROW YOUR ASSETS</span><h2>Earn</h2><p>Earn products will appear here when a verified, risk-reviewed programme is available.</p></div><Sparkles size={22}/></div><span className="bx-coming-soon">Coming soon · No funds are invested</span></section>
+      <section className="bx-funding-card" id="exchange"><div className="bx-section-heading"><div><span className="bx-kicker">MOVE BETWEEN CURRENCIES</span><h2>Currency converter</h2><p>View indicative currency equivalents.</p></div><span className="bx-method-tag">REFERENCE</span></div><CurrencyConverter/><p className="bx-footnote">The converter is indicative only and does not move funds or execute an exchange.</p></section>
       <p className="bx-footnote">{conversionLoading ? "Updating currency estimates…" : "Converted account totals are indicative estimates. Original wallet balances remain recorded in their own currencies."} Wallet balances update only after verified, posted ledger transactions.</p>
     </>}
     <style jsx global>{`
@@ -180,10 +178,10 @@ export function AssetsWorkspace() {
       .bx-total-line>strong{font-size:clamp(30px,6vw,43px);letter-spacing:-1.4px;font-weight:800}
       .bx-refresh{display:flex;align-items:center;gap:7px;border:1px solid #ffffff24;border-radius:20px;background:#ffffff0b;color:#c6d4ce;padding:8px 11px;font-size:11px}
       .bx-total-foot{font-size:11px;color:#9ba8ae;flex-wrap:wrap}.bx-total-foot select{margin-left:6px;background:#111519;color:#edf5ef;border:1px solid #ffffff25;border-radius:7px;padding:6px}
-      .bx-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px;padding-top:19px;border-top:1px solid #ffffff1c}
+      .bx-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px;padding-top:19px;border-top:1px solid #ffffff1c}
       .bx-actions button{display:flex;flex-direction:column;align-items:center;gap:9px;background:transparent;border:0;color:#eaf0ed;cursor:pointer;font-size:11px}
       .bx-action-icon{width:47px;height:47px;border-radius:15px;display:grid;place-items:center}
-      .bx-green{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-blue{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-purple{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-gold{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}
+      .bx-green{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-blue{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}.bx-purple{background:rgba(240,185,11,.12);color:var(--yellow,#f0b90b)}
       .bx-assets-section,.bx-funding-card{padding:22px;border-radius:16px;background:var(--panel,#111519);border:1px solid var(--line,#252d33)}
       .bx-count,.bx-method-tag,.bx-coming-soon{font-size:10px;color:#aab7b1;background:#ffffff0b;border:1px solid #ffffff16;border-radius:20px;padding:7px 10px;white-space:nowrap}
       .bx-asset-list{margin-top:17px;display:grid}
