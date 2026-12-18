@@ -1,25 +1,38 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Clock3, LockKeyhole } from "lucide-react";
+import { Activity, Clock3, LockKeyhole, Search, ShieldCheck } from "lucide-react";
 import { TradingChart } from "@/components/trading-chart";
 
 type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
 type MarketResponse = { markets: Market[]; fetchedAt: string };
-const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","TONUSDT","SUIUSDT","NEARUSDT"];
 type DepthLevel = { price: string; quantity: string; total: number };
-const tabs = ["Open orders", "Order history", "Trade history", "Funds"];
+type RecentTrade = { id: string; price: string; quantity: string; time: number; buyerMaker: boolean };
+
+const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","TONUSDT","SUIUSDT","NEARUSDT"];
+const activityTabs = ["Open orders", "Order history", "Trade history", "Funds"];
+const orderTypes = ["Limit", "Market", "Stop-limit"];
+
+function price(value: string | number, maximumFractionDigits = 8) {
+  const number = Number(value);
+  return Number.isFinite(number) ? number.toLocaleString("en-US", { maximumFractionDigits }) : "—";
+}
 
 export function TradingTerminal() {
   const params = useSearchParams();
   const requested = params.get("symbol")?.toUpperCase() ?? "BTCUSDT";
   const [symbol, setSymbol] = useState(pairs.includes(requested) ? requested : "BTCUSDT");
   const [data, setData] = useState<MarketResponse | null>(null);
-  const [tab, setTab] = useState(tabs[0]);
-  const [orderNotice, setOrderNotice] = useState("");
+  const [tab, setTab] = useState(activityTabs[0]);
+  const [orderType, setOrderType] = useState("Limit");
+  const [orderSide, setOrderSide] = useState<"buy" | "sell">("buy");
+  const [marketSearch, setMarketSearch] = useState("");
+  const [rightTab, setRightTab] = useState<"markets" | "trades">("markets");
   const [bids, setBids] = useState<DepthLevel[]>([]);
   const [asks, setAsks] = useState<DepthLevel[]>([]);
+  const [trades, setTrades] = useState<RecentTrade[]>([]);
+  const [socketState, setSocketState] = useState<"connecting" | "live" | "offline">("connecting");
 
   useEffect(() => {
     let active = true;
@@ -34,88 +47,206 @@ export function TradingTerminal() {
       }
     };
     void load();
-    let socket: WebSocket | null = null; let retry: number | undefined; let delay = 1500;
+    let socket: WebSocket | null = null;
+    let retry: number | undefined;
+    let delay = 1500;
     const connect = () => {
       if (!active) return;
       try {
         socket = new WebSocket("wss://stream.binance.com:9443/stream?streams=" + pairs.map(pair => pair.toLowerCase() + "@ticker").join("/"));
         socket.onmessage = event => {
           try {
-            const t = (JSON.parse(String(event.data)) as {data?:{s:string;c:string;P:string;E:number}}).data;
-            if (!t || !active) return;
-            setData(previous => previous ? {...previous,markets:previous.markets.map(m=>m.symbol===t.s?{...m,price:t.c,changePercent:t.P,observedAt:new Date(t.E).toISOString()}:m),fetchedAt:new Date().toISOString()} : previous);
-          } catch {}
+            const ticker = (JSON.parse(String(event.data)) as { data?: { s: string; c: string; P: string; E: number } }).data;
+            if (!ticker || !active) return;
+            setData(previous => previous ? {
+              ...previous,
+              markets: previous.markets.map(item => item.symbol === ticker.s
+                ? { ...item, price: ticker.c, changePercent: ticker.P, observedAt: new Date(ticker.E).toISOString() }
+                : item),
+              fetchedAt: new Date().toISOString()
+            } : previous);
+          } catch { /* Ignore malformed public ticker frames. */ }
         };
-        socket.onopen = () => { delay = 1500; };
-        socket.onclose = () => { if(active){retry=window.setTimeout(connect,delay);delay=Math.min(delay*1.8,15000);} };
+        socket.onopen = () => { delay = 1500; setSocketState("live"); };
+        socket.onclose = () => {
+          if (active) {
+            setSocketState("offline");
+            retry = window.setTimeout(connect, delay);
+            delay = Math.min(delay * 1.8, 15000);
+          }
+        };
         socket.onerror = () => socket?.close();
-      } catch { retry=window.setTimeout(connect,delay); }
+      } catch {
+        setSocketState("offline");
+        retry = window.setTimeout(connect, delay);
+      }
     };
     connect();
-    return () => { active = false; if(retry)window.clearTimeout(retry); socket?.close(); };
+    return () => { active = false; if (retry) window.clearTimeout(retry); socket?.close(); };
   }, []);
 
   useEffect(() => {
-    let active = true; let socket: WebSocket | null = null; let retry: number | undefined; let delay = 1500;
+    let active = true;
+    let socket: WebSocket | null = null;
+    let retry: number | undefined;
+    let delay = 1500;
     const connect = () => {
       if (!active) return;
       try {
-        socket = new WebSocket(`wss://stream.binance.com:9443/ws/${symbol.toLowerCase()}@depth20@100ms`);
+        socket = new WebSocket("wss://stream.binance.com:9443/ws/" + symbol.toLowerCase() + "@depth20@100ms");
         socket.onmessage = event => {
           try {
-            const payload = JSON.parse(String(event.data)) as {bids?:string[][];asks?:string[][]};
+            const payload = JSON.parse(String(event.data)) as { bids?: string[][]; asks?: string[][] };
             if (!active) return;
-            const map=(levels:string[][])=>levels.slice(0,10).map(level=>({price:level[0],quantity:level[1],total:Number(level[0])*Number(level[1])}));
-            setBids(map(payload.bids??[])); setAsks(map(payload.asks??[]));
-          } catch {}
+            const map = (levels: string[][]) => levels.slice(0, 10).map(level => ({
+              price: level[0], quantity: level[1], total: Number(level[0]) * Number(level[1])
+            }));
+            setBids(map(payload.bids ?? []));
+            setAsks(map(payload.asks ?? []));
+          } catch { /* Ignore malformed depth frames. */ }
         };
-        socket.onopen=()=>{delay=1500;};
-        socket.onclose=()=>{if(active){retry=window.setTimeout(connect,delay);delay=Math.min(delay*1.8,15000);}};
-        socket.onerror=()=>socket?.close();
-      } catch { retry=window.setTimeout(connect,delay); }
+        socket.onopen = () => { delay = 1500; };
+        socket.onclose = () => {
+          if (active) {
+            retry = window.setTimeout(connect, delay);
+            delay = Math.min(delay * 1.8, 15000);
+          }
+        };
+        socket.onerror = () => socket?.close();
+      } catch { retry = window.setTimeout(connect, delay); }
     };
     connect();
-    return()=>{active=false;if(retry)window.clearTimeout(retry);socket?.close();};
-  },[symbol]);
+    return () => { active = false; if (retry) window.clearTimeout(retry); socket?.close(); };
+  }, [symbol]);
+
+  useEffect(() => {
+    let active = true;
+    let socket: WebSocket | null = null;
+    let retry: number | undefined;
+    let delay = 1500;
+    const connect = () => {
+      if (!active) return;
+      try {
+        socket = new WebSocket("wss://stream.binance.com:9443/ws/" + symbol.toLowerCase() + "@trade");
+        socket.onmessage = event => {
+          try {
+            const trade = JSON.parse(String(event.data)) as { t: number; p: string; q: string; T: number; m: boolean };
+            if (!active) return;
+            setTrades(previous => [{ id: String(trade.t), price: trade.p, quantity: trade.q, time: trade.T, buyerMaker: trade.m }, ...previous].slice(0, 24));
+          } catch { /* Ignore malformed trade frames. */ }
+        };
+        socket.onopen = () => { delay = 1500; };
+        socket.onclose = () => {
+          if (active) {
+            retry = window.setTimeout(connect, delay);
+            delay = Math.min(delay * 1.8, 15000);
+          }
+        };
+        socket.onerror = () => socket?.close();
+      } catch { retry = window.setTimeout(connect, delay); }
+    };
+    connect();
+    return () => { active = false; if (retry) window.clearTimeout(retry); socket?.close(); };
+  }, [symbol]);
 
   const market = data?.markets.find(item => item.symbol === symbol);
   const positive = Number(market?.changePercent ?? 0) >= 0;
+  const filteredMarkets = useMemo(() => (data?.markets ?? []).filter(item => {
+    const query = marketSearch.trim().toLowerCase();
+    return !query || item.symbol.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
+  }), [data?.markets, marketSearch]);
+  const bestBid = bids[0]?.price;
+  const bestAsk = asks[0]?.price;
+  const spread = bestBid && bestAsk ? Number(bestAsk) - Number(bestBid) : null;
 
-  return <div className="terminal-layout">
-    <div className="terminal-main">
-      <div className="terminal-pairbar">
-        <div className="terminal-pair">
-          <span className="market-coin">{symbol === "BTCUSDT" ? "₿" : symbol === "ETHUSDT" ? "◆" : symbol === "BNBUSDT" ? "B" : "◎"}</span>
-          <div><strong>{symbol.replace("USDT", "")} / USDT</strong><small>BinX spot market</small></div>
-        </div>
-        <div className="terminal-stat"><small>Last price</small><strong>{market ? "$" + Number(market.price).toLocaleString("en-US", { maximumFractionDigits: 2 }) : "—"}</strong></div>
-        <div className="terminal-stat"><small>24h change</small><strong className={positive ? "market-up" : "market-down"}>{market ? (positive ? "+" : "") + Number(market.changePercent).toFixed(2) + "%" : "—"}</strong></div>
-        <div className="terminal-stat terminal-hide"><small>Market feed</small><strong>{data ? "Connected" : "Unavailable"}</strong></div>
+  return <div className="terminal-exchange">
+    <div className="terminal-pairbar">
+      <div className="terminal-pair">
+        <span className="market-coin">{symbol === "BTCUSDT" ? "₿" : symbol === "ETHUSDT" ? "◆" : symbol === "BNBUSDT" ? "B" : "◎"}</span>
+        <div><strong>{symbol.replace("USDT", "")} / USDT <span className="terminal-pair-caret">⌄</span></strong><small>BinX Spot · Public market reference</small></div>
       </div>
-      <div className="terminal-pair-select" aria-label="Select market">{pairs.map(pair => <button type="button" key={pair} className={pair === symbol ? "active" : ""} aria-pressed={pair === symbol} onClick={() => setSymbol(pair)}>{pair.replace("USDT", "")}/USDT</button>)}</div>
-      <div className="terminal-chart-panel">
-        <div className="terminal-panel-head"><strong>Market chart</strong><span className="source-label"><i/>Live market</span></div>
-        <TradingChart symbol={symbol}/>
-      </div>
-      <div className="terminal-orders-panel" id="orders">
-        <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{tabs.map(value => <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>)}</div></div>
-        <div className="orders-empty"><Clock3 size={19}/><strong>{tab === "Funds" ? "Wallet balances are available in Assets" : "No " + tab.toLowerCase() + " to display"}</strong><span>{tab === "Funds" ? "Open your wallet workspace to review account balances." : "This preview does not create or simulate trading activity."}</span></div>
-      </div>
+      <div className="terminal-stat"><small>Last price</small><strong>{market ? "$" + price(market.price, 2) : "—"}</strong></div>
+      <div className="terminal-stat"><small>24h change</small><strong className={positive ? "market-up" : "market-down"}>{market ? (positive ? "+" : "") + Number(market.changePercent).toFixed(2) + "%" : "—"}</strong></div>
+      <div className="terminal-stat terminal-hide"><small>24h high / low</small><strong>— / —</strong></div>
+      <div className="terminal-stat terminal-hide"><small>Market feed</small><strong className="terminal-feed-state"><i className={socketState}/>{socketState === "live" ? "Live" : socketState === "connecting" ? "Connecting" : "Reconnecting"}</strong></div>
     </div>
-    <aside className="terminal-side">
-      <div className="terminal-side-head"><strong>Market depth</strong><span className="pill">LIVE</span></div>
-      <div className="orderbook-columns"><span>Price (USDT)</span><span>Amount</span><span>Total</span></div>
-      <div className="depth-levels depth-asks">{asks.slice().reverse().map((level,i)=><div className="depth-row ask" key={i}><span>{Number(level.price).toLocaleString("en-US",{maximumFractionDigits:8})}</span><span>{Number(level.quantity).toFixed(5)}</span><span>{level.total.toLocaleString("en-US",{maximumFractionDigits:2})}</span></div>)}</div>
-      <div className="spread-line"><span>Last price</span><strong>{market ? "$" + Number(market.price).toLocaleString("en-US", { maximumFractionDigits: 8 }) : "—"}</strong></div>
-      <div className="depth-levels depth-bids">{bids.map((level,i)=><div className="depth-row bid" key={i}><span>{Number(level.price).toLocaleString("en-US",{maximumFractionDigits:8})}</span><span>{Number(level.quantity).toFixed(5)}</span><span>{level.total.toLocaleString("en-US",{maximumFractionDigits:2})}</span></div>)}</div>
-      <p className="market-disclaimer">Public market depth reference only. These are not BinX customer orders or executable BinX liquidity.</p>
-      <div className="order-entry">
-        <div className="terminal-side-head"><strong>Place order</strong><span className="pill-disabled">Unavailable</span></div>
-        <div className="order-tabs"><button className="buy" type="button" onClick={() => setOrderNotice("Buy orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Buy</button><button className="sell" type="button" onClick={() => setOrderNotice("Sell orders are not available yet. BinX will enable order placement after the matching engine, liquidity and risk controls are connected.")}>Sell</button></div>
-        {orderNotice && <p className="order-action-notice" role="status">{orderNotice}</p>}
-        <div className="order-disabled" aria-label="Trading is not enabled"><LockKeyhole size={14}/> Trading not enabled</div>
-        <p>Order placement stays disabled until BinX&apos;s matching engine, liquidity, risk controls and operational approvals are ready.</p>
-      </div>
-    </aside>
+
+    <div className="terminal-workspace">
+      <aside className="terminal-left">
+        <div className="terminal-panel-head"><strong>Order book</strong><span className="terminal-book-unit">USDT</span></div>
+        <div className="orderbook-columns"><span>Price (USDT)</span><span>Amount</span><span>Total</span></div>
+        <div className="depth-levels depth-asks">{asks.slice().reverse().map((level, index) =>
+          <div className="depth-row ask" key={"a" + index}><span>{price(level.price)}</span><span>{price(level.quantity, 5)}</span><span>{price(level.total, 2)}</span></div>
+        )}</div>
+        <div className="spread-line terminal-spread"><div><small>Spread</small><strong>{spread === null ? "—" : "$" + price(spread, 6)}</strong></div><strong>{market ? "$" + price(market.price, 2) : "—"}</strong></div>
+        <div className="depth-levels depth-bids">{bids.map((level, index) =>
+          <div className="depth-row bid" key={"b" + index}><span>{price(level.price)}</span><span>{price(level.quantity, 5)}</span><span>{price(level.total, 2)}</span></div>
+        )}</div>
+        <div className="terminal-depth-foot"><i/> Live public depth · Not BinX liquidity</div>
+      </aside>
+
+      <section className="terminal-center">
+        <div className="terminal-chart-panel">
+          <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
+          <TradingChart symbol={symbol}/>
+        </div>
+        <section className="terminal-order-entry">
+          <div className="terminal-order-head"><strong>Spot</strong><span className="pill-disabled">Trading unavailable</span></div>
+          <div className="terminal-order-grid">
+            <div className="terminal-order-form">
+              <div className="terminal-side-switch">
+                <button type="button" className={orderSide === "buy" ? "active buy" : ""} onClick={() => setOrderSide("buy")}>Buy</button>
+                <button type="button" className={orderSide === "sell" ? "active sell" : ""} onClick={() => setOrderSide("sell")}>Sell</button>
+              </div>
+              <div className="terminal-order-types">{orderTypes.map(type =>
+                <button type="button" key={type} className={orderType === type ? "active" : ""} onClick={() => setOrderType(type)}>{type}</button>
+              )}</div>
+              <label className="terminal-order-field"><span>Price</span><input disabled placeholder={orderType === "Market" ? "Market price" : "0.00"}/><b>USDT</b></label>
+              <label className="terminal-order-field"><span>Amount</span><input disabled placeholder="0.00000000"/><b>{symbol.replace("USDT", "")}</b></label>
+              <div className="terminal-order-total"><span>Available</span><strong>— {orderSide === "buy" ? "USDT" : symbol.replace("USDT", "")}</strong></div>
+              <button type="button" className={"terminal-order-submit " + orderSide} disabled><LockKeyhole size={14}/> Trading not enabled</button>
+            </div>
+            <div className="terminal-order-notice">
+              <ShieldCheck size={20}/>
+              <strong>Order execution is not enabled</strong>
+              <p>BinX will activate Buy and Sell after its matching engine, settlement liquidity, risk controls and operational approvals are connected.</p>
+            </div>
+          </div>
+        </section>
+      </section>
+
+      <aside className="terminal-right">
+        <div className="terminal-right-tabs">
+          <button type="button" className={rightTab === "markets" ? "active" : ""} onClick={() => setRightTab("markets")}>Markets</button>
+          <button type="button" className={rightTab === "trades" ? "active" : ""} onClick={() => setRightTab("trades")}>Market trades</button>
+        </div>
+        {rightTab === "markets" ? <>
+          <label className="terminal-market-search"><Search size={14}/><input value={marketSearch} onChange={event => setMarketSearch(event.target.value)} placeholder="Search coin / pair"/></label>
+          <div className="terminal-market-head"><span>Pair</span><span>Last price</span><span>24h</span></div>
+          <div className="terminal-market-list">{filteredMarkets.map(item => {
+            const up = Number(item.changePercent) >= 0;
+            return <button type="button" key={item.symbol} className={item.symbol === symbol ? "active" : ""} onClick={() => setSymbol(item.symbol)}>
+              <span><strong>{item.symbol.replace("USDT", "")}</strong><small>/ USDT</small></span>
+              <strong>{price(item.price, 4)}</strong>
+              <em className={up ? "market-up" : "market-down"}>{up ? "+" : ""}{Number(item.changePercent).toFixed(2)}%</em>
+            </button>;
+          })}{filteredMarkets.length === 0 && <div className="terminal-no-markets">No matching pairs</div>}</div>
+        </> : <>
+          <div className="terminal-market-head terminal-trades-head"><span>Price (USDT)</span><span>Amount</span><span>Time</span></div>
+          <div className="terminal-recent-trades">{trades.map(trade =>
+            <div key={trade.id}><strong className={trade.buyerMaker ? "market-down" : "market-up"}>{price(trade.price, 6)}</strong><span>{price(trade.quantity, 5)}</span><time>{new Date(trade.time).toLocaleTimeString("en-GB", { hour12: false })}</time></div>
+          )}{trades.length === 0 && <div className="terminal-no-markets">Waiting for public trades…</div>}</div>
+        </>}
+        <div className="terminal-right-foot">Market data is sourced from public Binance streams. It is not BinX order flow.</div>
+      </aside>
+    </div>
+
+    <div className="terminal-orders-panel">
+      <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{activityTabs.map(value =>
+        <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>
+      )}</div><span className="terminal-orders-filter">Spot</span></div>
+      <div className="orders-empty"><Clock3 size={19}/><strong>{tab === "Funds" ? "Wallet balances are available in Assets" : "No " + tab.toLowerCase() + " to display"}</strong><span>{tab === "Funds" ? "Open Assets to review your account balances." : "Your BinX account activity will appear here when the corresponding service is enabled."}</span></div>
+    </div>
+    <p className="terminal-disclaimer"><Activity size={13}/> Market prices, depth and recent trades are public reference data. They do not represent BinX customer orders, liquidity or executed trades.</p>
   </div>;
 }

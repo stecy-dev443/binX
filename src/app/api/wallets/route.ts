@@ -5,9 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
-const openWalletSchema = z.object({
-  currencyCode: z.string().regex(/^[A-Z]{3}$/)
-});
+const openWalletSchema = z.object({ currencyCode: z.string().regex(/^[A-Z]{3}$/) });
 
 async function getAuthenticatedUser() {
   const sessionClient = await createSupabaseServerClient();
@@ -21,6 +19,15 @@ export async function GET() {
     const user = await getAuthenticatedUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     const admin = createSupabaseAdminClient();
+
+    // Every customer receives a default KES wallet automatically on first wallet access.
+    // open_wallet_account is idempotent, so this is safe on every refresh/login.
+    const { error: provisionError } = await admin.rpc("open_wallet_account", {
+      p_owner_id: user.id,
+      p_currency_code: "KES"
+    });
+    if (provisionError) throw provisionError;
+
     const { data, error } = await admin.rpc("get_wallet_balances", { p_owner_id: user.id });
     if (error) throw error;
     return NextResponse.json({ wallets: data ?? [] }, { headers: { "Cache-Control": "no-store" } });

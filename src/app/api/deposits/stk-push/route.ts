@@ -6,6 +6,14 @@ import { initiateStkPush } from "@/lib/payments/daraja";
 
 export const dynamic = "force-dynamic";
 
+function publicPaymentError(cause: unknown): string {
+  if (!(cause instanceof Error)) return "The M-Pesa service is temporarily unavailable. Please try again later.";
+  const message = cause.message.trim();
+  const safePrefixes = ["Daraja ", "Safaricom ", "Phone number ", "M-Pesa ", "Account reference ", "Transaction description "];
+  if (safePrefixes.some(prefix => message.startsWith(prefix))) return message.slice(0, 260);
+  return "Safaricom could not be reached. Check the Daraja configuration and try again. No wallet balance was credited.";
+}
+
 const schema = z.object({
   phoneNumber: z.string().regex(/^254(?:7|1)\d{8}$/),
   amountKes: z.number().int().min(1).max(150000),
@@ -14,7 +22,8 @@ const schema = z.object({
 
 export async function POST(request: NextRequest) {
   try {
-    if (request.headers.get("origin") !== new URL(request.url).origin) {
+    const requestOrigin = request.headers.get("origin");
+    if (requestOrigin && requestOrigin !== new URL(request.url).origin) {
       return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
     }
     const session = await createSupabaseServerClient();
@@ -71,15 +80,23 @@ export async function POST(request: NextRequest) {
         status: "submitted",
         message: "STK Push sent. Payment is pending provider verification."
       }, { status: 202, headers: { "Cache-Control": "no-store" } });
-    } catch {
+    } catch (cause) {
+      const safeMessage = publicPaymentError(cause);
+      console.error("[binx][daraja][stk-push] initiation failed", {
+        errorName: cause instanceof Error ? cause.name : "UnknownError",
+        safeMessage
+      });
       await admin.rpc("fail_deposit_intent", {
         p_deposit_intent_id: intentId,
-        p_reason: "STK Push initiation failed",
+        p_reason: safeMessage.slice(0, 180),
         p_result_code: null
       });
-      return NextResponse.json({ error: "STK Push could not be initiated. No wallet balance was credited." }, { status: 502 });
+      return NextResponse.json({ error: safeMessage, depositIntentId: intentId }, { status: 502, headers: { "Cache-Control": "no-store" } });
     }
-  } catch {
-    return NextResponse.json({ error: "Deposit service is not configured or temporarily unavailable." }, { status: 503 });
+  } catch (cause) {
+    console.error("[binx][daraja][stk-push] request failed before provider handoff", {
+      errorName: cause instanceof Error ? cause.name : "UnknownError"
+    });
+    return NextResponse.json({ error: "Deposit service is not configured or temporarily unavailable. No wallet balance was credited." }, { status: 503, headers: { "Cache-Control": "no-store" } });
   }
 }

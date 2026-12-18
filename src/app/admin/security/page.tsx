@@ -17,7 +17,7 @@ export default async function AdminSecurityPage() {
   } catch {
     redirect("/dashboard");
   }
-  if (!profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin"].includes(profile.role)) redirect("/dashboard");
+  if (!profile || profile.staff_status !== "active" || !["admin", "finance_admin", "super_admin", "support"].includes(profile.role)) redirect("/dashboard");
 
   return <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
     <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
