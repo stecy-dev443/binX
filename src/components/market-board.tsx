@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ArrowDown,ArrowUp,Search,Star,TrendingUp} from "lucide-react";
 type Market={symbol:string;name:string;quote:string;price:string;askPrice:string;changePercent:string;observedAt:string};
 type ResponseData={fetchedAt:string;markets:Market[]};
-const icons:Record<string,string>={BTCUSDT:"₿",ETHUSDT:"◆",BNBUSDT:"B",SOLUSDT:"◎",XRPUSDT:"X",ADAUSDT:"A",DOGEUSDT:"Ð",TRXUSDT:"T",LINKUSDT:"⬡",AVAXUSDT:"▲",DOTUSDT:"●",LTCUSDT:"Ł",BCHUSDT:"₿",GRAMUSDT:"T",SUIUSDT:"S",NEARUSDT:"N"};
+const icons:Record<string,string>={BTCUSDT:"₿",ETHUSDT:"◆",BNBUSDT:"B",SOLUSDT:"◎",XRPUSDT:"X",ADAUSDT:"A",DOGEUSDT:"Ð",TRXUSDT:"T",LINKUSDT:"⬡",AVAXUSDT:"▲",DOTUSDT:"●",LTCUSDT:"Ł",BCHUSDT:"₿",GRAMUSDT:"G",SUIUSDT:"S",NEARUSDT:"N"};
 const symbols=["btcusdt","ethusdt","bnbusdt","solusdt","xrpusdt","adausdt","dogeusdt","trxusdt","linkusdt","avaxusdt","dotusdt","ltcusdt","bchusdt","gramusdt","suiusdt","nearusdt"];
 const FAVORITES_EVENT="binx:favorites-change";
 const EMPTY_FAVORITES:string[]=[];
