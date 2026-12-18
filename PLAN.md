@@ -405,10 +405,8 @@ Prevent the public health endpoint from reporting the database as configured whe
 - Removed an incorrect README instruction referencing a nonexistent npm run check:env script.
 
 ### Verification
-- CI run #361 (`50213379889`) for the health change passed npm install, npm audit, TypeScript, the expanded unit-test suite and ESLint.
-- At last inspection, the run was still at Supabase local-stack startup. Migration reset, database tests and production build remain pending. Do not claim the full CI run passed yet.
-- CI run #353 passed the previous documentation-only head, but it does not replace full verification of the health code.
-- **Task status: PARTIALLY DONE.** Source, typecheck, unit tests and lint passed; final full CI/build verification is pending.
+- CI run #361 (`50213379889`) completed with conclusion **success**. npm install, npm audit, TypeScript, the expanded unit-test suite, ESLint, Supabase local startup, migration reset, database tests and Next.js production build all passed.
+- **Task status: DONE.** The health readiness correction and all CI checks passed on the tested code head.
 
 ### Migration test-environment blocker
 - The BinX Supabase project has no existing development branches.
