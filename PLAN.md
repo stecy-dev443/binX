@@ -203,3 +203,14 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Current source is committed, but verification is blocked: the GitHub Actions workflow is configured for pushes to this branch and pull requests, yet GitHub returned no workflow run for the current commits. The available GitHub connector exposes run/job inspection and rerun actions, but no workflow-dispatch action. Earlier local clone attempts also failed because the execution environment could not resolve `github.com`; no local package runner is available in this session.
 - Attempts: checked push runs for current head (none); checked pull-request runs for current head (none); inspected `.github/workflows/ci.yml` and available GitHub Actions operations (manual dispatch is configured in YAML but no dispatch operation is exposed here). Do not claim build/lint/test success for these dashboard commits.
 - **Task status: IN PROGRESS — NOT DONE** until CI and authenticated responsive browser QA pass.
+
+
+## 2026-12-18 — Account-centre CI verification closure
+- **Goal:** verify the restored customer dashboard/account-centre changes at the current release branch head.
+- Confirmed branch head: `460c4cba4eb065475c2fa9c4a3e67900591cc215`.
+- GitHub Actions push run #315 (`50209245317`) completed with conclusion **success**.
+- Pull-request run #316 (`50209252468`) completed with conclusion **success**.
+- Both runs passed dependency installation, npm audit, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, production build and cleanup.
+- **Task status: DONE for CI/build verification.** This does not certify authenticated browser/device behavior; responsive runtime QA remains outstanding.
+- No production deployment, hosted migration, authenticated customer session or customer-data mutation was performed.
+- The older note above saying no run had been returned is superseded by these completed runs.
