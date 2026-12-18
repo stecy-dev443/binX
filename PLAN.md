@@ -187,3 +187,13 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Current release branch head `57e57be56585c4e42ed18bf170505d36e2828d17`: CI run #302 completed successfully with all checks, including migration reset, database tests and production build.
 - **Task status: DONE (source consistency and CI verification).** This is not end-to-end identity-provider verification. Automated KYC remains unavailable; no provider is connected and manual exception review remains the only supported process.
 - No hosted migration, identity-document access, KYC decision, deployment or customer-data mutation occurred.
+
+
+## 2026-12-18 — Customer account centre restoration (verification pending)
+- **Goal:** restore the customer dashboard navigation and account-centre layout without removing the restored wallet experience or current KYC submission workflow.
+- Source comparison against `feature/binx-wallet-experience` found that the release dashboard had lost the persistent account sidebar, account-settings navigation, ExchangeNav/ExchangeFooter shell and active-staff routing to Support/Admin.
+- Restored the responsive account sidebar and exchange shell in `src/app/dashboard/page.tsx` and `src/app/dashboard/dashboard.css`; restored active staff routing while retaining the current `KycSubmissionForm`, live wallet balance lookup, and current wallet/funding messaging.
+- Commits: `2725de9` (dashboard structure), `8627289` (responsive account-centre styling), `0b16fbb` (remove obsolete duplicate sign-out import; ExchangeNav owns sign-out UI).
+- Static source inspection confirms the KYC form remains rendered and account links now route to dashboard, assets, markets, trade, verification, settings and support.
+- **Task status: IN PROGRESS — NOT VERIFIED.** No workflow run has yet been returned for current head `0b16fbbcb990d7d58813218056cf21810e3e5015`; typecheck, lint, unit/database tests and production build must pass before completion. Authenticated runtime/mobile navigation remains untested.
+- No deployment, hosted database mutation or customer-data access occurred.
