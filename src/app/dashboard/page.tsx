@@ -53,7 +53,7 @@ export default async function DashboardPage() {
     walletUnavailable = true;
   }
 
-  const metadataName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
+  const metadataName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name.trim() : "";
   const firstName = metadataName ? metadataName.split(/\s+/)[0] : "there";
 
   return (
