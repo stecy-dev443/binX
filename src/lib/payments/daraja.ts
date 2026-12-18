@@ -23,6 +23,17 @@ export function isValidDarajaCallbackToken(supplied: string | null, expected: st
   return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
 }
 
+export function canReconcileStkCallback(intent: {
+  status: string;
+  failureReason?: string | null;
+  providerResultCode?: string | null;
+}): boolean {
+  if (intent.status === "submitted") return true;
+  return intent.status === "failed"
+    && intent.providerResultCode == null
+    && Boolean(intent.failureReason?.startsWith("STK Push initiation failed"));
+}
+
 function callbackUrlMatchesToken(callbackUrl: string | undefined, token: string | undefined): boolean {
   if (!callbackUrl || !token) return false;
   try {
@@ -191,8 +202,6 @@ export async function initiateStkPush(input: {
       signal: AbortSignal.timeout(12_000)
     });
   } catch {
-    // A timeout or connection reset does not prove Daraja rejected the request.
-    // The provider may have accepted it before the response was lost.
     throw new DarajaStkPushError("Daraja STK request outcome is unknown.", "unknown");
   }
 
