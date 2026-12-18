@@ -1,15 +1,26 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 
+function subscribeLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+function getLocationSearch() { return window.location.search; }
+function getServerLocationSearch() { return ""; }
+
 export default function AuthPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+  const locationSearch = useSyncExternalStore(subscribeLocation, getLocationSearch, getServerLocationSearch);
+  const urlMode = new URLSearchParams(locationSearch).get("mode") === "signin" ? "signin" : "signup";
+  const [modeOverride, setModeOverride] = useState<"signin" | "signup" | null>(null);
+  const mode = modeOverride ?? urlMode;
+  const setMode = (next: "signin" | "signup") => setModeOverride(next);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -18,18 +29,15 @@ export default function AuthPage() {
 
   useEffect(() => {
     let active = true;
-    const timer = window.setTimeout(() => {
-      if (new URLSearchParams(window.location.search).get("mode") === "signin") setMode("signin");
-      try {
-        const supabase = createSupabaseBrowserClient();
-        void supabase.auth.getUser().then(({ data }) => {
-          if (active && data.user) router.replace("/dashboard");
-        });
-      } catch {
-        // The form will show the normal configuration error when submitted.
-      }
-    }, 0);
-    return () => { active = false; window.clearTimeout(timer); };
+    try {
+      const supabase = createSupabaseBrowserClient();
+      void supabase.auth.getUser().then(({ data }) => {
+        if (active && data.user) router.replace("/dashboard");
+      });
+    } catch {
+      // The form will show the normal configuration error when submitted.
+    }
+    return () => { active = false; };
   }, [router]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
