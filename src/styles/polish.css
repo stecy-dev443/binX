@@ -182,3 +182,7 @@ input:disabled, select:disabled, textarea:disabled { color: #8a949b; }
   .bx-home-security > a { margin-left: 32px; }
   .bx-home-trust-row { display: none; }
 }
+
+
+/* Customer ID badge in the global Binance-inspired account drawer. */
+.exchange-sidebar-customer-id{display:inline-flex;align-items:center;width:max-content;max-width:100%;margin-top:7px;padding:5px 8px;border:1px solid rgba(240,185,11,.28);border-radius:6px;background:rgba(240,185,11,.08);color:#f0c64b;font-size:10px;font-weight:800;letter-spacing:.35px;font-variant-numeric:tabular-nums}
