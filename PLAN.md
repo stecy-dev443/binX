@@ -498,3 +498,25 @@ Establish whether BinX can safely accept, match and settle real crypto orders, a
 - This was a source/schema audit and documentation update; no trading code or hosted schema was changed.
 - Prior CI run #378 passed the latest code head before these documentation-only changes. No new CI run was needed for source behavior, but the final full release check remains required.
 - **Task status: DONE for readiness audit; NOT DONE for trading engine implementation.** No customer order can currently be submitted, persisted, matched or settled.
+
+
+## 2026-12-18 — Binance-reference trading terminal port
+
+### Goal
+Improve the live market terminal without implying that public Binance data is BinX liquidity or enabling unimplemented order execution.
+
+### Changes committed
+- Reviewed open draft PR #6 (feature/binx-binance-reference-ui). It fails CI lint with 7 errors and 4 warnings, removes the customer KYC component from the dashboard, and carries a Daraja migration with a version different from hosted history. The PR was not merged.
+- Ported only its trading-terminal component and the isolated terminal CSS block into the release branch.
+- The terminal now displays public Binance tickers for the 16 supported market catalogue symbols, live public order-book depth and recent trades over WebSocket.
+- Verified the existing Content-Security-Policy already permits the Binance WebSocket host.
+- Updated the trade page copy to describe live reference prices/depth/trades accurately.
+- Order inputs and the submit button remain disabled. The terminal explicitly labels public depth as not BinX liquidity and states that displayed trades are not BinX executions.
+
+### Verification
+- CI run #? (`50215321308`) completed with conclusion **success** on commit `a17587ea28167dbfda5af9404653d1df047d4736`: install, audit, typecheck, tests, lint, Supabase startup, migration reset, database tests and production build all passed.
+- **Task status: DONE for the reference-terminal UI improvement.** No live order execution, charting or real BinX liquidity was added. Browser visual QA remains pending because the Preview deployment is SSO-protected and no new deployment was made.
+- PR #6 remains unmerged and must not be merged wholesale until its lint failures, KYC regression and migration-version drift are resolved.
+
+### Next priority
+Continue with wallet UX review and trading-engine architecture only after preserving the KYC/payment safety gates. A real engine still requires an explicit internal-vs-external execution decision, approved crypto custody/deposit/withdrawal arrangements, atomic reservation/matching/settlement and isolated migration testing.
