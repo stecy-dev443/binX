@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { queryStkPush } from "@/lib/payments/daraja";
+import { isValidDarajaCallbackToken, queryStkPush } from "@/lib/payments/daraja";
 
 export const dynamic = "force-dynamic";
 
