@@ -319,3 +319,34 @@ Determine whether the current trading terminal can safely accept and settle cust
 - **Task status: DONE for source/CI verification.** Manual browser navigation and responsive device QA remain outstanding; no browser test is claimed.
 - The latest Vercel Preview deployment is READY but is behind the branch head. Do not use it for authenticated or data-mutating testing because the existing Preview shares the hosted production Supabase project and there is no isolated Supabase test branch.
 - No production deployment, hosted migration, customer session or payment request was made.
+
+
+## 2026-12-18 — Release documentation and environment reconciliation
+
+### Goal
+Make the runbooks, environment template and acceptance checklist match the current source code and hosted infrastructure without changing payment behavior or enabling real-money activity.
+
+### Changes committed
+- Updated README scope and release status: wallet and KYC foundations are present; P2P and persistent spot execution are not implemented; public Binance data is reference data only.
+- Updated Daraja and deposit runbooks for callback-token authentication, merchant/checkout correlation, provider status query, duplicate protection and unknown STK outcomes.
+- Added DARAJA_CALLBACK_TOKEN to .env.example.
+- Updated owner inputs and deployment instructions for the required service-role key, Daraja sandbox credentials, public callback host and SSO restrictions.
+- Replaced stale eight-migration references with the 15 migrations currently recorded in the hosted BinX Supabase project.
+- Rebuilt the acceptance checklist to distinguish CI/source verification from hosted payment, auth and production acceptance.
+
+### Infrastructure checks
+- Supabase project glzxngqjdszdvlvuqfob reports ACTIVE_HEALTHY; its migration history contains 15 entries.
+- Vercel Preview environment check (values never displayed) confirmed SUPABASE_SERVICE_ROLE_KEY, DARAJA_CONSUMER_KEY, DARAJA_CONSUMER_SECRET, DARAJA_SHORTCODE, DARAJA_PASSKEY and DARAJA_CALLBACK_URL are empty. DARAJA_CALLBACK_TOKEN is not present in the environment inventory.
+- The Vercel custom domain binx.bbroot.com is verified, but its deployment mapping must be checked before using it as the callback host. Default Vercel deployment domains are SSO-protected and are not suitable callback URLs.
+- No sandbox payment was initiated. No hosted database mutation or production deployment was made.
+
+### Verification
+- The preceding code/navigation CI run #344 completed successfully.
+- CI run #352 for the documentation/environment update passed npm install, npm audit, TypeScript, unit tests, ESLint and Supabase CLI setup. It remained in the Supabase local-stack startup step during this inspection; migration reset, database tests and production build were not yet verified.
+- The running job's log endpoint returned 404 while the job was active, and run metadata had not advanced. The next commit will supersede this stale run under the branch's concurrency policy; the new run must complete all steps before this task is marked fully verified.
+- **Task status: PARTIALLY DONE.** Documentation/environment reconciliation is committed; full CI for the final documentation head remains pending. Hosted Daraja E2E remains BLOCKED on owner credentials and a publicly reachable callback.
+
+### Next priority
+1. Complete full CI for the latest documentation head.
+2. Improve health reporting so a missing server-only Supabase key is not confused with a configured public Supabase URL.
+3. Resume Daraja sandbox E2E only after the owner configures the missing server-side values directly in Vercel.
