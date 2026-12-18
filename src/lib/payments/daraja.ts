@@ -123,7 +123,13 @@ type StkPushResponse = {
   MerchantRequestID?: string;
   CheckoutRequestID?: string;
   CustomerMessage?: string;
+  errorCode?: string;
+  errorMessage?: string;
 };
+
+function safeProviderDescription(value: string | undefined): string {
+  return (value ?? "").replace(/[\r\n\t]+/g, " ").replace(/\s{2,}/g, " ").trim().slice(0, 180);
+}
 
 export async function initiateStkPush(input: {
   phoneNumber: string;
@@ -155,9 +161,17 @@ export async function initiateStkPush(input: {
     cache: "no-store",
     signal: AbortSignal.timeout(12_000)
   });
-  const result = await response.json() as StkPushResponse;
+  let result: StkPushResponse;
+  try {
+    result = await response.json() as StkPushResponse;
+  } catch {
+    throw new Error("Safaricom returned an unreadable response while starting the M-Pesa prompt.");
+  }
   if (!response.ok || result.ResponseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
-    throw new Error("Daraja did not accept the STK Push request. No customer balance has been credited.");
+    const providerCode = safeProviderDescription(result.ResponseCode ?? result.errorCode);
+    const providerMessage = safeProviderDescription(result.ResponseDescription ?? result.errorMessage);
+    const detail = [providerCode ? "code " + providerCode : "", providerMessage].filter(Boolean).join(": ");
+    throw new Error("Safaricom rejected the M-Pesa prompt" + (detail ? " (" + detail + ")" : ". Check the Daraja shortcode, credentials and transaction configuration.") + " No wallet balance was credited.");
   }
   return {
     merchantRequestId: result.MerchantRequestID,

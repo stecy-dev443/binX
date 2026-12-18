@@ -19,9 +19,12 @@ export async function GET() {
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     const admin = createSupabaseAdminClient();
-    const { data, error } = await admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 });
-    if (error) throw error;
-    return NextResponse.json({ withdrawals: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    const [{ data, error }, { data: fee, error: feeError }] = await Promise.all([
+      admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 }),
+      admin.rpc("get_withdrawal_fee", { p_currency_code: "KES" })
+    ]);
+    if (error || feeError) throw error ?? feeError;
+    return NextResponse.json({ withdrawals: data ?? [], fee: fee ?? { enabled: false, feeMinor: "0" } }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Withdrawal history is unavailable." }, { status: 503 });
   }
@@ -44,13 +47,6 @@ export async function POST(request: NextRequest) {
     if (!parsed.success) return NextResponse.json({ error: "Enter a valid KES amount and Kenyan M-Pesa destination." }, { status: 400 });
 
     const admin = createSupabaseAdminClient();
-    const { data: approvedKyc, error: kycError } = await admin.from("kyc_cases")
-      .select("id").eq("user_id", user.id).eq("status", "approved")
-      .or("expires_at.is.null,expires_at.gt." + new Date().toISOString())
-      .order("reviewed_at", { ascending: false }).limit(1).maybeSingle();
-    if (kycError) return NextResponse.json({ error: "Identity verification could not be checked. Please try again later." }, { status: 503 });
-    if (!approvedKyc) return NextResponse.json({ error: "Complete and receive approval for identity verification before requesting a withdrawal." }, { status: 403 });
-
     const { data: wallet, error: walletError } = await admin.from("wallet_accounts")
       .select("id,currency_code,status")
       .eq("id", parsed.data.walletAccountId)

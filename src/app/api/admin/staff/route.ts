@@ -70,29 +70,39 @@ export async function POST(request: NextRequest) {
     }
 
     const { data: existing } = await actor.service.from("staff_invitations")
-      .select("id,status").ilike("email", email).maybeSingle();
-    if (existing) return NextResponse.json({ error: "An invitation record already exists for this email. Contact the owner to review or reissue it." }, { status: 409 });
+      .select("id,status,auth_user_id,role").ilike("email", email).maybeSingle();
+    if (existing && (existing.status !== "invited" || existing.auth_user_id)) {
+      return NextResponse.json({ error: "This email already has an accepted, linked or closed staff invitation." }, { status: 409 });
+    }
 
-    const { data: invitation, error: insertError } = await actor.service.from("staff_invitations")
-      .insert({ email, role, invited_by: actor.user.id, status: "invited" })
-      .select("id").single();
-    if (insertError || !invitation) throw insertError ?? new Error("Could not create invitation.");
+    let invitationId = existing?.id ?? "";
+    let createdHere = false;
+    if (!existing) {
+      const { data: invitation, error: insertError } = await actor.service.from("staff_invitations")
+        .insert({ email, role, invited_by: actor.user.id, status: "invited" })
+        .select("id").single();
+      if (insertError || !invitation) throw insertError ?? new Error("Could not create invitation.");
+      invitationId = invitation.id;
+      createdHere = true;
+    } else if (existing.role !== role) {
+      return NextResponse.json({ error: "The existing invitation has a different role. Ask the Super Admin to review it." }, { status: 409 });
+    }
 
     const { data: invited, error: inviteError } = await actor.service.auth.admin.inviteUserByEmail(email, {
       redirectTo: `${request.nextUrl.origin}/auth/callback`,
     });
     if (inviteError || !invited.user) {
-      await actor.service.from("staff_invitations").delete().eq("id", invitation.id);
+      if (createdHere) await actor.service.from("staff_invitations").delete().eq("id", invitationId);
       return NextResponse.json({ error: inviteError?.message ?? "The invitation could not be sent." }, { status: 400 });
     }
 
-    await actor.service.from("staff_invitations").update({ auth_user_id: invited.user.id }).eq("id", invitation.id);
+    await actor.service.from("staff_invitations").update({ auth_user_id: invited.user.id }).eq("id", invitationId);
     await actor.service.from("audit_events").insert({
       actor_id: actor.user.id, action: "staff.invited", target_type: "staff_invitation",
-      target_id: invitation.id, details: { role, email },
+      target_id: invitationId, details: { role, email },
     });
     return NextResponse.json({
-      ok: true, invitationId: invitation.id,
+      ok: true, invitationId,
       message: "Invitation sent. The role activates after the invite is accepted and the email is confirmed.",
     }, { status: 201 });
   } catch {
