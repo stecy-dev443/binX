@@ -12,7 +12,7 @@
 
 ## 2. Hosted migration status
 
-The connected BinX Supabase project currently records 15 migrations:
+The connected BinX Supabase project currently records 17 migrations:
 
 1. 20261214082200 — binx_financial_core
 2. 20261214082207 — binx_wallet_withdrawal_rpcs
@@ -30,17 +30,18 @@ The connected BinX Supabase project currently records 15 migrations:
 14. 20261217175214 — fix_daraja_failed_intent_callback_timestamp
 15. 20261217175736 — binx_transactional_email_outbox
 16. 20261218052128 — binx_kyc_submission_workflow_reconciled
+17. 20261218052353 — binx_delayed_stk_callback_recovery
 
 The migration list was read from the hosted project's migration history on 18 December 2026. Do not reapply these migrations in the hosted database. Local CI separately starts a fresh Supabase instance, resets migrations and runs database tests.
 
 ## 2A. Migration drift — partial reconciliation complete
 
-The current release branch contains 15 migration files, and the hosted project records 15 migrations, but the two histories are not identical. Thirteen entries match exactly.
+The current release branch contains 16 migration files, and the hosted project records 17 migrations. Fifteen entries match exactly; the remaining differences are listed below.
 
 **Present in the release branch but absent from hosted migration history:**
 - 20261217090000 — binx_spot_trading_foundation
 
-The KYC migration drift was resolved on 18 December 2026. The hosted database now records `20261218052128 — binx_kyc_submission_workflow_reconciled`, and the release branch contains the matching migration file. The hosted KYC table now has all four submission fields and both service-role-only submission/review RPCs.
+The KYC migration drift was resolved on 18 December 2026. The hosted database now records `20261218052128 — binx_kyc_submission_workflow_reconciled`, and the release branch contains the matching migration file. The hosted KYC table now has all four submission fields and both service-role-only submission/review RPCs. The delayed STK callback recovery migration `20261218052353 — binx_delayed_stk_callback_recovery` is also applied and present in the release branch.
 
 **Present in hosted migration history but absent from the release branch:**
 - 20261217175214 — fix_daraja_failed_intent_callback_timestamp
@@ -55,14 +56,14 @@ Do not rename, replay, or apply these files to the hosted project until their SQ
 **Confirmed hosted impact after reconciliation:**
 - The hosted `kyc_cases` table now includes `full_legal_name`, `date_of_birth`, `consented_at` and `consent_version`; `submit_kyc_case` and `review_kyc_case` are present and executable only by `service_role`. The private `binx-kyc-private` storage bucket is present. Keep the customer workflow disabled until isolated end-to-end tests and privacy/compliance acceptance are complete.
 - The hosted database has email_delivery_events and the claim_email_delivery/finish_email_delivery functions, but the current release branch does not contain the corresponding migration or email worker. Do not claim transactional email is integrated in this release.
-- The hosted database has no spot order/fill tables. The release-branch spot foundation migration is intentionally not applied; order entry must remain disabled.
+- The hosted database has no spot order/fill tables. The release-branch spot foundation migration is intentionally not applied; order entry must remain disabled. The Daraja callback handler now permits recovery only for a failed intent marked by the legacy STK-initiation failure reason with no provider result code. It still requires a successful STK Query and exact amount, phone and receipt matching before posting. The existing legacy failed intent remains uncredited because its receipt metadata was not retained.
 
 The local CI migration reset validates the repository's migration set on a fresh local database. It does not prove that the hosted database matches that set. Use an isolated Supabase test branch and a reviewed reconciliation plan before any hosted schema change.
 
 
 ## 3. Environment configuration
 
-The browser-safe Supabase project URL and publishable key are configured in Vercel. The server-only service-role credential is required by wallet, deposit, withdrawal and staff RPC paths; the release status records it as not yet confirmed usable.
+The browser-safe Supabase project URL and publishable key are configured in Vercel. The server-only service-role credential is required by wallet, deposit, withdrawal, staff and KYC RPC paths. Vercel environment variables are configured and the operator confirms M-Pesa STK prompting works. A prompt alone is not proof of callback verification or ledger posting.
 
 Configure in Vercel encrypted environment settings for Preview first:
 
