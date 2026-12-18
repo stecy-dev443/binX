@@ -298,7 +298,7 @@ Determine whether the current trading terminal can safely accept and settle cust
 - **Status: IN PROGRESS — NOT VERIFIED.** CI, build, and browser navigation checks remain required. No deployment or production data mutation was made.
 
 
-### Navigation audit follow-up — 18 December 2026
+### Navigation audit follow-up — 18 December 2026 (CI verified)
 - **Goal:** ensure sidebar destinations and availability labels accurately reflect the customer-facing sections that exist today.
 - Corrected the remaining sidebar Convert shortcut from `/assets#convert` to the actual `/assets#exchange` section.
 - Removed the “SOON” marker from Learn & Earn and Word of the Day because both sections are implemented on Discover.
@@ -308,3 +308,14 @@ Determine whether the current trading terminal can safely accept and settle cust
 
 - A wider destination scan also found the account dashboard's converter shortcut still used `/assets#convert`; corrected it to `/assets#exchange` in commit `6a0584576f8bf1fd87b386d554673395c1f96c24`.
 - Confirmed the inspected `/trade#orders`, `/dashboard#verification`, `/dashboard#security`, `/discover#support`, `/assets#deposit` and `/assets#withdraw` destinations have matching anchors or URL handlers in source.
+
+
+### Navigation verification closure — 18 December 2026
+- **Goal:** verify the current customer-navigation destination fixes before moving to the next release priority.
+- Verified release branch head: `ac566b6d674ca6985422d1c4eddfbad3ae9a57a4`.
+- GitHub Actions PR run #344 (`50211730170`) completed with conclusion **success**.
+- All workflow steps passed: locked npm install, npm audit, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, Next.js production build and cleanup.
+- This run includes the recent navigation destination corrections in commits `82aa57c`, `80711f8`, `34fc45f`, `7e18742` and `6a05845`.
+- **Task status: DONE for source/CI verification.** Manual browser navigation and responsive device QA remain outstanding; no browser test is claimed.
+- The latest Vercel Preview deployment is READY but is behind the branch head. Do not use it for authenticated or data-mutating testing because the existing Preview shares the hosted production Supabase project and there is no isolated Supabase test branch.
+- No production deployment, hosted migration, customer session or payment request was made.
