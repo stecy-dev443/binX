@@ -54,20 +54,24 @@ export function AssetsWorkspace() {
     }
   }, []);
 
-  useEffect(() => { void loadWallets(); }, [loadWallets]);
+  useEffect(() => { const timer = window.setTimeout(() => { void loadWallets(); }, 0); return () => window.clearTimeout(timer); }, [loadWallets]);
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem("binx:display-currency");
-      if (saved && ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"].includes(saved)) setDisplayCurrency(saved);
-    } catch {}
+    const timer = window.setTimeout(() => {
+      try {
+        const saved = window.localStorage.getItem("binx:display-currency");
+        if (saved && ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"].includes(saved)) setDisplayCurrency(saved);
+      } catch {}
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
     let active = true;
-    if (!wallets.length) { setConvertedBalances({}); return; }
-    setConversionLoading(true);
-    Promise.all(wallets.map(async wallet => {
+    const timer = window.setTimeout(() => {
+      if (!wallets.length) { setConvertedBalances({}); return; }
+      setConversionLoading(true);
+      Promise.all(wallets.map(async wallet => {
       if (wallet.currency_code === displayCurrency) {
         return [wallet.wallet_account_id, Number(wallet.posted_balance_minor) / (10 ** wallet.minor_unit)] as const;
       }
@@ -79,10 +83,11 @@ export function AssetsWorkspace() {
         const converted = amount * Number(rate.rate);
         return [wallet.wallet_account_id, Number.isFinite(converted) ? converted : null] as const;
       } catch { return [wallet.wallet_account_id, null] as const; }
-    })).then(entries => {
-      if (active) setConvertedBalances(Object.fromEntries(entries.filter((entry): entry is readonly [string, number] => entry[1] !== null)));
-    }).finally(() => { if (active) setConversionLoading(false); });
-    return () => { active = false; };
+      })).then(entries => {
+        if (active) setConvertedBalances(Object.fromEntries(entries.filter((entry): entry is readonly [string, number] => entry[1] !== null)));
+      }).finally(() => { if (active) setConversionLoading(false); });
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
   }, [wallets, displayCurrency]);
 
   const displayMoney = (amount: number) => new Intl.NumberFormat(undefined, {
