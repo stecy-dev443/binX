@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -27,6 +28,7 @@ function NavLink({ href, children, onClick, className = "" }: { href: string; ch
 }
 
 export function ExchangeNav() {
+  const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
   const closeDrawer = () => setDrawerOpen(false);
@@ -105,7 +107,7 @@ export function ExchangeNav() {
       </aside>
     </div>}
 
-    <nav className="ex-mobile-nav" aria-label="Mobile navigation"><Link href="/" aria-label="Home"><LayoutDashboard size={17}/><span>Home</span></Link><Link href="/markets" aria-label="Markets"><Compass size={17}/><span>Markets</span></Link><Link href="/trade" aria-label="Trade"><CandlestickChart size={17}/><span>Trade</span></Link><Link href="/assets" aria-label="Assets"><Wallet size={17}/><span>Assets</span></Link><Link href="/discover" aria-label="Services"><Package size={17}/><span>Services</span></Link></nav>
+    <nav className="ex-mobile-nav" aria-label="Mobile navigation"><Link href="/" aria-label="Home" aria-current={pathname === "/" ? "page" : undefined}><LayoutDashboard size={17}/><span>Home</span></Link><Link href="/markets" aria-label="Markets" aria-current={pathname.startsWith("/markets") ? "page" : undefined}><Compass size={17}/><span>Markets</span></Link><Link href="/trade" aria-label="Trade" aria-current={pathname.startsWith("/trade") ? "page" : undefined}><CandlestickChart size={17}/><span>Trade</span></Link><Link href="/assets" aria-label="Assets" aria-current={pathname.startsWith("/assets") ? "page" : undefined}><Wallet size={17}/><span>Assets</span></Link><Link href="/discover" aria-label="Services" aria-current={pathname.startsWith("/discover") ? "page" : undefined}><Package size={17}/><span>Services</span></Link></nav>
 </>;
 }
 
