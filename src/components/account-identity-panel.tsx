@@ -55,7 +55,32 @@ export function AccountIdentityPanel() {
     }
   }
 
-  useEffect(() => { void load(); }, []);
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      fetch("/api/profile", { cache: "no-store" }),
+      fetch("/api/crypto-deposit-addresses", { cache: "no-store" })
+    ]).then(async ([profileResponse, addressResponse]) => {
+      const profilePayload = await profileResponse.json();
+      if (!profileResponse.ok) throw new Error(profilePayload.error ?? "Account profile could not be loaded.");
+      if (!active) return;
+      setProfile(profilePayload.profile);
+      if (addressResponse.ok) {
+        const addressPayload = await addressResponse.json();
+        if (active) {
+          setAddresses(Array.isArray(addressPayload.addresses) ? addressPayload.addresses : []);
+          setAddressUnavailable(false);
+        }
+      } else if (active) {
+        setAddressUnavailable(true);
+      }
+    }).catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : "Account details could not be loaded.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   async function copyValue(value: string, key: string) {
     try {
