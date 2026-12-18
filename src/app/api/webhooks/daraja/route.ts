@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { isValidDarajaCallbackToken, queryStkPush } from "@/lib/payments/daraja";
+import { canReconcileStkCallback, isValidDarajaCallbackToken, queryStkPush } from "@/lib/payments/daraja";
 
 export const dynamic = "force-dynamic";
 
@@ -35,28 +35,30 @@ export async function POST(request: NextRequest) {
   try {
     const admin = createSupabaseAdminClient();
     const { data: intent, error } = await admin.from("deposit_intents")
-      .select("id,owner_id,requested_amount_minor,phone_number,merchant_request_id,checkout_request_id,status")
+      .select("id,owner_id,requested_amount_minor,phone_number,merchant_request_id,checkout_request_id,status,failure_reason,provider_result_code")
       .eq("checkout_request_id", checkoutId)
       .maybeSingle();
 
     // Unknown callbacks are acknowledged but never create or credit a deposit.
     if (error) return NextResponse.json({ error: "Deposit intent lookup is temporarily unavailable." }, { status: 503 });
     if (!intent) return acknowledgement();
-    // Correlate both provider identifiers before any state mutation or query.
     if (merchantId !== intent.merchant_request_id) {
       return NextResponse.json({ error: "Payment callback identifiers do not match." }, { status: 403 });
     }
     if (intent.status === "reconciled") return acknowledgement();
-    if (intent.status !== "submitted") return acknowledgement();
+    if (!canReconcileStkCallback({
+      status: intent.status,
+      failureReason: intent.failure_reason,
+      providerResultCode: intent.provider_result_code
+    })) return acknowledgement();
 
+    // Record receipt time only. Callback ResultCode is a notification, not the
+    // authoritative provider result; STK Query must confirm it before posting.
     const { error: callbackSaveError } = await admin.from("deposit_intents").update({
-      callback_received_at: new Date().toISOString(),
-      provider_result_code: String(callback?.ResultCode ?? "unknown")
+      callback_received_at: new Date().toISOString()
     }).eq("id", intent.id);
     if (callbackSaveError) return NextResponse.json({ error: "Callback could not be durably recorded." }, { status: 503 });
 
-    // The callback result is a notification only. Query Daraja for the saved
-    // CheckoutRequestID before accepting success or failure as authoritative.
     const status = await queryStkPush(checkoutId);
     if (status.responseCode !== "0" || status.resultCode === null) {
       return NextResponse.json({ error: "Provider status verification is temporarily unavailable." }, { status: 503 });
@@ -80,8 +82,6 @@ export async function POST(request: NextRequest) {
     if (amountMinor !== Number(intent.requested_amount_minor) ||
         phoneNumber !== intent.phone_number ||
         !receiptNumber) {
-      // Do not let an unauthenticated callback mark a real deposit failed.
-      // Keep it pending for manual reconciliation and never credit it.
       return NextResponse.json({ error: "Callback metadata mismatch; manual reconciliation required." }, { status: 503 });
     }
 
