@@ -11,7 +11,7 @@ const quickActions = [
   { title: "Buy crypto", detail: "Explore spot markets", href: "/markets", icon: ArrowDownToLine },
   { title: "Trade", detail: "Open the trading terminal", href: "/trade", icon: CandlestickChart },
   { title: "Deposit", detail: "View funding options", href: "/assets#deposit", icon: Wallet },
-  { title: "Convert", detail: "Compare reference rates", href: "/assets#convert", icon: ArrowLeftRight }
+  { title: "Convert", detail: "Compare reference rates", href: "/assets#exchange", icon: ArrowLeftRight }
 ];
 
 const products = [
