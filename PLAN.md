@@ -197,3 +197,9 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Static source inspection confirms the KYC form remains rendered and account links now route to dashboard, assets, markets, trade, verification, settings and support.
 - **Task status: IN PROGRESS — NOT VERIFIED.** No workflow run has yet been returned for current head `0b16fbbcb990d7d58813218056cf21810e3e5015`; typecheck, lint, unit/database tests and production build must pass before completion. Authenticated runtime/mobile navigation remains untested.
 - No deployment, hosted database mutation or customer-data access occurred.
+
+### Account-centre navigation follow-up
+- Updated the sidebar's account-security link to target the real KYC/security section; added the matching `security` anchor. Removed the dead `#settings` destination rather than advertising a settings page that does not exist. Commit: `3390d1a659e8b1b4c46dd5b54127e70375ca5810`.
+- Current source is committed, but verification is blocked: the GitHub Actions workflow is configured for pushes to this branch and pull requests, yet GitHub returned no workflow run for the current commits. The available GitHub connector exposes run/job inspection and rerun actions, but no workflow-dispatch action. Earlier local clone attempts also failed because the execution environment could not resolve `github.com`; no local package runner is available in this session.
+- Attempts: checked push runs for current head (none); checked pull-request runs for current head (none); inspected `.github/workflows/ci.yml` and available GitHub Actions operations (manual dispatch is configured in YAML but no dispatch operation is exposed here). Do not claim build/lint/test success for these dashboard commits.
+- **Task status: IN PROGRESS — NOT DONE** until CI and authenticated responsive browser QA pass.
