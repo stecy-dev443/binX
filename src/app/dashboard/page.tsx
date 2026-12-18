@@ -147,7 +147,7 @@ export default async function DashboardPage() {
         <div className="customer-info-grid">
           <article className="customer-info-panel"><h3>Add funds</h3><p>Check Assets for the deposit methods currently available to your account. Review the amount and payment details before approving any prompt.</p><Link className="customer-status-pill" href="/assets#deposit">View deposit options</Link></article>
           <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Check Assets for withdrawal eligibility, fees and the current review process.</p><Link className="customer-status-pill" href="/assets#withdraw">View withdrawal options</Link></article>
-          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#convert">Open converter</Link></article>
+          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#exchange">Open converter</Link></article>
           
         </div>
       </section>
