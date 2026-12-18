@@ -39,19 +39,16 @@ export function KycReviewQueue() {
 
   useEffect(() => {
     let active = true;
-    async function loadInitialCases() {
-      try {
-        const response = await fetch("/api/admin/kyc", { cache: "no-store" });
+    fetch("/api/admin/kyc", { cache: "no-store" })
+      .then(async response => {
         const payload = await response.json();
         if (!response.ok) throw new Error(payload.error || "Could not load KYC cases.");
         if (active) setCases(payload.cases ?? []);
-      } catch (error) {
+      })
+      .catch(error => {
         if (active) setMessage(error instanceof Error ? error.message : "Could not load KYC cases.");
-      } finally {
-        if (active) setLoading(false);
-      }
-    }
-    void loadInitialCases();
+      })
+      .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
