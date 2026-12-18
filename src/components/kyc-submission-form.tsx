@@ -39,8 +39,6 @@ export function KycSubmissionForm() {
   const [consent, setConsent] = useState(false);
 
   async function loadStatus() {
-    setLoading(true);
-    setStatusUnavailable(false);
     try {
       const response = await fetch("/api/kyc", { cache: "no-store" });
       const payload = await response.json();
@@ -53,7 +51,7 @@ export function KycSubmissionForm() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { const timer = window.setTimeout(() => { void loadStatus(); }, 0); return () => window.clearTimeout(timer); }, []);
+  useEffect(() => { void loadStatus(); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +96,7 @@ export function KycSubmissionForm() {
       <span className="kyc-customer-icon"><ShieldCheck size={22}/></span>
     </div>
     {loading ? <div className="kyc-customer-state">Loading your verification status…</div>
-    : statusUnavailable ? <div className="kyc-customer-state" role="alert"><strong>Verification status unavailable</strong><p>We could not safely confirm your current case. Please retry before submitting documents.</p><button type="button" className="customer-primary-link" onClick={() => void loadStatus()}>Try again</button></div>
+    : statusUnavailable ? <div className="kyc-customer-state" role="alert"><strong>Verification status unavailable</strong><p>We could not safely confirm your current case. Please retry before submitting documents.</p><button type="button" className="customer-primary-link" onClick={() => { setLoading(true); setStatusUnavailable(false); setMessage(""); void loadStatus(); }}>Try again</button></div>
     : copy ? <div className={"kyc-customer-state kyc-status-" + status}>
         <div className="kyc-customer-state-title"><FileCheck2 size={18}/><strong>{copy.title}</strong></div>
         <p>{copy.detail}</p>
