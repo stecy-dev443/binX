@@ -1,0 +1,82 @@
+name: BinX Customer Preview
+
+on:
+  push:
+    branches:
+      - feature/binx-exchange-terminal
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: binx-customer-preview
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out BinX
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Prepare customer-only static preview
+        shell: bash
+        run: |
+          # The Pages preview is a static showcase. Keep the real application files
+          # untouched in Git; remove server-only routes only in this CI workspace.
+          rm -rf src/app/api src/app/admin src/app/dashboard
+          rm -f src/app/auth/callback/route.ts
+          mkdir -p src/app/dashboard src/app/admin src/app/auth/callback
+          cat > src/app/dashboard/page.tsx <<'EOF'
+          import Link from "next/link";
+          export default function DashboardPreview() {
+            return <main className="exchange-page"><div className="exchange-container"><div className="ex-eyebrow">CUSTOMER PREVIEW</div><h1>Account workspace</h1><p>Account balances and private wallet activity will be available when the full BinX application backend is deployed.</p><Link className="primary-action" href="/assets">Explore assets</Link></div></main>;
+          }
+          EOF
+          cat > src/app/admin/page.tsx <<'EOF'
+          import Link from "next/link";
+          export default function AdminPreview() {
+            return <main className="exchange-page"><div className="exchange-container"><div className="ex-eyebrow">NOT PART OF CUSTOMER PREVIEW</div><h1>Administration</h1><p>Administrative tools are available only in the secured full application.</p><Link className="primary-action" href="/">Return home</Link></div></main>;
+          }
+          EOF
+          cat > src/app/auth/callback/page.tsx <<'EOF'
+          import Link from "next/link";
+          export default function AuthCallbackPreview() {
+            return <main className="exchange-page"><div className="exchange-container"><h1>Account verification</h1><p>Email verification requires the full BinX application.</p><Link className="primary-action" href="/auth">Return to sign in</Link></div></main>;
+          }
+          EOF
+
+      - name: Build static customer preview
+        run: npm run build
+        env:
+          BINX_PAGES_PREVIEW: "true"
+
+      - name: Add GitHub Pages marker
+        run: touch out/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload static preview
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: out
+
+      - name: Publish customer preview
+        id: deployment
+        uses: actions/deploy-pages@v4

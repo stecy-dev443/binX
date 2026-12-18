@@ -4,7 +4,6 @@ import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
-
 export default function AuthPage() {
   const router = useRouter();
   const [mode, setMode] = useState<"signin" | "signup">("signin");
@@ -41,7 +40,7 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="shell" style={{minHeight:"100vh",display:"grid",placeItems:"center",paddingTop:40,paddingBottom:40}}>
+    <><main className="shell bx-account-shell" style={{minHeight:"calc(100vh - 62px)",display:"grid",placeItems:"center",paddingTop:40,paddingBottom:40}}>
       <section className="market-card" style={{width:"min(440px,100%)"}}>
         <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
         <div className="eyebrow" style={{marginTop:34}}>Your account</div>
@@ -63,7 +62,7 @@ export default function AuthPage() {
         {message && <p role="status" style={{fontSize:12,lineHeight:1.6,color:"#f0c84b",marginTop:16}}>{message}</p>}
         <p className="muted" style={{fontSize:11,lineHeight:1.6,marginTop:22}}>By continuing, you acknowledge that BinX is a development preview and is not accepting deposits or trades.</p>
       </section>
-    </main>
+    </main></>
   );
 }
 
