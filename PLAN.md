@@ -158,3 +158,11 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Do not wire the in-memory matcher directly to a client route or use non-transactional multi-step wallet writes.
 - Before enabling execution, implement and test a single database-transaction boundary for order acceptance, balance reservation, price/time matching, fill creation, fee posting, balance settlement, cancellation release, idempotency, self-trade prevention, risk limits and kill-switch checks.
 - Apply/test schema only in an isolated Supabase branch; branch cost/approval must be checked before creation.
+
+### CI closure — Daraja callback hardening
+- **Goal:** verify that callback-authentication and merchant-request correlation changes are safe to retain.
+- GitHub Actions run #288 (`50207393191`) completed with conclusion **success**.
+- Verified every job step: npm install, npm audit, TypeScript, unit tests, ESLint, Supabase CLI, local Supabase startup, migration reset, database tests, production build and cleanup all passed.
+- This closes the code-level CI task. It does **not** prove live/sandbox STK end-to-end operation; hosted Daraja credentials, callback token/URL and Supabase service-role key remain unconfigured.
+- No deployment or hosted database mutation was performed.
+- **Task status: DONE (CI/code verification); payment integration remains BLOCKED.**
