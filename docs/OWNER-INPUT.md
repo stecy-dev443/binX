@@ -78,6 +78,7 @@ These decisions and evidence cannot be invented by engineering:
 
 Keep these disabled until the corresponding capability is implemented, tested and approved:
 
+- BINX_KYC_WORKFLOW_ENABLED=false
 - DARAJA_LIVE_ENABLED=false
 - BINX_TRADING_ENABLED=false
 - BINX_CRYPTO_DEPOSITS_ENABLED=false
