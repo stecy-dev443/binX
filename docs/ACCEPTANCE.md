@@ -14,7 +14,8 @@ Last reviewed: 18 December 2026.
 - [x] Daraja OAuth, STK Push, STK Query, callback token validation, callback correlation and verified-deposit posting path implemented.
 - [x] STK unknown-outcome handling prevents unsafe blind retry and false failure.
 - [x] Customer deposit form locks pending intents and supports explicit status checks.
-- [x] KYC submission/review source and private storage foundation exist; hosted submission migration/RPCs are missing, so customer KYC submission is NOT operational. Automated identity provider is not connected.
+- [x] KYC submission/review source and private storage foundation exist; hosted submission migration/RPCs are missing, so the workflow is NOT operational.
+- [x] Fail-closed BINX_KYC_WORKFLOW_ENABLED gate hides customer uploads and pauses admin review by default; unit tests cover the default-off behavior. Automated identity provider is not connected.
 - [x] Staff invitation/authority foundation implemented. Transactional email outbox is not integrated into the release branch.
 - [x] Public market/reference data clearly distinguished from BinX liquidity and executable prices.
 - [x] Fifteen migrations recorded in hosted Supabase history; migration reconciliation found two hosted-only and two release-only migration entries (see Deployment runbook).
@@ -35,7 +36,7 @@ Last reviewed: 18 December 2026.
 - [ ] Verify withdrawal reservation races, rejection/cancellation release, approval and payout reconciliation.
 - [ ] Complete manual responsive browser QA on current code using an isolated test database.
 - [ ] Reconcile the 15-entry hosted migration history with the 15 release-branch migration files before any further hosted schema changes.
-- [ ] Apply and verify the KYC submission migration only after isolated database testing; until then, keep customer KYC submissions unavailable.
+- [ ] Apply and verify the KYC submission migration only after isolated database testing; until then, keep BINX_KYC_WORKFLOW_ENABLED=false.
 - [ ] Decide whether transactional email outbox work from its separate feature branch belongs in the release scope; do not treat the hosted outbox table alone as an integrated feature.
 
 ## Product capabilities not yet implemented
