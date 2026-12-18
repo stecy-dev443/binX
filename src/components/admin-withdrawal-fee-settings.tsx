@@ -14,7 +14,6 @@ export function AdminWithdrawalFeeSettings() {
   const [error, setError] = useState(false);
 
   const load = useCallback(async () => {
-    setLoading(true);
     try {
       const response = await fetch("/api/admin/withdrawal-fees", { cache: "no-store" });
       const payload = await response.json();
