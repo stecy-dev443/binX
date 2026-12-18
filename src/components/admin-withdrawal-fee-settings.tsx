@@ -22,6 +22,7 @@ export function AdminWithdrawalFeeSettings() {
       setFeeKes((Number(fee.feeMinor) / 100).toFixed(2));
       setEnabled(Boolean(fee.enabled));
       setError(false);
+      setNotice("");
     } catch (cause) {
       setError(true);
       setNotice(cause instanceof Error ? cause.message : "Could not load fee settings.");
