@@ -520,3 +520,29 @@ Improve the live market terminal without implying that public Binance data is Bi
 
 ### Next priority
 Continue with wallet UX review and trading-engine architecture only after preserving the KYC/payment safety gates. A real engine still requires an explicit internal-vs-external execution decision, approved crypto custody/deposit/withdrawal arrangements, atomic reservation/matching/settlement and isolated migration testing.
+
+
+## 2026-12-18 — Wallet UX and withdrawal fee control
+
+### Goal
+Make the existing wallet clearer and give authorized staff a safe way to configure the KES withdrawal fee without bypassing KYC or the reservation ledger.
+
+### Changes committed
+- Wallet overview now calculates the headline spendable total from available_minor rather than posted_balance_minor; reserved funds are not presented as spendable.
+- Removed the unused Earn placeholder and renamed Exchange to Currency converter/Convert so indicative FX conversion is not mistaken for a real asset swap.
+- Removed the unavailable bank-card deposit tab. M-Pesa STK Push remains the only advertised deposit method.
+- Added an MFA/AAL2-protected admin KES withdrawal fee panel. Fee reads come from withdrawal_fee_settings; changes use the audited set_withdrawal_fee RPC.
+- Enabling the fee schedule requires an explicit owner-approval confirmation in the UI and API. Changing the fee resets that confirmation.
+- Customer GET /api/withdrawals returns fee availability; POST reads the fee table directly and the reservation RPC independently revalidates the fee.
+- Withdrawal UI displays the current fee, distinguishes unavailable from disabled settings, and disables submission until the fee is verified and enabled. KYC approval checks remain in both UI and API.
+- Preserved the existing withdrawal reservation, idempotency, administrator review and verified completion flow.
+
+### Verification
+- CI run #406 (`50216971165`) completed with conclusion **success** on commit `07d381f694f8562ab7a990decbbbfba3d081c8b9`: npm install, npm audit, TypeScript, all unit tests, ESLint, local Supabase startup, migration reset, database tests and production build passed.
+- The financial workflow database test confirms a 100-minor-unit fee, idempotent withdrawal reservation, 5,100 minor units reserved, available balance reduced without changing posted ledger balance, and verified completion debiting amount plus fee.
+- **Task status: DONE for wallet UX and fee configuration.** The fee remains disabled; no amount was chosen or enabled on the owner's behalf.
+- Withdrawal approval is not payout. Daraja B2C payout execution is not integrated; a verified payout must be recorded through the existing controlled completion path.
+- No production deployment or live withdrawal was performed. Browser visual QA remains outstanding behind the SSO-protected Preview.
+
+### Owner action still required
+Choose the KES withdrawal fee and explicitly approve enabling the fee schedule. Keep it disabled until that decision is made.
