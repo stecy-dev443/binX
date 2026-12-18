@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { assertCurrencyCode, convertMinorUnits, formatMinorUnits, parseMinorUnits } from "../src/lib/finance/money";
 import { assertBalancedJournal, availableMinorUnits, customerLiabilityBalance } from "../src/lib/finance/ledger";
-import { buildStkPassword, DarajaStkPushError, formatDarajaTimestamp, isDarajaStkPushOutcomeUnknown, isValidDarajaCallbackToken } from "../src/lib/payments/daraja";
+import { buildStkPassword, DarajaStkPushError, formatDarajaTimestamp, getDarajaReadiness, initiateStkPush, isDarajaStkPushOutcomeUnknown, isValidDarajaCallbackToken, queryStkPush } from "../src/lib/payments/daraja";
 
 test("parses and formats integer minor units without floating point", () => {
   assert.equal(parseMinorUnits("123.45", 2), 12345n);
@@ -69,4 +69,152 @@ test("keeps an ambiguous Daraja STK outcome pending instead of falsely failing i
   assert.equal(isDarajaStkPushOutcomeUnknown(new DarajaStkPushError("timeout", "unknown")), true);
   assert.equal(isDarajaStkPushOutcomeUnknown(new DarajaStkPushError("rejected", "rejected")), false);
   assert.equal(isDarajaStkPushOutcomeUnknown(new Error("configuration missing")), false);
+});
+
+
+test("reports Daraja readiness without exposing credentials", () => {
+  const keys = [
+    "DARAJA_ENVIRONMENT",
+    "DARAJA_LIVE_ENABLED",
+    "DARAJA_CONSUMER_KEY",
+    "DARAJA_CONSUMER_SECRET",
+    "DARAJA_SHORTCODE",
+    "DARAJA_PASSKEY",
+    "DARAJA_CALLBACK_URL",
+    "DARAJA_CALLBACK_TOKEN"
+  ];
+  const previous = new Map(keys.map(key => [key, process.env[key]]));
+  try {
+    for (const key of keys) delete process.env[key];
+    process.env.DARAJA_ENVIRONMENT = "sandbox";
+    assert.equal(getDarajaReadiness(), "missing-credentials");
+
+    process.env.DARAJA_CONSUMER_KEY = "test-key";
+    process.env.DARAJA_CONSUMER_SECRET = "test-secret";
+    process.env.DARAJA_SHORTCODE = "174379";
+    process.env.DARAJA_PASSKEY = "test-passkey";
+    process.env.DARAJA_CALLBACK_TOKEN = "test-callback-token";
+    process.env.DARAJA_CALLBACK_URL = "https://example.com/api/webhooks/daraja?token=test-callback-token";
+    assert.equal(getDarajaReadiness(), "configured-not-probed");
+
+    process.env.DARAJA_CALLBACK_URL = "http://example.com/api/webhooks/daraja?token=test-callback-token";
+    assert.equal(getDarajaReadiness(), "invalid-callback-url");
+
+    process.env.DARAJA_ENVIRONMENT = "production";
+    process.env.DARAJA_LIVE_ENABLED = "false";
+    assert.equal(getDarajaReadiness(), "live-disabled");
+
+    process.env.DARAJA_ENVIRONMENT = "invalid";
+    assert.equal(getDarajaReadiness(), "invalid-environment");
+  } finally {
+    for (const key of keys) {
+      const value = previous.get(key);
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test("normalizes numeric Daraja response codes and preserves ambiguous outcomes", async () => {
+  const keys = [
+    "DARAJA_ENVIRONMENT",
+    "DARAJA_LIVE_ENABLED",
+    "DARAJA_CONSUMER_KEY",
+    "DARAJA_CONSUMER_SECRET",
+    "DARAJA_SHORTCODE",
+    "DARAJA_PASSKEY",
+    "DARAJA_CALLBACK_URL",
+    "DARAJA_CALLBACK_TOKEN"
+  ];
+  const previous = new Map(keys.map(key => [key, process.env[key]]));
+  const originalFetch = globalThis.fetch;
+  try {
+    process.env.DARAJA_ENVIRONMENT = "sandbox";
+    process.env.DARAJA_LIVE_ENABLED = "false";
+    process.env.DARAJA_CONSUMER_KEY = "test-key";
+    process.env.DARAJA_CONSUMER_SECRET = "test-secret";
+    process.env.DARAJA_SHORTCODE = "174379";
+    process.env.DARAJA_PASSKEY = "test-passkey";
+    process.env.DARAJA_CALLBACK_TOKEN = "test-callback-token";
+    process.env.DARAJA_CALLBACK_URL = "https://example.com/api/webhooks/daraja?token=test-callback-token";
+
+    const requestedUrls: string[] = [];
+    globalThis.fetch = async (input) => {
+      const url = String(input);
+      requestedUrls.push(url);
+      if (url.includes("/oauth/v1/generate")) {
+        return new Response(JSON.stringify({ access_token: "unit-test-token", expires_in: "3600" }), { status: 200 });
+      }
+      if (url.includes("/mpesa/stkpush/v1/processrequest")) {
+        return new Response(JSON.stringify({
+          ResponseCode: 0,
+          MerchantRequestID: "merchant-123",
+          CheckoutRequestID: "checkout-123",
+          CustomerMessage: "Accepted"
+        }), { status: 200 });
+      }
+      throw new Error("Unexpected Daraja URL");
+    };
+
+    const result = await initiateStkPush({
+      phoneNumber: "254712345678",
+      amountKes: 500,
+      accountReference: "BX1234567890",
+      transactionDesc: "BinX Deposit"
+    });
+    assert.equal(result.merchantRequestId, "merchant-123");
+    assert.equal(result.checkoutRequestId, "checkout-123");
+    assert.equal(requestedUrls.length, 2);
+
+    globalThis.fetch = async () => new Response(JSON.stringify({
+      ResponseCode: 0,
+      ResponseDescription: "Success",
+      ResultCode: 0,
+      ResultDesc: "The service request is processed successfully."
+    }), { status: 200 });
+    const status = await queryStkPush("checkout-123");
+    assert.equal(status.responseCode, "0");
+    assert.equal(status.resultCode, "0");
+
+    globalThis.fetch = async () => new Response(JSON.stringify({ ResponseCode: "1" }), { status: 200 });
+    await assert.rejects(
+      initiateStkPush({
+        phoneNumber: "254712345678",
+        amountKes: 500,
+        accountReference: "BX1234567890",
+        transactionDesc: "BinX Deposit"
+      }),
+      error => error instanceof DarajaStkPushError && error.outcome === "rejected"
+    );
+
+    globalThis.fetch = async () => { throw new Error("socket reset"); };
+    await assert.rejects(
+      initiateStkPush({
+        phoneNumber: "254712345678",
+        amountKes: 500,
+        accountReference: "BX1234567890",
+        transactionDesc: "BinX Deposit"
+      }),
+      error => isDarajaStkPushOutcomeUnknown(error)
+    );
+  } finally {
+    globalThis.fetch = originalFetch;
+    for (const key of keys) {
+      const value = previous.get(key);
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
+});
+
+test("rejects invalid STK input before any provider request", async () => {
+  await assert.rejects(
+    initiateStkPush({
+      phoneNumber: "0712345678",
+      amountKes: 500,
+      accountReference: "BX1234567890",
+      transactionDesc: "BinX Deposit"
+    }),
+    /Kenyan international format/
+  );
 });
