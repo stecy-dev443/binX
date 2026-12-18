@@ -166,3 +166,11 @@ Determine whether the current trading terminal can safely accept and settle cust
 - This closes the code-level CI task. It does **not** prove live/sandbox STK end-to-end operation; hosted Daraja credentials, callback token/URL and Supabase service-role key remain unconfigured.
 - No deployment or hosted database mutation was performed.
 - **Task status: DONE (CI/code verification); payment integration remains BLOCKED.**
+
+## KYC workflow audit — 18 December 2026
+- **Goal:** establish whether the current KYC implementation can safely deliver the requested semi-automatic verification and correct any verified customer-facing validation mismatch.
+- Source review: customer submissions require authentication, validate adult DOB and file signatures, store documents in a private bucket, and submit through a service-role-only RPC. The admin queue requires an active privileged staff role and AAL2; decisions are audited through a database RPC.
+- Automation is not implemented: the submission RPC explicitly resets `automation_status` to `not_configured`; no verification provider integration or configured provider credentials were found in the inspected KYC route/migrations. Cases therefore require manual review. Do not auto-approve or imply identity verification occurred.
+- Corrected the selfie upload error text in `src/app/api/kyc/route.ts` from 10 MB to 2 MB to match the actual server-side validation (`MAX_FILE_BYTES`). Commit: `02693f8e959c30588092969f334adfe3a0912882`.
+- CI for this small copy correction is not yet verified. The task is **partially complete**: the mismatch is corrected; end-to-end KYC remains blocked on the service-role key, an approved provider, provider credentials, and isolated hosted testing.
+- No identity documents were accessed, no KYC decision was made, and no hosted migration or deployment was performed.
