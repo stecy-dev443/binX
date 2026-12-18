@@ -12,7 +12,8 @@ let favoritesCacheRaw:string|null|undefined=undefined;
 let favoritesCache: string[]=EMPTY_FAVORITES;
 function getFavoritesSnapshot(){
  if(typeof window==="undefined")return EMPTY_FAVORITES;
- const raw=window.localStorage.getItem("binx:favorites");
+ let raw:string|null;
+ try{raw=window.localStorage.getItem("binx:favorites");}catch{return EMPTY_FAVORITES;}
  if(raw===favoritesCacheRaw)return favoritesCache;
  favoritesCacheRaw=raw;
  try{const parsed=raw?JSON.parse(raw):[];favoritesCache=Array.isArray(parsed)?parsed.filter((x):x is string=>typeof x==="string"):EMPTY_FAVORITES;}
