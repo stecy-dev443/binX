@@ -53,7 +53,7 @@ export function KycSubmissionForm() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void loadStatus(); }, []);
+  useEffect(() => { const timer = window.setTimeout(() => { void loadStatus(); }, 0); return () => window.clearTimeout(timer); }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
