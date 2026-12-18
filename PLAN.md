@@ -91,3 +91,33 @@ Restore the richer wallet experience without regressing the newer financial cont
 - Vercel build check remains blocked by the account's build-rate limit. No deployment was attempted.
 - Wallet service remains non-operational in hosted environments until the missing service-role secret is configured securely. Daraja STK remains non-operational until the sandbox credentials and callback URL are configured.
 - No customer funds were moved, no hosted migration was applied, and no production deployment was made.
+
+
+## 2026-12-18 — Daraja callback integrity hardening
+
+### Goal
+Prevent unauthenticated or mis-correlated payment callbacks from changing a customer's deposit state or causing a false wallet credit.
+
+### Changes
+- Added constant-time comparison for a shared Daraja callback token.
+- STK configuration now requires `DARAJA_CALLBACK_TOKEN` and requires the HTTPS callback URL to carry the same `token` query parameter. Readiness reports an invalid callback URL rather than claiming configuration is complete.
+- The webhook rejects callbacks without the configured token before parsing or touching payment state.
+- The webhook now checks the stored `MerchantRequestID` against the callback before recording callback metadata, querying Daraja, or marking an intent failed.
+- Duplicate callbacks for reconciled deposits are acknowledged without another provider query; callbacks for non-submitted intents do not mutate state.
+- Added unit coverage for valid, invalid, missing and unconfigured callback tokens.
+
+### Commits
+- `9b343c7` — require authenticated Daraja callback URL.
+- `d974fd4` — authenticate and correlate callbacks.
+- `f8692d0` — callback-token unit tests.
+
+### Verification
+- The previous wallet restoration CI run #277 completed successfully: install, audit, typecheck, unit tests, lint, local Supabase startup, migration reset, database tests and production build all passed.
+- CI for the Daraja hardening commit is running as #288. No result claimed yet.
+- No Vercel deployment or live/sandbox payment request was made.
+- Hosted Daraja and Supabase credentials remain unconfigured; end-to-end payment verification is still blocked.
+
+### Required deployment configuration (not set)
+- `DARAJA_CALLBACK_TOKEN`: a high-entropy random secret.
+- `DARAJA_CALLBACK_URL`: the public HTTPS webhook URL with `?token=<same-secret>`.
+- Existing Daraja sandbox credentials and `SUPABASE_SERVICE_ROLE_KEY` are still required. Do not enable live mode without Safaricom production approval.
