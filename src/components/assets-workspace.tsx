@@ -85,7 +85,7 @@ export function AssetsWorkspace() {
     let active = true;
     if (!wallets.length) return () => { active = false; };
     Promise.all(wallets.map(async wallet => {
-      const amount = Number(wallet.posted_balance_minor) / (10 ** wallet.minor_unit);
+      const amount = Number(wallet.available_minor) / (10 ** wallet.minor_unit);
       if (wallet.currency_code === displayCurrency) return [wallet.wallet_account_id, amount] as const;
       try {
         const response = await fetch("/api/rates?base=" + wallet.currency_code + "&quote=" + displayCurrency, { cache: "no-store" });
@@ -131,9 +131,9 @@ export function AssetsWorkspace() {
   return <div className="assets-workspace bx-wallet">
     {authRequired ? <div className="bx-empty"><Wallet size={28}/><strong>Sign in to access your wallet</strong><p>Your balances and funding activity are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely</Link></div> : <>
       <section className="bx-overview">
-        <div className="bx-overview-top"><div><span className="bx-kicker">BINX WALLET · OVERVIEW</span><h2>Total account balance</h2><p>One clear view of your available assets.</p></div><button type="button" className="bx-icon-button" onClick={() => setShowBalance(v => !v)} aria-label={showBalance ? "Hide balance" : "Show balance"}>{showBalance ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
+        <div className="bx-overview-top"><div><span className="bx-kicker">BINX WALLET · OVERVIEW</span><h2>Available balance</h2><p>One clear view of your available assets.</p></div><button type="button" className="bx-icon-button" onClick={() => setShowBalance(v => !v)} aria-label={showBalance ? "Hide balance" : "Show balance"}>{showBalance ? <Eye size={18}/> : <EyeOff size={18}/>}</button></div>
         <div className="bx-total-line"><strong>{loading ? "••••••" : showBalance ? (balanceReady ? displayMoney(totalBalance) : "—") : "••••••"}</strong><button type="button" className="bx-refresh" onClick={() => void loadWallets()} disabled={loading || refreshing}><RefreshCw size={14} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Updating" : "Refresh"}</button></div>
-        <div className="bx-total-foot"><span>{displayCurrency} estimated total</span><label>Display in <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));if(wallets.length)setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
+        <div className="bx-total-foot"><span>Available total · estimated in {displayCurrency}</span><label>Display in <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));if(wallets.length)setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
         <div className="bx-actions">
           <button type="button" onClick={() => openFunding("deposit")}><span className="bx-action-icon bx-green"><ArrowDownToLine size={19}/></span><b>Deposit</b></button>
           <button type="button" onClick={() => openFunding("withdraw")}><span className="bx-action-icon bx-blue"><ArrowUpFromLine size={19}/></span><b>Withdraw</b></button>
