@@ -72,7 +72,7 @@ export default async function DashboardPage() {
           <Link className="customer-sidebar-link" href="/trade#orders"><span>◷</span> Order history</Link>
           <div className="customer-sidebar-group">ACCOUNT & SUPPORT</div>
           <Link className="customer-sidebar-link" href="/dashboard#verification"><span>✓</span> Verification</Link>
-          <Link className="customer-sidebar-link" href="/dashboard#settings"><span>⚙</span> Settings</Link>
+          <Link className="customer-sidebar-link" href="/dashboard#security"><span>⚙</span> Account security</Link>
           <Link className="customer-sidebar-link" href="/discover#support"><span>?</span> Help & support</Link>
           <div className="customer-sidebar-foot">BinX account workspace</div>
         </aside>
@@ -152,7 +152,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="customer-section" id="verification"><KycSubmissionForm /></section>
+      <section className="customer-section" id="verification"><span id="security" /><KycSubmissionForm /></section>
 
       <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
         </div>
