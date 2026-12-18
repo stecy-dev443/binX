@@ -21,8 +21,8 @@ let progressCache=SERVER_PROGRESS;
 function getProgressSnapshot(){
  if(typeof window==="undefined")return SERVER_PROGRESS;
  const day=new Date().toISOString().slice(0,10);
- const learnedRaw=window.localStorage.getItem("binx:word:"+day);
- const lessonsRaw=window.localStorage.getItem("binx:learned-lessons")||"[]";
+ let learnedRaw:string|null,lessonsRaw:string;
+ try{learnedRaw=window.localStorage.getItem("binx:word:"+day);lessonsRaw=window.localStorage.getItem("binx:learned-lessons")||"[]";}catch{return SERVER_PROGRESS;}
  const key=day+"|"+(learnedRaw??"")+"|"+lessonsRaw;
  if(key===progressCacheKey)return progressCache;
  let completed:number[]=[];
