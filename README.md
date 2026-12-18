@@ -10,7 +10,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - **Identity & data:** Supabase Auth and PostgreSQL with Row Level Security.
 - **Financial core:** Immutable double-entry journal; wallet balances derive from posted journal lines, never client-side balance writes.
 - **Payments:** M-Pesa Daraja OAuth, STK Push, STK Query, callback authentication/correlation and verified KES deposit posting. B2C payout execution is not implemented.
-- **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database is missing the customer-submission migration and required RPCs, so KYC submission and review are paused by default with BINX_KYC_WORKFLOW_ENABLED=false; automated identity verification is not connected.
+- **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database now has the customer-submission fields and service-role-only submit/review RPCs. Customer submission and admin review remain paused by default pending isolated end-to-end, privacy and compliance acceptance; review is manual and automated identity verification is not connected.
 - **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
 - **Crypto market watch:** Public Binance ticker/depth/trade data for display only; it is not BinX liquidity. The wallet currently enables fiat currencies only; BTC/ETH/USDT custody and crypto deposit/withdrawal networks are not connected.
 - **Trading:** A pure in-memory matching core exists, but there is no persistent order API, balance reservation, database matching/settlement or live liquidity. Order submission remains disabled.
@@ -28,7 +28,7 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - Customer KES M-Pesa withdrawal requests with idempotency and balance checks.
 - MFA/AAL2-protected administrator withdrawal review queue.
 - KES M-Pesa STK deposit intent, pending-request lock, status lookup, authenticated callback and provider-query verification code.
-- KYC case foundation and privileged staff-review UI; customer submission and admin review are fail-closed until hosted migration drift is resolved.
+- KYC customer submission and privileged staff-review UI are implemented; the workflow remains disabled pending isolated end-to-end, privacy and compliance acceptance.
 - Staff invitation/authority controls. Transactional email outbox is not integrated into this release branch.
 - Public crypto market watch and daily reference currency converter.
 
@@ -55,10 +55,10 @@ See .env.example, docs/OWNER-INPUT.md, docs/DEPLOYMENT.md, docs/DARAJA.md and do
 
 ## Verification status — 18 December 2026
 
-- The dedicated BinX Supabase project is ACTIVE_HEALTHY; 16 migrations are recorded in its migration history, including the KYC submission/review reconciliation applied on 18 December 2026.
+- The dedicated BinX Supabase project is ACTIVE_HEALTHY; 17 migrations are recorded in its migration history, including the KYC submission/review reconciliation applied on 18 December 2026.
 - GitHub Actions PR run #344 passed locked dependency installation, npm audit at the configured high-severity threshold, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, Next.js production build and cleanup.
 - Vercel reports READY deployments, but the latest inspected Preview and production-target deployments do not match the latest release-branch head. Default Vercel deployment domains are SSO-protected. The Preview shares the hosted Supabase project and is not safe for authenticated or data-mutating QA.
-- Vercel environment variables are configured, and the operator confirms that M-Pesa STK prompting works. This does not by itself prove callback receipt or ledger posting: the latest database check found four submitted deposit intents, one failed intent, and no posted payment events or journal entries. No wallet credit has been demonstrated.
+- Vercel environment variables are configured, and the operator confirms that M-Pesa STK prompting works. This does not by itself prove callback receipt or ledger posting: the latest database check found four submitted deposit intents, one failed intent, and no posted payment events or journal entries. No wallet credit has been demonstrated. The callback path now permits a delayed callback to recover an intent failed only by the legacy STK-initiation failure path, and only after provider status, amount, phone number and receipt metadata all match. The existing failed legacy intent remains uncredited until its receipt metadata can be independently recovered.
 - Withdrawal requests, admin review and MFA-protected KES fee configuration are implemented; the fee schedule remains disabled until authorized staff enable it. Daraja B2C payout execution is not implemented. Spot order persistence/matching/settlement and P2P are not implemented. The hosted KYC schema now includes the submission fields and the submit_kyc_case/review_kyc_case RPCs. The workflow remains disabled until isolated end-to-end, privacy and compliance acceptance is completed. Review is manual; no automated identity-verification provider is connected.
 - BinX is not a complete or publicly launched exchange and has not passed production financial, regulatory, custody, security or operational acceptance.
 
