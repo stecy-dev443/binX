@@ -29,16 +29,18 @@ The connected BinX Supabase project currently records 15 migrations:
 13. 20261217050855 — allow_pre_payout_withdrawal_cancellation
 14. 20261217175214 — fix_daraja_failed_intent_callback_timestamp
 15. 20261217175736 — binx_transactional_email_outbox
+16. 20261218052128 — binx_kyc_submission_workflow_reconciled
 
 The migration list was read from the hosted project's migration history on 18 December 2026. Do not reapply these migrations in the hosted database. Local CI separately starts a fresh Supabase instance, resets migrations and runs database tests.
 
-## 2A. Migration drift — deployment blocked
+## 2A. Migration drift — partial reconciliation complete
 
 The current release branch contains 15 migration files, and the hosted project records 15 migrations, but the two histories are not identical. Thirteen entries match exactly.
 
 **Present in the release branch but absent from hosted migration history:**
-- 20261217060000 — binx_kyc_submission_workflow
 - 20261217090000 — binx_spot_trading_foundation
+
+The KYC migration drift was resolved on 18 December 2026. The hosted database now records `20261218052128 — binx_kyc_submission_workflow_reconciled`, and the release branch contains the matching migration file. The hosted KYC table now has all four submission fields and both service-role-only submission/review RPCs.
 
 **Present in hosted migration history but absent from the release branch:**
 - 20261217175214 — fix_daraja_failed_intent_callback_timestamp
@@ -48,11 +50,10 @@ Related source files exist only on other branches and use different migration ve
 - feature/binx-binance-reference-ui has 20261217180000_fix_daraja_failed_intent_callback_timestamp.sql.
 - feature/binx-transactional-emails has 20261217000100_binx_transactional_email_outbox.sql and a send-transactional-email Edge Function.
 
-Do not rename, replay, or apply these files to the hosted project until their SQL is compared against the already-applied versions and the migration history is reconciled. The Supabase SQL execution connector was unavailable during this review, so the exact applied SQL bodies could not be compared.
+Do not rename, replay, or apply these files to the hosted project until their SQL is compared against the already-applied versions and the migration history is reconciled. The hosted migration was applied from the reviewed repository SQL and its columns, RPCs and private bucket were verified after application.
 
-**Confirmed hosted impact:**
-- The hosted kyc_cases table lacks full_legal_name, date_of_birth, consented_at and consent_version, which are added by the release-branch KYC submission migration.
-- Generated hosted database types do not expose submit_kyc_case or review_kyc_case. The current customer KYC route calls submit_kyc_case, so KYC submission is not operational against the hosted database. Do not collect real customer documents until this is fixed and tested.
+**Confirmed hosted impact after reconciliation:**
+- The hosted `kyc_cases` table now includes `full_legal_name`, `date_of_birth`, `consented_at` and `consent_version`; `submit_kyc_case` and `review_kyc_case` are present and executable only by `service_role`. The private `binx-kyc-private` storage bucket is present. Keep the customer workflow disabled until isolated end-to-end tests and privacy/compliance acceptance are complete.
 - The hosted database has email_delivery_events and the claim_email_delivery/finish_email_delivery functions, but the current release branch does not contain the corresponding migration or email worker. Do not claim transactional email is integrated in this release.
 - The hosted database has no spot order/fill tables. The release-branch spot foundation migration is intentionally not applied; order entry must remain disabled.
 
@@ -65,7 +66,7 @@ The browser-safe Supabase project URL and publishable key are configured in Verc
 
 Configure in Vercel encrypted environment settings for Preview first:
 
-- BINX_KYC_WORKFLOW_ENABLED=false — keep customer submission and admin review paused until migration drift is reconciled and the KYC workflow passes isolated end-to-end tests.
+- BINX_KYC_WORKFLOW_ENABLED=false — keep customer submission and admin review paused until isolated end-to-end tests and privacy/compliance acceptance are complete.
 - SUPABASE_SERVICE_ROLE_KEY — server-only secret; never use the publishable key as a substitute.
 - DARAJA_ENVIRONMENT=sandbox
 - DARAJA_LIVE_ENABLED=false
