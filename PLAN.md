@@ -3,8 +3,8 @@
 ## Mission
 Raise BinX's usability and finish quality while preserving its own black/gold identity. Binance is a quality benchmark only; no copied brand assets or proprietary UI. This branch is a review candidate, not a production release.
 
-## Baseline scorecard (source review only; runtime not yet available)
-Scores reflect the repository and documented validation evidence at branch start. They are not visual or device-test certifications.
+## Scorecard (source review and CI evidence; runtime/device QA outstanding)
+Baseline scores reflect evidence at the start of this pass. Current scores incorporate the latest verified CI and source review; they are not visual, device or authenticated-flow certifications.
 
 | Area | Baseline | Current verified | Target | Evidence / reason |
 |---|---:|---:|---:|---|
