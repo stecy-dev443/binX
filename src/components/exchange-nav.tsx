@@ -105,7 +105,7 @@ export function ExchangeNav() {
       </aside>
     </div>}
 
-    <div className="ex-mobile-nav"><Link href="/markets"><Compass size={16}/>Markets</Link><Link href="/trade"><CandlestickChart size={16}/>Trade</Link><Link href="/assets"><Wallet size={16}/>Assets</Link><Link href="/discover"><LayoutDashboard size={16}/>Discover</Link></div>
+    <nav className="ex-mobile-nav" aria-label="Mobile navigation"><Link href="/" aria-label="Home"><LayoutDashboard size={17}/><span>Home</span></Link><Link href="/markets" aria-label="Markets"><Compass size={17}/><span>Markets</span></Link><Link href="/trade" aria-label="Trade"><CandlestickChart size={17}/><span>Trade</span></Link><Link href="/assets" aria-label="Assets"><Wallet size={17}/><span>Assets</span></Link><Link href="/discover" aria-label="Services"><Package size={17}/><span>Services</span></Link></nav>
 </>;
 }
 
