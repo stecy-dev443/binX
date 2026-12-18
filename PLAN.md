@@ -83,3 +83,11 @@ Restore the richer wallet experience without regressing the newer financial cont
 - Commit `70c1286` moved the initial fetch into an asynchronous promise subscription. CI confirmed install, audit, TypeScript and unit tests passed, but ESLint still found a second, duplicate `useEffect(() => loadWallets())` left below the new subscription.
 - Commit `5231630` removes that duplicate effect. The next CI result is pending; no success claim is made.
 - Vercel's status check for these branch commits is failing with `build-rate-limit`. Do not trigger another deployment until the limit clears.
+
+
+### Latest check — 18 December 2026
+- Corrected wallet UI commit: `5231630571e86dd864aa5447d446735a6325fd0f`.
+- CI run #277: install, audit, TypeScript, unit tests, ESLint and Supabase CLI setup have passed. The local Supabase stack startup step is still running; migration reset, database tests and production build have not yet run. Full CI is therefore **pending**, not passed.
+- Vercel build check remains blocked by the account's build-rate limit. No deployment was attempted.
+- Wallet service remains non-operational in hosted environments until the missing service-role secret is configured securely. Daraja STK remains non-operational until the sandbox credentials and callback URL are configured.
+- No customer funds were moved, no hosted migration was applied, and no production deployment was made.
