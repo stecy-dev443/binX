@@ -38,6 +38,14 @@ type WalletBalance = {
   available_minor: string;
 };
 
+async function fetchWalletBalances(): Promise<{ authRequired: boolean; wallets: WalletBalance[] }> {
+  const response = await fetch("/api/wallets", { cache: "no-store" });
+  const result = await response.json();
+  if (response.status === 401) return { authRequired: true, wallets: [] };
+  if (!response.ok) throw new Error(result.error ?? "Wallet balances could not be loaded.");
+  return { authRequired: false, wallets: Array.isArray(result.wallets) ? result.wallets : [] };
+}
+
 export function AssetsWorkspace() {
   const [wallets, setWallets] = useState<WalletBalance[]>([]);
   const [loading, setLoading] = useState(true);
@@ -49,18 +57,11 @@ export function AssetsWorkspace() {
   const [conversionLoading, setConversionLoading] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
 
-  const loadWallets = useCallback(async (_manual = false) => {
+  const loadWallets = useCallback(async () => {
     try {
-      const response = await fetch("/api/wallets", { cache: "no-store" });
-      const result = await response.json();
-      if (response.status === 401) {
-        setAuthRequired(true);
-        setWallets([]);
-        return;
-      }
-      if (!response.ok) throw new Error(result.error ?? "Wallet balances could not be loaded.");
-      setAuthRequired(false);
-      setWallets(Array.isArray(result.wallets) ? result.wallets : []);
+      const result = await fetchWalletBalances();
+      setAuthRequired(result.authRequired);
+      setWallets(result.wallets);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Wallet service is temporarily unavailable.");
     } finally {
@@ -69,7 +70,20 @@ export function AssetsWorkspace() {
     }
   }, []);
 
-  useEffect(() => { void loadWallets(); }, [loadWallets]);
+  useEffect(() => {
+    let active = true;
+    fetchWalletBalances().then(result => {
+      if (active) {
+        setAuthRequired(result.authRequired);
+        setWallets(result.wallets);
+      }
+    }).catch(cause => {
+      if (active) setError(cause instanceof Error ? cause.message : "Wallet service is temporarily unavailable.");
+    }).finally(() => {
+      if (active) setLoading(false);
+    });
+    return () => { active = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -100,7 +114,7 @@ export function AssetsWorkspace() {
     <section className="asset-account-panel">
       <div className="asset-account-heading">
         <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));if(wallets.length)setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
-        <button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets(true);}} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
+        <button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets();}} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
       </div>
       {authRequired ? <div className="asset-empty-state"><Wallet size={25}/><strong>Sign in to access your assets</strong><p>Your balances, deposits and withdrawals are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely <ArrowDownToLine size={15}/></Link></div>
       : loading ? <div className="asset-empty-state"><RefreshCw size={20} className="chart-spin"/><span>Loading your ledger balances…</span></div>
