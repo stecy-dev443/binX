@@ -2,8 +2,8 @@
 import {useEffect,useState} from "react";
 type Market={symbol:string;name:string;price:string;changePercent:string;observedAt:string};
 type MarketResponse={fetchedAt:string;markets:Market[]};
-const names:Record<string,string>={BTCUSDT:"Bitcoin",ETHUSDT:"Ethereum",BNBUSDT:"BNB",SOLUSDT:"Solana",XRPUSDT:"XRP",ADAUSDT:"Cardano",DOGEUSDT:"Dogecoin",TRXUSDT:"TRON",LINKUSDT:"Chainlink",AVAXUSDT:"Avalanche",DOTUSDT:"Polkadot",LTCUSDT:"Litecoin",BCHUSDT:"Bitcoin Cash",TONUSDT:"Toncoin",SUIUSDT:"Sui",NEARUSDT:"NEAR Protocol"};
-const icons:Record<string,string>={BTCUSDT:"₿",ETHUSDT:"◆",BNBUSDT:"B",SOLUSDT:"◎",XRPUSDT:"X",ADAUSDT:"A",DOGEUSDT:"Ð",TRXUSDT:"T",LINKUSDT:"⬡",AVAXUSDT:"▲",DOTUSDT:"●",LTCUSDT:"Ł",BCHUSDT:"₿",TONUSDT:"T",SUIUSDT:"S",NEARUSDT:"N"};
+const names:Record<string,string>={BTCUSDT:"Bitcoin",ETHUSDT:"Ethereum",BNBUSDT:"BNB",SOLUSDT:"Solana",XRPUSDT:"XRP",ADAUSDT:"Cardano",DOGEUSDT:"Dogecoin",TRXUSDT:"TRON",LINKUSDT:"Chainlink",AVAXUSDT:"Avalanche",DOTUSDT:"Polkadot",LTCUSDT:"Litecoin",BCHUSDT:"Bitcoin Cash",GRAMUSDT:"Gram",SUIUSDT:"Sui",NEARUSDT:"NEAR Protocol"};
+const icons:Record<string,string>={BTCUSDT:"₿",ETHUSDT:"◆",BNBUSDT:"B",SOLUSDT:"◎",XRPUSDT:"X",ADAUSDT:"A",DOGEUSDT:"Ð",TRXUSDT:"T",LINKUSDT:"⬡",AVAXUSDT:"▲",DOTUSDT:"●",LTCUSDT:"Ł",BCHUSDT:"₿",GRAMUSDT:"T",SUIUSDT:"S",NEARUSDT:"N"};
 const symbols=Object.keys(names).map(s=>s.toLowerCase());
 export function MarketWatch(){
  const [data,setData]=useState<MarketResponse|null>(null),[error,setError]=useState(""),[loading,setLoading]=useState(true),[connected,setConnected]=useState(false);
