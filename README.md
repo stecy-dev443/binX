@@ -12,8 +12,8 @@ BinX is a multi-currency wallet and digital-asset exchange platform built around
 - **Payments:** M-Pesa Daraja OAuth, STK Push, STK Query, callback authentication/correlation and verified KES deposit posting. B2C payout execution is not implemented.
 - **KYC:** Private case/storage foundation and staff-review UI exist. The hosted database is missing the customer-submission migration and required RPCs, so KYC submission and review are paused by default with BINX_KYC_WORKFLOW_ENABLED=false; automated identity verification is not connected.
 - **Rates:** Daily reference rates with provider source and timestamps. These are not executable trade quotes.
-- **Crypto market watch:** Public Binance ticker/depth/trade data for display only; it is not BinX liquidity.
-- **Trading:** Persistent spot order lifecycle, matching and settlement are not implemented. Order submission remains disabled.
+- **Crypto market watch:** Public Binance ticker/depth/trade data for display only; it is not BinX liquidity. The wallet currently enables fiat currencies only; BTC/ETH/USDT custody and crypto deposit/withdrawal networks are not connected.
+- **Trading:** A pure in-memory matching core exists, but there is no persistent order API, balance reservation, database matching/settlement or live liquidity. Order submission remains disabled.
 - **P2P:** Not implemented; the customer-facing destination is a preview, not a marketplace.
 
 ## Implemented application
