@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useMemo,useState,useSyncExternalStore} from "react";
 import Link from "next/link";
 import {ExchangeNav,ExchangeFooter} from "@/components/exchange-nav";
 import {ArrowUpRight,BookOpen,Gift,GraduationCap,Sparkles,Wallet,Users,CheckCircle2} from "lucide-react";
@@ -14,12 +14,35 @@ const words=[
 ];
 const lessons=[{title:"Reading a market pair",duration:"3 min",body:"A pair such as BTC/USDT shows how much USDT is needed for one BTC. The first asset is the base asset; the second is the quote asset.",task:"Identify BTC and USDT in BTC/USDT."},{title:"Understanding the order book",duration:"4 min",body:"Bids are buy orders. Asks are sell orders. The best bid and best ask form the spread. Visible depth is not a guarantee that liquidity will remain.",task:"Remember: bids buy, asks sell."},{title:"Managing trading risk",duration:"5 min",body:"Decide your maximum acceptable loss before entering a trade. Position size, stop placement and leverage all affect risk. Never assume a stop guarantees the exact exit price.",task:"Write down your risk limit before trading."}];
 function dailyIndex(){const now=new Date();const start=new Date(now.getFullYear(),0,0);return Math.floor((now.getTime()-start.getTime())/86400000)%words.length;}
+const PROGRESS_EVENT="binx:progress-change";
+const SERVER_PROGRESS={learned:false,completed:[] as number[]};
+let progressCacheKey:string|null=null;
+let progressCache=SERVER_PROGRESS;
+function getProgressSnapshot(){
+ if(typeof window==="undefined")return SERVER_PROGRESS;
+ const day=new Date().toISOString().slice(0,10);
+ const learnedRaw=window.localStorage.getItem("binx:word:"+day);
+ const lessonsRaw=window.localStorage.getItem("binx:learned-lessons")||"[]";
+ const key=day+"|"+(learnedRaw??"")+"|"+lessonsRaw;
+ if(key===progressCacheKey)return progressCache;
+ let completed:number[]=[];
+ try{const saved=JSON.parse(lessonsRaw);if(Array.isArray(saved))completed=saved.filter((x):x is number=>Number.isInteger(x)&&x>=0&&x<lessons.length);}catch{}
+ progressCacheKey=key;
+ progressCache={learned:learnedRaw==="1",completed};
+ return progressCache;
+}
+function subscribeProgress(callback:()=>void){
+ window.addEventListener("storage",callback);
+ window.addEventListener(PROGRESS_EVENT,callback);
+ return()=>{window.removeEventListener("storage",callback);window.removeEventListener(PROGRESS_EVENT,callback);};
+}
 export default function DiscoverPage(){
- const [answer,setAnswer]=useState<number|null>(null),[learned,setLearned]=useState(false),[completed,setCompleted]=useState<number[]>([]),[lessonOpen,setLessonOpen]=useState<number|null>(null),[packetAmount,setPacketAmount]=useState(""),[packetNote,setPacketNote]=useState("A little something for you"),[packetPreview,setPacketPreview]=useState(false);
+ const [answer,setAnswer]=useState<number|null>(null),[lessonOpen,setLessonOpen]=useState<number|null>(null),[packetAmount,setPacketAmount]=useState(""),[packetNote,setPacketNote]=useState("A little something for you"),[packetPreview,setPacketPreview]=useState(false);
+ const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,()=>SERVER_PROGRESS);
+ const learned=progress.learned,completed=progress.completed;
  const word=useMemo(()=>words[dailyIndex()],[ ]);
- useEffect(()=>{const timer=window.setTimeout(()=>{try{setLearned(localStorage.getItem("binx:word:"+new Date().toISOString().slice(0,10))==="1");const saved=JSON.parse(localStorage.getItem("binx:learned-lessons")||"[]");if(Array.isArray(saved))setCompleted(saved.filter((x:number)=>Number.isInteger(x)&&x>=0&&x<lessons.length));}catch{}},0);return()=>window.clearTimeout(timer);},[]);
- const markLearned=()=>{setLearned(true);try{localStorage.setItem("binx:word:"+new Date().toISOString().slice(0,10),"1");}catch{}};
- const completeLesson=(i:number)=>setCompleted(current=>{const next=current.includes(i)?current:[...current,i];try{localStorage.setItem("binx:learned-lessons",JSON.stringify(next));}catch{}return next;});
+ const markLearned=()=>{try{localStorage.setItem("binx:word:"+new Date().toISOString().slice(0,10),"1");window.dispatchEvent(new Event(PROGRESS_EVENT));}catch{}};
+ const completeLesson=(i:number)=>{try{const current=getProgressSnapshot().completed;const next=current.includes(i)?current:[...current,i];localStorage.setItem("binx:learned-lessons",JSON.stringify(next));window.dispatchEvent(new Event(PROGRESS_EVENT));}catch{}};
  return <main className="exchange-page"><ExchangeNav/><div className="exchange-container"><div className="page-breadcrumb">BinX <span>/</span> Discover</div><section className="page-intro"><div><div className="ex-eyebrow">THE BINX ECOSYSTEM</div><h1>Discover</h1><p>Learn something useful. Explore what&apos;s next.</p></div></section>
  <section className="discover-promo-panel" id="promotions"><div><span className="ex-eyebrow">BINX PROMOTIONS</span><h2>Rewards & campaigns</h2><p>Official promotions will appear here when active.</p></div><div className="discover-promo-status"><Gift size={20}/><strong>Stay tuned</strong><small>Only verified offers will be listed.</small></div></section>
  <section className="discover-service-grid" style={{marginTop:24}}>
