@@ -1,9 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, Smartphone, ArrowRight, CheckCircle2, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+import { Smartphone, ArrowRight, CheckCircle2, Loader2, AlertCircle, RefreshCw } from "lucide-react";
 
-type Method = "mpesa" | "card";
 type DepositResult = {
   depositIntentId?: string;
   checkoutRequestId?: string | null;
@@ -26,7 +25,6 @@ function isTerminalDepositStatus(status?: string): boolean {
 }
 
 export function DepositForm() {
-  const [method, setMethod] = useState<Method>("mpesa");
   const [amount, setAmount] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
@@ -127,15 +125,10 @@ export function DepositForm() {
         <div><strong>Add funds</strong><br /><small>Choose how you would like to deposit</small></div>
         <span className="pill">DEPOSIT</span>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2,minmax(0,1fr))", gap: 10, paddingTop: 18 }}>
-        <button type="button" className={method === "mpesa" ? "btn btn-primary" : "outline-action"} disabled={depositPending} onClick={() => { setMethod("mpesa"); clearTerminalResult(); }}>
-          <Smartphone size={16} /> M-Pesa
-        </button>
-        <button type="button" className={method === "card" ? "btn btn-primary" : "outline-action"} disabled={depositPending} onClick={() => { setMethod("card"); clearTerminalResult(); }}>
-          <CreditCard size={16} /> Bank card
-        </button>
+      <div className="bx-method-tag" style={{display:"inline-flex",alignItems:"center",gap:7,marginTop:18}}>
+        <Smartphone size={15}/> M-Pesa STK Push
       </div>
-      {method === "mpesa" ? (
+      {(
         <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
           <label style={labelStyle}>Deposit amount (KES)
             <input value={amount} disabled={depositPending} onChange={e => { setAmount(e.target.value.replace(/[^0-9]/g, "")); clearTerminalResult(); }} inputMode="numeric" placeholder="e.g. 1,000" style={fieldStyle} />
@@ -162,12 +155,6 @@ export function DepositForm() {
             </div>
           </div>}
           <small style={copyStyle}>Only approve the prompt on your own phone after checking the amount and merchant details. Your wallet is credited only after provider verification.</small>
-        </div>
-      ) : (
-        <div style={{ paddingTop: 18 }}>
-          <strong>Card deposits</strong>
-          <p style={copyStyle}>Card payments will appear here after BinX connects an approved card acquirer and completes payment-security checks. We will not ask you to enter card details before that is ready.</p>
-          <span className="pill">NOT AVAILABLE YET</span>
         </div>
       )}
     </section>
