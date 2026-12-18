@@ -1,4 +1,4 @@
-# BinX KYC Workflow — Review Branch
+# BinX KYC Workflow — Release-branch implementation
 
 **Branch:** `feature/binx-polish-review`  
 **Scope:** Customer identity submission, restricted private storage, compliance review and approval enforcement.  
@@ -54,3 +54,14 @@
 ## Current validation
 
 Source-level review confirms the intended routes and role checks are present. No migration has been applied, no real identity documents have been uploaded, no live user records have been read or changed, and no authenticated customer/admin browser test or build has been completed. Treat this as a review-branch implementation, not a production-ready KYC certification.
+
+
+## Hosted database status — 18 December 2026
+
+The KYC submission migration (20261217060000_binx_kyc_submission_workflow.sql) exists in the release repository but is absent from the connected hosted Supabase migration history. The hosted kyc_cases table does not contain full_legal_name, date_of_birth, consented_at or consent_version, and generated hosted database types do not include submit_kyc_case or review_kyc_case.
+
+The current customer API calls submit_kyc_case after uploading files. Against the hosted schema, that RPC is missing; the route returns a generic 503 and attempts to remove the just-uploaded files. The hosted KYC submission/review workflow must therefore be treated as unavailable, even though its source and local migration tests exist.
+
+Do not ask customers to upload real identity documents or represent KYC as operational until migration drift is reconciled, the migration is tested in an isolated Supabase branch, and the hosted schema/RPCs are verified. No hosted migration was applied during this audit.
+
+Automated identity verification remains unconfigured. Even after the submission migration is deployed, cases require human review; there is no connected face-match, liveness, document-authenticity or sanctions provider.
