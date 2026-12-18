@@ -29,6 +29,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const [message, setMessage] = useState("");
   const [items, setItems] = useState<Withdrawal[]>([]);
   const [fee, setFee] = useState<WithdrawalFee>({ enabled: false, feeMinor: "0" });
+  const [feeAvailable, setFeeAvailable] = useState(false);
   const [kycApproved, setKycApproved] = useState<boolean | null>(null);
   const [kycLoading, setKycLoading] = useState(false);
 
@@ -39,6 +40,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
       const result = await response.json();
       setItems(result.withdrawals ?? []);
       setFee(result.fee ?? { enabled: false, feeMinor: "0" });
+      setFeeAvailable(Boolean(result.fee && typeof result.fee.enabled === "boolean"));
     } catch { /* Keep last known history. */ }
   }
 
@@ -57,6 +59,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
           if (active) {
             setItems(history.withdrawals ?? []);
             setFee(history.fee ?? { enabled: false, feeMinor: "0" });
+            setFeeAvailable(Boolean(history.fee && typeof history.fee.enabled === "boolean"));
           }
         }
         if (kycResponse.ok) {
@@ -77,6 +80,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
 
   async function submit() {
     if (!kesWallet) { setMessage("Open a KES wallet before requesting an M-Pesa withdrawal."); return; }
+    if (!feeAvailable) { setMessage("Withdrawal fee settings could not be verified. Please try again later. No funds have been reserved."); return; }
     if (!fee.enabled) { setMessage("KES withdrawal requests are paused until an administrator enables the fee schedule. No funds have been reserved."); return; }
     const amountNumber = Number(amount);
     if (!Number.isFinite(amountNumber) || amountNumber <= 0 || !/^254(?:7|1)\d{8}$/.test(phone)) {
@@ -121,10 +125,10 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
           <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
         </label>
       </div>}
-      <button type="button" className="btn btn-primary" disabled={busy || !kycApproved || !kesWallet || !fee.enabled} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
+      <button type="button" className="btn btn-primary" disabled={busy || !kycApproved || !kesWallet || !feeAvailable || !fee.enabled} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
     </>}
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
-    {fee.enabled ? <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Current withdrawal fee: KES {formatMinorUnits(BigInt(fee.feeMinor), 2)}. Approval is not payout confirmation; payout is recorded only after verified settlement.</p> : <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>KES withdrawal requests are paused until an administrator enables the approved fee schedule. No funds will be reserved while it is disabled.</p>}
+    {!feeAvailable ? <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Withdrawal fee settings could not be verified. Requests remain disabled until the service is available.</p> : fee.enabled ? <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Current withdrawal fee: KES {formatMinorUnits(BigInt(fee.feeMinor), 2)}. Approval is not payout confirmation; payout is recorded only after verified settlement.</p> : <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>KES withdrawal requests are paused until an administrator enables the approved fee schedule. No funds will be reserved while it is disabled.</p>}
     <div style={{borderTop:"1px solid var(--line)",paddingTop:15,marginTop:18}}>
       <strong style={{fontSize:13}}>Your withdrawal history</strong>
       {items.length === 0 ? <p className="muted" style={{fontSize:11}}>No withdrawal requests recorded.</p> : items.map(item=><div className="pair" key={item.id}>
