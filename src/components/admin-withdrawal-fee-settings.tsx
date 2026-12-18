@@ -76,7 +76,7 @@ export function AdminWithdrawalFeeSettings() {
         <p>Customers can request KES withdrawals only while this fee schedule is enabled. Approval and verified payout remain separate steps.</p>
       </div>
       <label>Customer fee (KES)
-        <input inputMode="decimal" value={feeKes} onChange={event => setFeeKes(event.target.value.replace(/[^0-9.]/g, ""))} placeholder="0.00" disabled={loading || busy} />
+        <input inputMode="decimal" value={feeKes} onChange={event => { setFeeKes(event.target.value.replace(/[^0-9.]/g, "")); setApprovalConfirmed(false); }} placeholder="0.00" disabled={loading || busy} />
       </label>
       <label className="toggle">
         <input type="checkbox" checked={enabled} onChange={event => { setEnabled(event.target.checked); setApprovalConfirmed(false); }} disabled={loading || busy} />
