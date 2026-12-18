@@ -296,3 +296,12 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Added URL destination handling in `AssetsWorkspace`: `/assets?funding=deposit`, `/assets?funding=withdraw`, `/assets#deposit` and `/assets#withdraw` now open the matching funding panel; hash and history changes are observed and listeners are cleaned up.
 - Commits: `82aa57c7b479a58f870e732473a3eae25d89875a`, `80711f8c76658e0d780ff79f390e76a041d66cf1`, `34fc45f8e3e6651f5dd76d45dc4abd535801208b`.
 - **Status: IN PROGRESS — NOT VERIFIED.** CI, build, and browser navigation checks remain required. No deployment or production data mutation was made.
+
+
+### Navigation audit follow-up — 18 December 2026
+- **Goal:** ensure sidebar destinations and availability labels accurately reflect the customer-facing sections that exist today.
+- Corrected the remaining sidebar Convert shortcut from `/assets#convert` to the actual `/assets#exchange` section.
+- Removed the “SOON” marker from Learn & Earn and Word of the Day because both sections are implemented on Discover.
+- Marked P2P as “SOON” and changed its description to a preview of the planned marketplace; the destination is a preview card, not a live buy/sell marketplace.
+- Commit: `7e187421f255cabe539c23f1d472d8a90eb655ee`.
+- **Verification pending:** the earlier navigation CI run #340 was still running and targets the prior commit; the new head needs its own complete CI run. Browser interaction testing remains outstanding.
