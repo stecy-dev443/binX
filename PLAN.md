@@ -174,3 +174,8 @@ Determine whether the current trading terminal can safely accept and settle cust
 - Corrected the selfie upload error text in `src/app/api/kyc/route.ts` from 10 MB to 2 MB to match the actual server-side validation (`MAX_FILE_BYTES`). Commit: `02693f8e959c30588092969f334adfe3a0912882`.
 - CI for this small copy correction is not yet verified. The task is **partially complete**: the mismatch is corrected; end-to-end KYC remains blocked on the service-role key, an approved provider, provider credentials, and isolated hosted testing.
 - No identity documents were accessed, no KYC decision was made, and no hosted migration or deployment was performed.
+### KYC client/server limit consistency follow-up
+- **Goal:** make the upload limit consistent at every customer-facing validation point.
+- A second source check found the KYC form still advertised a 10 MB selfie limit while the API accepts at most 2 MB. Updated the form helper text to 2 MB in commit `ced32ab28dd96f8ad03a66e78b15f340ccda4a83`.
+- This is a copy/validation-consistency correction only. It does not connect an automated identity provider or change review decisions.
+- CI run #296 for the API message correction is still running at last check; this newer UI correction requires its own CI completion. No deployment or hosted KYC action performed.
