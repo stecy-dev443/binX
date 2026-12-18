@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 type DarajaEnvironment = "sandbox" | "production";
 
 type DarajaConfig = {
@@ -9,8 +11,6 @@ type DarajaConfig = {
   passkey: string;
   callbackUrl: string;
 };
-
-import { timingSafeEqual } from "node:crypto";
 
 type TokenResponse = { access_token?: string; expires_in?: string };
 
@@ -40,9 +40,13 @@ export function getDarajaReadiness(): "configured-not-probed" | "missing-credent
     process.env.DARAJA_CONSUMER_SECRET,
     process.env.DARAJA_SHORTCODE,
     process.env.DARAJA_PASSKEY,
-    process.env.DARAJA_CALLBACK_URL
+    process.env.DARAJA_CALLBACK_URL,
+    process.env.DARAJA_CALLBACK_TOKEN
   ];
-  return required.every(value => Boolean(value?.trim())) ? "configured-not-probed" : "missing-credentials";
+  if (!required.every(value => Boolean(value?.trim()))) return "missing-credentials";
+  return callbackUrlMatchesToken(process.env.DARAJA_CALLBACK_URL, process.env.DARAJA_CALLBACK_TOKEN)
+    ? "configured-not-probed"
+    : "invalid-callback-url";
 }
 
 function getConfig(): DarajaConfig {
@@ -58,7 +62,8 @@ function getConfig(): DarajaConfig {
   const shortcode = process.env.DARAJA_SHORTCODE;
   const passkey = process.env.DARAJA_PASSKEY;
   const callbackUrl = process.env.DARAJA_CALLBACK_URL;
-  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackUrl) {
+  const callbackToken = process.env.DARAJA_CALLBACK_TOKEN;
+  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackUrl || !callbackToken) {
     throw new Error("Daraja is not configured. Add the required server-side credentials and HTTPS callback URL.");
   }
   const callback = new URL(callbackUrl);
