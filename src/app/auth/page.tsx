@@ -17,17 +17,19 @@ export default function AuthPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("mode") === "signin") setMode("signin");
     let active = true;
-    try {
-      const supabase = createSupabaseBrowserClient();
-      void supabase.auth.getUser().then(({ data }) => {
-        if (active && data.user) router.replace("/dashboard");
-      });
-    } catch {
-      // The form will show the normal configuration error when submitted.
-    }
-    return () => { active = false; };
+    const timer = window.setTimeout(() => {
+      if (new URLSearchParams(window.location.search).get("mode") === "signin") setMode("signin");
+      try {
+        const supabase = createSupabaseBrowserClient();
+        void supabase.auth.getUser().then(({ data }) => {
+          if (active && data.user) router.replace("/dashboard");
+        });
+      } catch {
+        // The form will show the normal configuration error when submitted.
+      }
+    }, 0);
+    return () => { active = false; window.clearTimeout(timer); };
   }, [router]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
