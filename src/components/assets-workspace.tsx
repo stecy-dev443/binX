@@ -1,13 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { RefreshCw, Wallet, ShieldCheck, ArrowDownToLine } from "lucide-react";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { DepositForm } from "@/components/deposit-form";
 import { WithdrawalPanel } from "@/components/withdrawal-panel";
 import { CurrencyConverter } from "@/components/currency-converter";
+
+const DISPLAY_CURRENCY_EVENT = "binx:display-currency-change";
+const DISPLAY_CURRENCIES = ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"];
+function getDisplayCurrencySnapshot() {
+  if (typeof window === "undefined") return "KES";
+  const saved = window.localStorage.getItem("binx:display-currency");
+  return saved && DISPLAY_CURRENCIES.includes(saved) ? saved : "KES";
+}
+function subscribeDisplayCurrency(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(DISPLAY_CURRENCY_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(DISPLAY_CURRENCY_EVENT, callback);
+  };
+}
 
 type WalletBalance = {
   wallet_account_id: string;
@@ -26,15 +42,12 @@ export function AssetsWorkspace() {
   const [refreshing, setRefreshing] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
   const [error, setError] = useState("");
-  const [displayCurrency, setDisplayCurrency] = useState("KES");
+  const displayCurrency = useSyncExternalStore(subscribeDisplayCurrency, getDisplayCurrencySnapshot, () => "KES");
   const [convertedBalances, setConvertedBalances] = useState<Record<string, number>>({});
   const [conversionLoading, setConversionLoading] = useState(false);
   const [depositOpen, setDepositOpen] = useState(false);
 
-  const loadWallets = useCallback(async (manual = false) => {
-    if (manual) setRefreshing(true);
-    else setLoading(true);
-    setError("");
+  const loadWallets = useCallback(async (_manual = false) => {
     try {
       const response = await fetch("/api/wallets", { cache: "no-store" });
       const result = await response.json();
@@ -54,24 +67,12 @@ export function AssetsWorkspace() {
     }
   }, []);
 
-  useEffect(() => { const timer = window.setTimeout(() => { void loadWallets(); }, 0); return () => window.clearTimeout(timer); }, [loadWallets]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        const saved = window.localStorage.getItem("binx:display-currency");
-        if (saved && ["KES","USD","EUR","GBP","CAD","AUD","ZAR","UGX","TZS","NGN"].includes(saved)) setDisplayCurrency(saved);
-      } catch {}
-    }, 0);
-    return () => window.clearTimeout(timer);
-  }, []);
+  useEffect(() => { void loadWallets(); }, [loadWallets]);
 
   useEffect(() => {
     let active = true;
-    const timer = window.setTimeout(() => {
-      if (!wallets.length) { setConvertedBalances({}); return; }
-      setConversionLoading(true);
-      Promise.all(wallets.map(async wallet => {
+    if (!wallets.length) return () => { active = false; };
+    Promise.all(wallets.map(async wallet => {
       if (wallet.currency_code === displayCurrency) {
         return [wallet.wallet_account_id, Number(wallet.posted_balance_minor) / (10 ** wallet.minor_unit)] as const;
       }
@@ -83,11 +84,10 @@ export function AssetsWorkspace() {
         const converted = amount * Number(rate.rate);
         return [wallet.wallet_account_id, Number.isFinite(converted) ? converted : null] as const;
       } catch { return [wallet.wallet_account_id, null] as const; }
-      })).then(entries => {
-        if (active) setConvertedBalances(Object.fromEntries(entries.filter((entry): entry is readonly [string, number] => entry[1] !== null)));
-      }).finally(() => { if (active) setConversionLoading(false); });
-    }, 0);
-    return () => { active = false; window.clearTimeout(timer); };
+    })).then(entries => {
+      if (active) setConvertedBalances(Object.fromEntries(entries.filter((entry): entry is readonly [string, number] => entry[1] !== null)));
+    }).finally(() => { if (active) setConversionLoading(false); });
+    return () => { active = false; };
   }, [wallets, displayCurrency]);
 
   const displayMoney = (amount: number) => new Intl.NumberFormat(undefined, {
@@ -97,8 +97,8 @@ export function AssetsWorkspace() {
   return <div className="assets-workspace">
     <section className="asset-account-panel">
       <div className="asset-account-heading">
-        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {setDisplayCurrency(event.target.value);try{window.localStorage.setItem("binx:display-currency",event.target.value);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
-        <button type="button" className="outline-action" onClick={() => void loadWallets(true)} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
+        <div><span className="ex-eyebrow">YOUR BINX WALLET</span><h2>Account balances</h2><p>Your available assets.</p><label className="asset-display-currency">Display currency <select value={displayCurrency} onChange={event => {try{window.localStorage.setItem("binx:display-currency",event.target.value);window.dispatchEvent(new Event(DISPLAY_CURRENCY_EVENT));setConversionLoading(true);}catch{}}}><option>KES</option><option>USD</option><option>EUR</option><option>GBP</option><option>CAD</option><option>AUD</option><option>ZAR</option><option>UGX</option><option>TZS</option><option>NGN</option></select></label></div>
+        <button type="button" className="outline-action" onClick={() => {setRefreshing(true);setError("");void loadWallets(true);}} disabled={loading || refreshing}><RefreshCw size={15} className={refreshing ? "chart-spin" : ""}/>{refreshing ? "Refreshing…" : "Refresh balances"}</button>
       </div>
       {authRequired ? <div className="asset-empty-state"><Wallet size={25}/><strong>Sign in to access your assets</strong><p>Your balances, deposits and withdrawals are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely <ArrowDownToLine size={15}/></Link></div>
       : loading ? <div className="asset-empty-state"><RefreshCw size={20} className="chart-spin"/><span>Loading your ledger balances…</span></div>
@@ -111,7 +111,7 @@ export function AssetsWorkspace() {
           <div className="asset-balance-meta"><span>Available</span><strong>{formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
           <div className="asset-balance-meta"><span>Reserved</span><strong>{formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} {wallet.currency_code}</strong></div>
         </article>)}</div>}
-      {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => void loadWallets(true)}/></div></>}
+      {!authRequired && <><p className="asset-safety-note">{conversionLoading ? "Updating display-currency estimates…" : "Converted values are indicative estimates using reference exchange rates. Your actual ledger balances remain in their original wallet currencies."}</p><div className="asset-open-wallet"><div><strong>Open another currency wallet</strong><small>Available account currencies</small></div><OpenWalletForm onSuccess={() => {setRefreshing(true);void loadWallets(true);}}/></div></>}
     </section>
 
     <section className="asset-funding-section" id="deposit">
