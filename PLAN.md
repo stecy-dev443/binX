@@ -350,3 +350,44 @@ Make the runbooks, environment template and acceptance checklist match the curre
 1. Complete full CI for the latest documentation head.
 2. Improve health reporting so a missing server-only Supabase key is not confused with a configured public Supabase URL.
 3. Resume Daraja sandbox E2E only after the owner configures the missing server-side values directly in Vercel.
+
+
+## 2026-12-18 — Hosted migration drift and KYC availability audit
+
+### Goal
+Determine whether the hosted database actually matches the release branch before any payment, KYC or trading workflow is represented as operational.
+
+### Confirmed findings
+- Hosted Supabase reports 15 migration-history entries; the current release branch contains 15 migration files. Only 13 match by version/name.
+- Release-only migrations: 20261217060000_binx_kyc_submission_workflow and 20261217090000_binx_spot_trading_foundation.
+- Hosted-only migrations: 20261217175214_fix_daraja_failed_intent_callback_timestamp and 20261217175736_binx_transactional_email_outbox.
+- Other branches contain same-name migration source with different versions: feature/binx-binance-reference-ui has 20261217180000_fix_daraja_failed_intent_callback_timestamp.sql; feature/binx-transactional-emails has 20261217000100_binx_transactional_email_outbox.sql and the send-transactional-email Edge Function. Exact SQL equality to hosted applied migrations has not been established.
+- Hosted schema inspection confirms kyc_cases lacks full_legal_name, date_of_birth, consented_at and consent_version. Generated hosted types do not expose submit_kyc_case or review_kyc_case. The current KYC route calls submit_kyc_case; KYC submission is therefore blocked in the hosted environment. It attempts cleanup of uploaded files after the missing-RPC failure, but this is not an acceptable customer experience. Do not collect real identity documents until the migration is reconciled and tested.
+- Hosted database contains email_delivery_events and claim_email_delivery/finish_email_delivery, but the current release branch does not contain the email worker or matching migration. Do not claim transactional email is integrated in this release.
+- Hosted database has no spot order/fill tables. The spot foundation migration remains intentionally unapplied; order entry stays disabled.
+- The current release branch's CI validates its own migrations on a fresh local database. That does not prove the hosted database is aligned.
+
+### Safety decision
+- Do not apply, rename, replay or delete any hosted migration.
+- Do not use a new migration version to duplicate an already-applied logical migration.
+- Do not enable KYC submission, email delivery, spot order entry or real-money workflows based on source files alone.
+- Reconcile the exact applied SQL and repository migration history in an isolated Supabase branch before any hosted schema changes. The SQL execution connector was denied; table introspection and generated types were used instead.
+
+### Documentation committed
+- README now states KYC submission is blocked and removes the unsupported claim that transactional email is integrated.
+- Deployment runbook records the exact migration mismatch and hosted schema findings.
+- KYC workflow guide explains the missing hosted submission RPC/columns and explicitly blocks real document collection.
+- Acceptance checklist distinguishes local CI from hosted schema readiness.
+
+### Verification
+- CI run #353 (`50212605092`) passed install, audit, typecheck, unit tests, lint, local Supabase startup, migration reset, database tests and production build for the preceding documentation head.
+- CI run #357 (`50213037678`) for the migration-drift documentation head passed install, audit, typecheck, unit tests, lint and Supabase CLI setup. At last inspection, Supabase local-stack startup was still in progress; migration reset, database tests and build were not yet verified on this head.
+- Attempts to inspect active job logs returned 404 while the job was running. Only one workflow run was active, so runner contention was not observed. Do not claim #357 passed until its final conclusion is success.
+- **Task status: PARTIALLY DONE.** Migration drift is documented and dangerous hosted changes are blocked. Exact SQL reconciliation and a safe isolated hosted test remain outstanding.
+
+### Updated priorities
+1. Resolve migration drift in an isolated Supabase test branch; do not mutate hosted production schema until exact migration SQL and rollback plan are verified.
+2. Keep customer KYC submission disabled until the missing workflow migration/RPCs are deployed and end-to-end tested. Automated identity provider remains a separate future requirement.
+3. Correct the health endpoint so missing server-only Supabase credentials are distinguishable from a configured public URL.
+4. Resume Daraja sandbox testing only after the empty service-role/Daraja Preview variables and missing callback token are supplied directly in Vercel, and the callback host is public and current.
+5. Keep spot order entry and P2P disabled until their execution, custody, settlement and dispute controls exist.
