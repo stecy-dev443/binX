@@ -1,49 +1,32 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 type Fee = { enabled: boolean; feeMinor: string };
 
-export function AdminWithdrawalFeeSettings() {
-  const [feeKes, setFeeKes] = useState("0.00");
-  const [enabled, setEnabled] = useState(false);
+export function AdminWithdrawalFeeSettings({ initialFee, initialError }: { initialFee: Fee; initialError: boolean }) {
+  const [feeKes, setFeeKes] = useState((Number(initialFee.feeMinor) / 100).toFixed(2));
+  const [enabled, setEnabled] = useState(initialFee.enabled);
   const [approvalConfirmed, setApprovalConfirmed] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const response = await fetch("/api/admin/withdrawal-fees", { cache: "no-store" });
-      const payload = await response.json();
-      if (!response.ok) throw new Error(payload.error || "Could not load fee settings.");
-      const fee = payload.fee as Fee;
-      setFeeKes((Number(fee.feeMinor) / 100).toFixed(2));
-      setEnabled(Boolean(fee.enabled));
-      setApprovalConfirmed(false);
-      setError(false);
-      setNotice("");
-    } catch (cause) {
-      setError(true);
-      setNotice(cause instanceof Error ? cause.message : "Could not load fee settings.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => { void load(); }, [load]);
+  const [notice, setNotice] = useState(initialError ? "Withdrawal fee settings could not be loaded. Refresh the page before changing them." : "");
+  const [error, setError] = useState(initialError);
 
   async function save() {
-    setBusy(true);
-    setError(false);
-    setNotice("");
+    if (initialError) {
+      setError(true);
+      setNotice("Withdrawal fee settings could not be loaded. Refresh the page before changing them.");
+      return;
+    }
     if (enabled && !approvalConfirmed) {
       setError(true);
       setNotice("Confirm that the owner has approved this KES fee schedule before enabling withdrawals.");
-      setBusy(false);
       return;
     }
+
+    setBusy(true);
+    setError(false);
+    setNotice("");
     try {
       const response = await fetch("/api/admin/withdrawal-fees", {
         method: "POST",
@@ -75,15 +58,15 @@ export function AdminWithdrawalFeeSettings() {
         <p>Customers can request KES withdrawals only while this fee schedule is enabled. Approval and verified payout remain separate steps.</p>
       </div>
       <label>Customer fee (KES)
-        <input inputMode="decimal" value={feeKes} onChange={event => { setFeeKes(event.target.value.replace(/[^0-9.]/g, "")); setApprovalConfirmed(false); }} placeholder="0.00" disabled={loading || busy} />
+        <input inputMode="decimal" value={feeKes} onChange={event => { setFeeKes(event.target.value.replace(/[^0-9.]/g, "")); setApprovalConfirmed(false); }} placeholder="0.00" disabled={initialError || busy} />
       </label>
       <label className="toggle">
-        <input type="checkbox" checked={enabled} onChange={event => { setEnabled(event.target.checked); setApprovalConfirmed(false); }} disabled={loading || busy} />
+        <input type="checkbox" checked={enabled} onChange={event => { setEnabled(event.target.checked); setApprovalConfirmed(false); }} disabled={initialError || busy} />
         Enable KES withdrawal requests
       </label>
-      {enabled && <label className="toggle"><input type="checkbox" checked={approvalConfirmed} onChange={event => setApprovalConfirmed(event.target.checked)} disabled={loading || busy} /> I confirm the business owner has approved this fee schedule.</label>}
-      <button type="button" disabled={loading || busy || (enabled && !approvalConfirmed)} onClick={() => void save()}>
-        {loading ? "Loading…" : busy ? "Saving…" : "Save withdrawal settings"}
+      {enabled && <label className="toggle"><input type="checkbox" checked={approvalConfirmed} onChange={event => setApprovalConfirmed(event.target.checked)} disabled={initialError || busy} /> I confirm the business owner has approved this fee schedule.</label>}
+      <button type="button" disabled={initialError || busy || (enabled && !approvalConfirmed)} onClick={() => void save()}>
+        {busy ? "Saving…" : "Save withdrawal settings"}
       </button>
       {notice && <p className={error ? "error" : "notice"} role="status">{notice}</p>}
       <style jsx>{`
