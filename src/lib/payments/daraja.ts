@@ -140,7 +140,7 @@ function validateStkInput(input: {
 }
 
 type StkPushResponse = {
-  ResponseCode?: string;
+  ResponseCode?: string | number;
   ResponseDescription?: string;
   MerchantRequestID?: string;
   CheckoutRequestID?: string;
@@ -203,10 +203,11 @@ export async function initiateStkPush(input: {
     throw new DarajaStkPushError("Daraja response could not be read; request outcome is unknown.", "unknown");
   }
 
-  if (result.ResponseCode !== undefined && result.ResponseCode !== "0") {
+  const responseCode = result.ResponseCode === undefined ? undefined : String(result.ResponseCode);
+  if (responseCode !== undefined && responseCode !== "0") {
     throw new DarajaStkPushError("Daraja explicitly rejected the STK Push request.", "rejected");
   }
-  if (!response.ok || result.ResponseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
+  if (!response.ok || responseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
     throw new DarajaStkPushError("Daraja response was incomplete; request outcome is unknown.", "unknown");
   }
   return {
@@ -239,16 +240,16 @@ export async function queryStkPush(checkoutRequestId: string): Promise<{
     signal: AbortSignal.timeout(12_000)
   });
   const result = await response.json() as {
-    ResponseCode?: string;
+    ResponseCode?: string | number;
     ResponseDescription?: string;
-    ResultCode?: string;
+    ResultCode?: string | number;
     ResultDesc?: string;
   };
   if (!response.ok) throw new Error("Daraja STK status query failed.");
   return {
-    responseCode: result.ResponseCode ?? null,
+    responseCode: result.ResponseCode === undefined ? null : String(result.ResponseCode),
     responseDescription: result.ResponseDescription ?? null,
-    resultCode: result.ResultCode ?? null,
+    resultCode: result.ResultCode === undefined ? null : String(result.ResultCode),
     resultDescription: result.ResultDesc ?? null
   };
 }
