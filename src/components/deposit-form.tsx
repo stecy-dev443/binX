@@ -122,7 +122,7 @@ export function DepositForm() {
   return (
     <section className="market-card" style={{ marginTop: 20, maxWidth: 680 }}>
       <div className="market-head">
-        <div><strong>Add funds</strong><br /><small>Choose how you would like to deposit</small></div>
+        <div><strong>Add funds</strong><br /><small>Use M-Pesa STK Push to deposit</small></div>
         <span className="pill">DEPOSIT</span>
       </div>
       <span className="pill" style={{display:"inline-flex",alignItems:"center",gap:7,marginTop:18}}>
