@@ -607,10 +607,9 @@ Ensure prominent customer and owner navigation links resolve to real destination
 
 
 ### CI and deployment follow-up
-- GitHub Actions run #408 (`50221447651`) on code commit `e172526621f66a87ab81f2777a187f9be49617af` passed dependency installation, npm audit, TypeScript, unit tests, ESLint and Supabase CLI setup.
-- The workflow remains in progress at local Supabase stack startup. Migration reset, database tests and production build have not run yet. Repeated job/run/check-run inspection confirms the same in-progress step; job-log download returned 404 while the job was active. Do not claim full CI success.
+- Initial observation of GitHub Actions run #408 (`50221447651`) showed the local Supabase stack startup still in progress; subsequent checks confirmed it completed successfully, including migration reset, database tests and production build. See Final verification below.
 - The Vercel status check independently reports `build-rate-limit` and says retry in 24 hours. No deployment was attempted.
-- Navigation task remains **PARTIALLY DONE** until CI completes and browser QA is possible. The source-level fixes are committed; no production deployment or hosted data change occurred.
+- Browser/device visual QA remains outstanding because a safe current Preview is unavailable. No production deployment or hosted data change occurred.
 
 
 ### Final verification — navigation task
