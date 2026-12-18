@@ -5,6 +5,7 @@ import { ArrowUpFromLine } from "lucide-react";
 import { formatMinorUnits } from "@/lib/finance/money";
 
 type Wallet = { wallet_account_id: string; currency_code: string; minor_unit: number };
+type WithdrawalFee = { enabled: boolean; feeMinor: string };
 type Withdrawal = {
   id: string;
   currency_code: string;
@@ -27,6 +28,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [items, setItems] = useState<Withdrawal[]>([]);
+  const [fee, setFee] = useState<WithdrawalFee>({ enabled: false, feeMinor: "0" });
   const [kycApproved, setKycApproved] = useState<boolean | null>(null);
   const [kycLoading, setKycLoading] = useState(false);
 
@@ -36,6 +38,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
       if (!response.ok) return;
       const result = await response.json();
       setItems(result.withdrawals ?? []);
+      setFee(result.fee ?? { enabled: false, feeMinor: "0" });
     } catch { /* Keep last known history. */ }
   }
 
@@ -51,7 +54,10 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
         ]);
         if (historyResponse.ok) {
           const history = await historyResponse.json();
-          if (active) setItems(history.withdrawals ?? []);
+          if (active) {
+            setItems(history.withdrawals ?? []);
+            setFee(history.fee ?? { enabled: false, feeMinor: "0" });
+          }
         }
         if (kycResponse.ok) {
           const payload = await kycResponse.json();
@@ -71,6 +77,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
 
   async function submit() {
     if (!kesWallet) { setMessage("Open a KES wallet before requesting an M-Pesa withdrawal."); return; }
+    if (!fee.enabled) { setMessage("KES withdrawal requests are paused until an administrator enables the fee schedule. No funds have been reserved."); return; }
     const amountNumber = Number(amount);
     if (!Number.isFinite(amountNumber) || amountNumber <= 0 || !/^254(?:7|1)\d{8}$/.test(phone)) {
       setMessage("Enter a valid amount and Kenyan M-Pesa number.");
@@ -114,10 +121,10 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
           <input value={phone} onChange={e=>setPhone(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
         </label>
       </div>}
-      <button type="button" className="btn btn-primary" disabled={busy || !kycApproved || !kesWallet} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
+      <button type="button" className="btn btn-primary" disabled={busy || !kycApproved || !kesWallet || !fee.enabled} onClick={submit} style={{marginTop:14}}>{busy?"Submitting…":"Request withdrawal"}</button>
     </>}
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
-    <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Requests remain disabled until an administrator enables the owner-approved KES fee schedule. Approval is not payout confirmation.</p>
+    {fee.enabled ? <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>Current withdrawal fee: KES {formatMinorUnits(BigInt(fee.feeMinor), 2)}. Approval is not payout confirmation; payout is recorded only after verified settlement.</p> : <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6}}>KES withdrawal requests are paused until an administrator enables the approved fee schedule. No funds will be reserved while it is disabled.</p>}
     <div style={{borderTop:"1px solid var(--line)",paddingTop:15,marginTop:18}}>
       <strong style={{fontSize:13}}>Your withdrawal history</strong>
       {items.length === 0 ? <p className="muted" style={{fontSize:11}}>No withdrawal requests recorded.</p> : items.map(item=><div className="pair" key={item.id}>
