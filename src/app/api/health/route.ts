@@ -8,7 +8,7 @@ export async function GET() {
   return NextResponse.json({
     status: "ok",
     service: "binx-web",
-    environment: process.env.NODE_ENV ?? "unknown",
+    environment: process.env.VERCEL_ENV ?? (process.env.NODE_ENV === "development" ? "development" : "unknown"),
     integrations: {
       database: getSupabaseReadiness({
         url: process.env.NEXT_PUBLIC_SUPABASE_URL,
