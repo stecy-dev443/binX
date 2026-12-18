@@ -214,3 +214,16 @@ Determine whether the current trading terminal can safely accept and settle cust
 - **Task status: DONE for CI/build verification.** This does not certify authenticated browser/device behavior; responsive runtime QA remains outstanding.
 - No production deployment, hosted migration, authenticated customer session or customer-data mutation was performed.
 - The older note above saying no run had been returned is superseded by these completed runs.
+
+
+
+## 2026-12-18 — Daraja uncertain-outcome protection (verification pending)
+- **Goal:** prevent a customer deposit from being marked failed when Daraja may have accepted the STK request but the response was lost.
+- Source audit found the STK route marked every thrown initiation error as failed. A network timeout/reset after provider acceptance could therefore strand a real M-Pesa payment: the callback handler ignores intents that are no longer `submitted`.
+- Updated `src/lib/payments/daraja.ts` to distinguish explicit provider rejection from an unknown outcome. Transport failures, unreadable responses and incomplete responses are classified as unknown; only an explicit non-zero Daraja `ResponseCode` is a definitive rejection.
+- Updated `src/app/api/deposits/stk-push/route.ts` so unknown outcomes remain `initiating`, return a no-retry instruction and are not falsely marked failed. Pre-submission/configuration errors and explicit provider rejections retain the failure path.
+- Added unit coverage in `tests/finance.test.ts` for unknown versus rejected outcomes.
+- Commits: `859a7b9` (adapter), `9f38ab2` (route), `529be1c` (tests). Branch head verified as `529be1c97c6c353c6f788520e91bad9074187280`; all three changes are present.
+- CI for this head has not yet appeared in push or pull-request run queries. **Task status: IN PROGRESS — NOT VERIFIED** until typecheck, tests, lint, database tests and production build pass.
+- This reduces false-failure risk but does not provide automated recovery for a lost STK response with no CheckoutRequestID. Such intents require support reconciliation; do not tell customers to retry blindly. End-to-end sandbox verification remains blocked by missing hosted Daraja and service-role credentials.
+- No deployment, hosted database mutation or payment request was made.
