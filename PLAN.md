@@ -514,7 +514,7 @@ Improve the live market terminal without implying that public Binance data is Bi
 - Order inputs and the submit button remain disabled. The terminal explicitly labels public depth as not BinX liquidity and states that displayed trades are not BinX executions.
 
 ### Verification
-- CI run #? (`50215321308`) completed with conclusion **success** on commit `a17587ea28167dbfda5af9404653d1df047d4736`: install, audit, typecheck, tests, lint, Supabase startup, migration reset, database tests and production build all passed.
+- CI run #383 (`50215321308`) completed with conclusion **success** on commit `a17587ea28167dbfda5af9404653d1df047d4736`: install, audit, typecheck, tests, lint, Supabase startup, migration reset, database tests and production build all passed.
 - **Task status: DONE for the reference-terminal UI improvement.** No live order execution, charting or real BinX liquidity was added. Browser visual QA remains pending because the Preview deployment is SSO-protected and no new deployment was made.
 - PR #6 remains unmerged and must not be merged wholesale until its lint failures, KYC regression and migration-version drift are resolved.
 
