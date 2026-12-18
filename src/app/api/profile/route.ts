@@ -57,3 +57,20 @@ export async function GET() {
     return NextResponse.json({ error: "Account service is temporarily unavailable." }, { status: 503 });
   }
 }
+
+export async function PATCH(request: Request) {
+  try {
+    const session = await createSupabaseServerClient();
+    const { data: { user }, error: authError } = await session.auth.getUser();
+    if (authError || !user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+    const body = await request.json().catch(() => null) as { displayName?: unknown } | null;
+    const displayName = typeof body?.displayName === "string" ? body.displayName.trim().replace(/\\s+/g, " ") : "";
+    if (displayName.length < 2 || displayName.length > 40 || !/^[\\p{L}\\p{M}][\\p{L}\\p{M} .’'-]*$/u.test(displayName)) {
+      return NextResponse.json({ error: "Choose a name between 2 and 40 characters using letters, spaces, apostrophes, dots or hyphens." }, { status: 400 });
+    }
+    const admin = createSupabaseAdminClient();
+    const { data: profile, error } = await admin.from("profiles").update({ display_name: displayName, updated_at: new Date().toISOString() }).eq("id", user.id).select("customer_id,display_name").single();
+    if (error || !profile) return NextResponse.json({ error: "Your profile name could not be saved." }, { status: 503 });
+    return NextResponse.json({ profile: { customerId: profile.customer_id, displayName: profile.display_name } }, { headers: { "Cache-Control": "no-store, private" } });
+  } catch { return NextResponse.json({ error: "Account service is temporarily unavailable." }, { status: 503 }); }
+}
