@@ -14,11 +14,11 @@ import {
 
 const serviceLinks = [
   { title: "Promotions", description: "Campaigns, bonuses and rewards", href: "/discover#promotions", icon: Gift },
-  { title: "P2P marketplace", description: "Buy and sell directly with people", href: "/discover#p2p", icon: Users },
-  { title: "Learn & Earn", description: "Learn crypto and collect rewards", href: "/discover#learn-earn", icon: GraduationCap, soon: true },
+  { title: "P2P marketplace", description: "Preview of the planned peer-to-peer marketplace", href: "/discover#p2p", icon: Users, soon: true },
+  { title: "Learn & Earn", description: "Learn crypto and collect rewards", href: "/discover#learn-earn", icon: GraduationCap },
   { title: "BinX Alpha", description: "Explore emerging projects", href: "/discover#binx-alpha", icon: Sparkles, soon: true },
   { title: "Convert", description: "Convert between supported currencies", href: "/assets#exchange", icon: ArrowLeftRight },
-  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-day", icon: BookOpen, soon: true },
+  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-day", icon: BookOpen },
   { title: "Pay Red Packet", description: "Send digital gifts and rewards", href: "/discover#red-packet", icon: Package, soon: true }
 ];
 
@@ -84,7 +84,7 @@ export function ExchangeNav() {
             <NavLink href="/assets" onClick={closeDrawer}><Wallet/><strong>Assets overview</strong></NavLink>
             <NavLink href="/assets#deposit" onClick={closeDrawer}><ArrowDownToLine/><strong>Deposit</strong></NavLink>
             <NavLink href="/assets#withdraw" onClick={closeDrawer}><ArrowUpFromLine/><strong>Withdraw</strong></NavLink>
-            <NavLink href="/assets#convert" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
+            <NavLink href="/assets#exchange" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
             <NavLink href="/assets#withdraw" onClick={closeDrawer}><History/><strong>Withdrawal history</strong></NavLink>
           </div>
         </div>
