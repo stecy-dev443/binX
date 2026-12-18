@@ -1,15 +1,33 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useState,useSyncExternalStore} from "react";
 import Link from "next/link";
 import {ArrowDown,ArrowUp,Search,Star,TrendingUp} from "lucide-react";
 type Market={symbol:string;name:string;quote:string;price:string;askPrice:string;changePercent:string;observedAt:string};
 type ResponseData={fetchedAt:string;markets:Market[]};
 const icons:Record<string,string>={BTCUSDT:"₿",ETHUSDT:"◆",BNBUSDT:"B",SOLUSDT:"◎",XRPUSDT:"X",ADAUSDT:"A",DOGEUSDT:"Ð",TRXUSDT:"T",LINKUSDT:"⬡",AVAXUSDT:"▲",DOTUSDT:"●",LTCUSDT:"Ł",BCHUSDT:"₿",TONUSDT:"T",SUIUSDT:"S",NEARUSDT:"N"};
 const symbols=["btcusdt","ethusdt","bnbusdt","solusdt","xrpusdt","adausdt","dogeusdt","trxusdt","linkusdt","avaxusdt","dotusdt","ltcusdt","bchusdt","tonusdt","suiusdt","nearusdt"];
+const FAVORITES_EVENT="binx:favorites-change";
+const EMPTY_FAVORITES:string[]=[];
+let favoritesCacheRaw:string|null|undefined=undefined;
+let favoritesCache: string[]=EMPTY_FAVORITES;
+function getFavoritesSnapshot(){
+ if(typeof window==="undefined")return EMPTY_FAVORITES;
+ const raw=window.localStorage.getItem("binx:favorites");
+ if(raw===favoritesCacheRaw)return favoritesCache;
+ favoritesCacheRaw=raw;
+ try{const parsed=raw?JSON.parse(raw):[];favoritesCache=Array.isArray(parsed)?parsed.filter((x):x is string=>typeof x==="string"):EMPTY_FAVORITES;}
+ catch{favoritesCache=EMPTY_FAVORITES;}
+ return favoritesCache;
+}
+function subscribeFavorites(callback:()=>void){
+ window.addEventListener("storage",callback);
+ window.addEventListener(FAVORITES_EVENT,callback);
+ return()=>{window.removeEventListener("storage",callback);window.removeEventListener(FAVORITES_EVENT,callback);};
+}
 export function MarketBoard(){
- const [data,setData]=useState<ResponseData|null>(null),[error,setError]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState("All"),[favorites,setFavorites]=useState<string[]>([]);
- useEffect(()=>{const timer=window.setTimeout(()=>{try{const saved=window.localStorage.getItem("binx:favorites");if(saved){const parsed=JSON.parse(saved);if(Array.isArray(parsed))setFavorites(parsed.filter((x):x is string=>typeof x==="string"));}}catch{}},0);return()=>window.clearTimeout(timer);},[]);
- const toggleFavorite=(symbol:string)=>setFavorites(current=>{const next=current.includes(symbol)?current.filter(s=>s!==symbol):[...current,symbol];try{window.localStorage.setItem("binx:favorites",JSON.stringify(next));}catch{}return next;});
+ const [data,setData]=useState<ResponseData|null>(null),[error,setError]=useState(""),[query,setQuery]=useState(""),[category,setCategory]=useState("All");
+ const favorites=useSyncExternalStore(subscribeFavorites,getFavoritesSnapshot,()=>EMPTY_FAVORITES);
+ const toggleFavorite=(symbol:string)=>{const next=favorites.includes(symbol)?favorites.filter(s=>s!==symbol):[...favorites,symbol];try{window.localStorage.setItem("binx:favorites",JSON.stringify(next));window.dispatchEvent(new Event(FAVORITES_EVENT));}catch{}};
  useEffect(()=>{let active=true;const load=async()=>{try{const r=await fetch("/api/markets",{cache:"no-store"});if(!r.ok)throw new Error("Market prices are temporarily unavailable.");const j=await r.json() as ResponseData;if(active){setData(j);setError("");}}catch(e){if(active)setError(e instanceof Error?e.message:"Market data unavailable.");}};void load();
  let socket:WebSocket|null=null,retry:number|undefined,delay=1500;
  const connect=()=>{if(!active)return;try{socket=new WebSocket("wss://stream.binance.com:9443/stream?streams="+symbols.map(s=>s+"@ticker").join("/"));socket.onopen=()=>{delay=1500;};socket.onmessage=e=>{try{const event=JSON.parse(String(e.data)) as {data?:{s:string;c:string;a:string;P:string;E:number}};const t=event.data;if(!t||!active)return;setData(prev=>{const current=prev?.markets??[];const row:Market={symbol:t.s,name:t.s.replace('USDT',''),quote:'USDT',price:t.c,askPrice:t.a,changePercent:t.P,observedAt:new Date(t.E).toISOString()};const next=current.some(m=>m.symbol===t.s)?current.map(m=>m.symbol===t.s?row:m):[...current,row];return {markets:next,fetchedAt:new Date(t.E).toISOString()};});setError("");}catch{}};socket.onclose=()=>{if(active){setError("Reconnecting to live prices…");retry=window.setTimeout(connect,delay);delay=Math.min(delay*1.8,15000);}};socket.onerror=()=>socket?.close();}catch{retry=window.setTimeout(connect,delay);}};
