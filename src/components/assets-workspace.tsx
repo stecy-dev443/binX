@@ -112,6 +112,22 @@ export function AssetsWorkspace() {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [activeFundingPanel]);
 
+  useEffect(() => {
+    const syncFundingDestination = () => {
+      const requested = new URLSearchParams(window.location.search).get("funding");
+      const anchor = window.location.hash.slice(1);
+      if (requested === "deposit" || anchor === "deposit") setActiveFundingPanel("deposit");
+      else if (requested === "withdraw" || anchor === "withdraw") setActiveFundingPanel("withdraw");
+    };
+    syncFundingDestination();
+    window.addEventListener("hashchange", syncFundingDestination);
+    window.addEventListener("popstate", syncFundingDestination);
+    return () => {
+      window.removeEventListener("hashchange", syncFundingDestination);
+      window.removeEventListener("popstate", syncFundingDestination);
+    };
+  }, []);
+
   return <div className="assets-workspace bx-wallet">
     {authRequired ? <div className="bx-empty"><Wallet size={28}/><strong>Sign in to access your wallet</strong><p>Your balances and funding activity are private to your account.</p><Link href="/auth" className="primary-action">Sign in securely</Link></div> : <>
       <section className="bx-overview">
