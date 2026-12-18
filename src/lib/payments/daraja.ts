@@ -147,6 +147,17 @@ type StkPushResponse = {
   CustomerMessage?: string;
 };
 
+export class DarajaStkPushError extends Error {
+  constructor(message: string, readonly outcome: "rejected" | "unknown") {
+    super(message);
+    this.name = "DarajaStkPushError";
+  }
+}
+
+export function isDarajaStkPushOutcomeUnknown(error: unknown): boolean {
+  return error instanceof DarajaStkPushError && error.outcome === "unknown";
+}
+
 export async function initiateStkPush(input: {
   phoneNumber: string;
   amountKes: number;
@@ -170,16 +181,33 @@ export async function initiateStkPush(input: {
     AccountReference: input.accountReference,
     TransactionDesc: input.transactionDesc
   };
-  const response = await fetch(config.baseUrl + "/mpesa/stkpush/v1/processrequest", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    cache: "no-store",
-    signal: AbortSignal.timeout(12_000)
-  });
-  const result = await response.json() as StkPushResponse;
+  let response: Response;
+  try {
+    response = await fetch(config.baseUrl + "/mpesa/stkpush/v1/processrequest", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: AbortSignal.timeout(12_000)
+    });
+  } catch {
+    // A timeout or connection reset does not prove Daraja rejected the request.
+    // The provider may have accepted it before the response was lost.
+    throw new DarajaStkPushError("Daraja STK request outcome is unknown.", "unknown");
+  }
+
+  let result: StkPushResponse;
+  try {
+    result = await response.json() as StkPushResponse;
+  } catch {
+    throw new DarajaStkPushError("Daraja response could not be read; request outcome is unknown.", "unknown");
+  }
+
+  if (result.ResponseCode !== undefined && result.ResponseCode !== "0") {
+    throw new DarajaStkPushError("Daraja explicitly rejected the STK Push request.", "rejected");
+  }
   if (!response.ok || result.ResponseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
-    throw new Error("Daraja did not accept the STK Push request. No customer balance has been credited.");
+    throw new DarajaStkPushError("Daraja response was incomplete; request outcome is unknown.", "unknown");
   }
   return {
     merchantRequestId: result.MerchantRequestID,
