@@ -34,6 +34,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
   const [kycLoading, setKycLoading] = useState(false);
 
   async function loadHistory() {
+    setFeeAvailable(false);
     try {
       const response = await fetch("/api/withdrawals", { cache: "no-store" });
       if (!response.ok) return;
@@ -49,6 +50,7 @@ export function WithdrawalPanel({ wallets }: { wallets: Wallet[] }) {
     let active = true;
     async function initialLoad() {
       setKycLoading(true);
+      setFeeAvailable(false);
       try {
         const [historyResponse, kycResponse] = await Promise.all([
           fetch("/api/withdrawals", { cache: "no-store" }),
