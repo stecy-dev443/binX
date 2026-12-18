@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
 import { KycSubmissionForm } from "@/components/kyc-submission-form";
+import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import "./dashboard.css";
 
@@ -152,7 +153,7 @@ export default async function DashboardPage() {
         </div>
       </section>
 
-      <section className="customer-section" id="verification"><span id="security" /><KycSubmissionForm /></section>
+      <section className="customer-section" id="verification"><span id="security" /><KycSubmissionForm workflowEnabled={isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)} /></section>
 
       <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
         </div>
