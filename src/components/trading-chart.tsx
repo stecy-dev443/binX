@@ -19,7 +19,6 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [kind, setKind] = useState<"Candles" | "Line">("Candles");
   const [showEma, setShowEma] = useState(false);
   const [payload, setPayload] = useState<ChartPayload | null>(null);
-  const requestKey = `${symbol}:${interval}:${refreshNonce}`;
   const [requestState, setRequestState] = useState<{ key: string; status: "idle" | "success" | "error"; error: string }>({ key: "", status: "idle", error: "" });
   const [streamError, setStreamError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
@@ -29,6 +28,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [selectedDrawing, setSelectedDrawing] = useState<number | null>(null);
   const [editing, setEditing] = useState<{index:number;point:"start"|"end"}|null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const requestKey = `${symbol}:${interval}:${refreshNonce}`;
   const [drawingTool, setDrawingTool] = useState<"none" | "horizontal" | "trend">("none");
   const [pendingPoint, setPendingPoint] = useState<{x:number;y:number}|null>(null);
   const [drawings, setDrawings] = useState<Array<{x1:number;y1:number;x2:number;y2:number}>>([]);
@@ -106,7 +106,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         socket.onopen = () => {
           reconnectDelay = 2000;
           if (fallbackTimer !== undefined) { window.clearInterval(fallbackTimer); fallbackTimer = undefined; }
-          setError("");
+          setStreamError("");
         };
         socket.onmessage = event => {
           try { applyLiveCandle(JSON.parse(String(event.data))); } catch { /* ignore malformed stream frames */ }
@@ -114,7 +114,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         socket.onerror = () => socket?.close();
         socket.onclose = () => {
           if (!mounted) return;
-          setError("Live feed reconnecting — retaining the last verified price.");
+          setStreamError("Live feed reconnecting — retaining the last verified price.");
           if (fallbackTimer === undefined) {
             fallbackTimer = window.setInterval(async () => {
               try {
