@@ -14,10 +14,10 @@ Last reviewed: 18 December 2026.
 - [x] Daraja OAuth, STK Push, STK Query, callback token validation, callback correlation and verified-deposit posting path implemented.
 - [x] STK unknown-outcome handling prevents unsafe blind retry and false failure.
 - [x] Customer deposit form locks pending intents and supports explicit status checks.
-- [x] Private KYC document submission and staff review foundation implemented; automated identity provider is not connected.
-- [x] Staff invitation/authority foundation and transactional email outbox schema implemented.
+- [x] KYC submission/review source and private storage foundation exist; hosted submission migration/RPCs are missing, so customer KYC submission is NOT operational. Automated identity provider is not connected.
+- [x] Staff invitation/authority foundation implemented. Transactional email outbox is not integrated into the release branch.
 - [x] Public market/reference data clearly distinguished from BinX liquidity and executable prices.
-- [x] Fifteen migrations recorded in the dedicated BinX Supabase project migration history.
+- [x] Fifteen migrations recorded in hosted Supabase history; migration reconciliation found two hosted-only and two release-only migration entries (see Deployment runbook).
 - [x] Hosted Supabase project last checked ACTIVE_HEALTHY.
 - [x] Latest inspected release-branch GitHub Actions PR run #344 passed dependency installation, npm audit at the configured high-severity threshold, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, Next.js production build and cleanup.
 
@@ -34,6 +34,9 @@ Last reviewed: 18 December 2026.
 - [ ] Implement and test Daraja B2C payout initiation/result callbacks before any approved withdrawal can be paid automatically.
 - [ ] Verify withdrawal reservation races, rejection/cancellation release, approval and payout reconciliation.
 - [ ] Complete manual responsive browser QA on current code using an isolated test database.
+- [ ] Reconcile the 15-entry hosted migration history with the 15 release-branch migration files before any further hosted schema changes.
+- [ ] Apply and verify the KYC submission migration only after isolated database testing; until then, keep customer KYC submissions unavailable.
+- [ ] Decide whether transactional email outbox work from its separate feature branch belongs in the release scope; do not treat the hosted outbox table alone as an integrated feature.
 
 ## Product capabilities not yet implemented
 
@@ -63,3 +66,10 @@ Last reviewed: 18 December 2026.
 - Keep P2P unavailable; a preview destination is not a marketplace.
 - Do not treat a READY Vercel deployment or passing CI as proof of provider, financial, legal or production readiness.
 - Do not run authenticated or data-mutating tests on the current Preview while it shares the hosted Supabase project.
+
+
+## Confirmed hosted migration drift
+
+The hosted migration history and current release-branch migration directory each contain 15 entries, but only 13 versions/names match exactly. Two repository migrations (KYC submission and spot trading foundation) are not applied. Two hosted migrations (Daraja failure-timestamp correction and transactional email outbox) are not present in the release branch. Related same-name SQL files exist on separate branches with different migration versions; exact SQL equality has not been established.
+
+The hosted kyc_cases table lacks the four columns added by the KYC submission migration, and generated hosted database types do not expose submit_kyc_case or review_kyc_case. KYC submission is therefore blocked in the hosted environment. The hosted database also contains email_delivery_events and its claim/finish functions, but the release branch has no corresponding email worker. No hosted schema change was made during this audit.
