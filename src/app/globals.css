@@ -1090,3 +1090,23 @@ html{scroll-behavior:auto}
   .binx-drawer-tiles>a,.binx-drawer-tile-disabled{min-height:42px;padding:7px 9px;gap:10px}
   .binx-drawer-tiles>a strong,.binx-drawer-tile-disabled strong{font-size:10px}
 }
+
+/* Isolated paper-trading panel */
+.pill-demo{display:inline-flex;align-items:center;border:1px solid #8a6a27;border-radius:999px;padding:5px 9px;background:#2b2415;color:#f0c86b;font-size:9px;font-weight:800;letter-spacing:.5px}
+.demo-balance-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px 14px;border-bottom:1px solid #27313a}
+.demo-balance-strip>div{display:grid;gap:4px;min-width:0}
+.demo-balance-strip small{color:#8e9aa5;font-size:9px}
+.demo-balance-strip strong{color:#e8edf1;font-size:12px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.demo-order-entry .terminal-order-field input:not([readonly]){min-width:0}
+.demo-order-entry .terminal-order-field input{color:#e8edf1}
+.demo-notice{border-color:#655126;background:linear-gradient(145deg,#211e16,#171d22)}
+.demo-notice>svg{color:#e9c35d}
+.demo-refresh{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:8px;border:1px solid #4a5660;border-radius:6px;padding:7px 9px;background:#202932;color:#cbd4dc;font-size:10px;cursor:pointer}
+.demo-refresh:disabled{opacity:.5;cursor:wait}
+.demo-hint,.demo-feedback{margin:8px 0 0;color:#9ca8b2;font-size:10px;line-height:1.5}
+.demo-feedback{color:#e6c66f}
+.demo-history{display:grid;gap:8px;margin-top:14px;padding:12px 14px;border:1px solid #29333d;border-radius:9px;background:#111820}
+.demo-history>strong{font-size:11px;color:#dbe2e8}
+.demo-history-row{display:grid;grid-template-columns:1fr .8fr .9fr 1.5fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #26313a;font-size:10px;font-variant-numeric:tabular-nums}
+.demo-history-row time{text-align:right;color:#8996a1;font-size:9px}
+@media(max-width:520px){.demo-balance-strip{padding:9px 10px;gap:5px}.demo-balance-strip strong{font-size:10px}.demo-history-row{grid-template-columns:1fr .7fr .8fr;gap:5px}.demo-history-row time{grid-column:1/-1;text-align:left}}
