@@ -8,7 +8,8 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades}:{symbol:string;ma
  const [side,setSide]=useState<"buy"|"sell">("buy"),[quantity,setQuantity]=useState("0.001"),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const supported=symbol==="BTCUSDT"||symbol==="ETHUSDT";
  const refresh=useCallback(async()=>{try{const r=await fetch("/api/demo-trading",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo account unavailable.");setSnapshot(j);}catch(e){setMessage(e instanceof Error?e.message:"Demo account unavailable.");}},[]);
- useEffect(()=>{void refresh();},[refresh]);\n useEffect(()=>{onTrades?.(snapshot?.trades??[]);},[snapshot?.trades,onTrades]);
+ useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{onTrades?.(snapshot?.trades??[]);},[snapshot?.trades,onTrades]);
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const qty=Number(quantity);if(!supported||!Number.isFinite(qty)||qty<=0)return;setBusy(true);setMessage("");try{const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({symbol,side,quantity:qty})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo order failed.");setMessage("Simulated demo fill recorded at the latest public reference quote.");await refresh();}catch(e){setMessage(e instanceof Error?e.message:"Demo order failed.");}finally{setBusy(false);}}
  const b=snapshot?.balances;
  return <section className="terminal-order-entry demo-order-entry">
