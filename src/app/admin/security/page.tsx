@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AdminMfaSetup } from "@/components/admin-mfa-setup";
+import { LiveTradingStatus } from "@/components/live-trading-status";
 
 export default async function AdminSecurityPage() {
   let session;
@@ -25,5 +26,6 @@ export default async function AdminSecurityPage() {
     <h1 style={{fontSize:42,letterSpacing:-2}}>Protect administrator access.</h1>
     <p className="hero-copy">Set up a time-based one-time password authenticator. Do not share the setup key or verification codes.</p>
     <AdminMfaSetup />
+    {profile.role === "super_admin" ? <section style={{marginTop:32}}><div className="eyebrow">Trading operations · Super Admin</div><h2 style={{fontSize:24,margin:"10px 0 14px"}}>Live execution readiness</h2><LiveTradingStatus /></section> : null}
   </main>;
 }
