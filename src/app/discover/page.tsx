@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useMemo,useState,useSyncExternalStore} from "react";
 import Link from "next/link";
 import {ExchangeNav,ExchangeFooter} from "@/components/exchange-nav";
 import {ArrowUpRight,BookOpen,Gift,GraduationCap,Sparkles,Wallet,Users,CheckCircle2} from "lucide-react";
@@ -14,13 +14,36 @@ const words=[
 ];
 const lessons=[{title:"Reading a market pair",duration:"3 min",body:"A pair such as BTC/USDT shows how much USDT is needed for one BTC. The first asset is the base asset; the second is the quote asset.",task:"Identify BTC and USDT in BTC/USDT."},{title:"Understanding the order book",duration:"4 min",body:"Bids are buy orders. Asks are sell orders. The best bid and best ask form the spread. Visible depth is not a guarantee that liquidity will remain.",task:"Remember: bids buy, asks sell."},{title:"Managing trading risk",duration:"5 min",body:"Decide your maximum acceptable loss before entering a trade. Position size, stop placement and leverage all affect risk. Never assume a stop guarantees the exact exit price.",task:"Write down your risk limit before trading."}];
 function dailyIndex(){const now=new Date();const start=new Date(now.getFullYear(),0,0);return Math.floor((now.getTime()-start.getTime())/86400000)%words.length;}
+const PROGRESS_EVENT="binx:progress-change";
+const SERVER_PROGRESS={learned:false,completed:[] as number[]};
+let progressCacheKey:string|null=null;
+let progressCache=SERVER_PROGRESS;
+function getProgressSnapshot(){
+ if(typeof window==="undefined")return SERVER_PROGRESS;
+ const day=new Date().toISOString().slice(0,10);
+ let learnedRaw:string|null,lessonsRaw:string;
+ try{learnedRaw=window.localStorage.getItem("binx:word:"+day);lessonsRaw=window.localStorage.getItem("binx:learned-lessons")||"[]";}catch{return SERVER_PROGRESS;}
+ const key=day+"|"+(learnedRaw??"")+"|"+lessonsRaw;
+ if(key===progressCacheKey)return progressCache;
+ let completed:number[]=[];
+ try{const saved=JSON.parse(lessonsRaw);if(Array.isArray(saved))completed=saved.filter((x):x is number=>Number.isInteger(x)&&x>=0&&x<lessons.length);}catch{}
+ progressCacheKey=key;
+ progressCache={learned:learnedRaw==="1",completed};
+ return progressCache;
+}
+function subscribeProgress(callback:()=>void){
+ window.addEventListener("storage",callback);
+ window.addEventListener(PROGRESS_EVENT,callback);
+ return()=>{window.removeEventListener("storage",callback);window.removeEventListener(PROGRESS_EVENT,callback);};
+}
 export default function DiscoverPage(){
- const [answer,setAnswer]=useState<number|null>(null),[learned,setLearned]=useState(false),[completed,setCompleted]=useState<number[]>([]),[lessonOpen,setLessonOpen]=useState<number|null>(null),[packetAmount,setPacketAmount]=useState(""),[packetNote,setPacketNote]=useState("A little something for you"),[packetPreview,setPacketPreview]=useState(false);
+ const [answer,setAnswer]=useState<number|null>(null),[lessonOpen,setLessonOpen]=useState<number|null>(null),[packetAmount,setPacketAmount]=useState(""),[packetNote,setPacketNote]=useState("A little something for you"),[packetPreview,setPacketPreview]=useState(false);
+ const progress=useSyncExternalStore(subscribeProgress,getProgressSnapshot,()=>SERVER_PROGRESS);
+ const learned=progress.learned,completed=progress.completed;
  const word=useMemo(()=>words[dailyIndex()],[ ]);
- useEffect(()=>{try{setLearned(localStorage.getItem("binx:word:"+new Date().toISOString().slice(0,10))==="1");const saved=JSON.parse(localStorage.getItem("binx:learned-lessons")||"[]");if(Array.isArray(saved))setCompleted(saved.filter((x:number)=>Number.isInteger(x)&&x>=0&&x<lessons.length));}catch{}},[]);
- const markLearned=()=>{setLearned(true);try{localStorage.setItem("binx:word:"+new Date().toISOString().slice(0,10),"1");}catch{}};
- const completeLesson=(i:number)=>setCompleted(current=>{const next=current.includes(i)?current:[...current,i];try{localStorage.setItem("binx:learned-lessons",JSON.stringify(next));}catch{}return next;});
- return <main className="exchange-page"><ExchangeNav/><div className="exchange-container"><div className="page-breadcrumb">BinX <span>/</span> Discover</div><section className="page-intro"><div><div className="ex-eyebrow">THE BINX ECOSYSTEM</div><h1>Discover</h1><p>Learn something useful. Explore what's next.</p></div></section>
+ const markLearned=()=>{try{localStorage.setItem("binx:word:"+new Date().toISOString().slice(0,10),"1");window.dispatchEvent(new Event(PROGRESS_EVENT));}catch{}};
+ const completeLesson=(i:number)=>{try{const current=getProgressSnapshot().completed;const next=current.includes(i)?current:[...current,i];localStorage.setItem("binx:learned-lessons",JSON.stringify(next));window.dispatchEvent(new Event(PROGRESS_EVENT));}catch{}};
+ return <main className="exchange-page"><ExchangeNav/><div className="exchange-container"><div className="page-breadcrumb">BinX <span>/</span> Discover</div><section className="page-intro"><div><div className="ex-eyebrow">THE BINX ECOSYSTEM</div><h1>Discover</h1><p>Learn something useful. Explore what&apos;s next.</p></div></section>
  <section className="discover-promo-panel" id="promotions"><div><span className="ex-eyebrow">BINX PROMOTIONS</span><h2>Rewards & campaigns</h2><p>Official promotions will appear here when active.</p></div><div className="discover-promo-status"><Gift size={20}/><strong>Stay tuned</strong><small>Only verified offers will be listed.</small></div></section>
  <section className="discover-service-grid" style={{marginTop:24}}>
   <article className="discover-service-card" id="word-of-day"><div className="discover-service-top"><span className="discover-service-icon"><BookOpen size={19}/></span><span className="discover-available">DAILY</span></div><span className="ex-eyebrow">WORD OF THE DAY</span><h2 style={{fontSize:27,margin:"8px 0"}}>{word.term}</h2><p>{word.meaning}</p><p><strong>In a sentence:</strong> {word.example}</p><div style={{borderTop:"1px solid var(--line)",paddingTop:14,marginTop:12}}><strong style={{fontSize:13}}>{word.question}</strong>{word.options.map((option,i)=><button key={option} type="button" onClick={()=>setAnswer(i)} className="outline-action" style={{width:"100%",justifyContent:"flex-start",marginTop:8,borderColor:answer===i?"var(--green)":"var(--line)"}}>{option}</button>)}{answer!==null&&<p role="status" style={{fontSize:12,color:answer===word.answer?"var(--green)":"var(--red)"}}>{answer===word.answer?"Correct — nicely done.":"Not quite. Try again; the definition above has the clue."}</p>}<button type="button" className="btn btn-primary" style={{marginTop:8}} disabled={answer!==word.answer||learned} onClick={markLearned}>{learned?"Learned today":"Mark as learned"} <CheckCircle2 size={15}/></button></div></article>
@@ -28,7 +51,7 @@ export default function DiscoverPage(){
   <article className="discover-service-card" id="p2p"><div className="discover-service-top"><span className="discover-service-icon"><Users size={19}/></span><span className="exchange-coming">PREVIEW</span></div><h3>P2P marketplace</h3><p>Peer-to-peer offers, escrow and dispute handling are being prepared. Orders are not enabled yet.</p></article>
   <article className="discover-service-card" id="binx-alpha"><div className="discover-service-top"><span className="discover-service-icon"><Sparkles size={19}/></span><span className="exchange-coming">PREVIEW</span></div><h3>BinX Alpha</h3><p>A curated discovery space for emerging projects. Listings will be reviewed before publication.</p></article>
   <article className="discover-service-card" id="red-packet"><div className="discover-service-top"><span className="discover-service-icon"><Gift size={19}/></span><span className="exchange-coming">GIFT PREVIEW</span></div><h3>Pay Red Packet</h3><p>Create a gift preview for a friend. Sending and claiming will be enabled after secure wallet transfers are ready.</p><label style={{display:"block",fontSize:12,color:"var(--muted)",marginTop:12}}>Gift amount (KES)<input value={packetAmount} onChange={e=>{setPacketAmount(e.target.value.replace(/[^0-9.]/g,""));setPacketPreview(false);}} placeholder="e.g. 500" style={fieldStyle}/></label><label style={{display:"block",fontSize:12,color:"var(--muted)",marginTop:10}}>Message<input value={packetNote} onChange={e=>{setPacketNote(e.target.value.slice(0,80));setPacketPreview(false);}} style={fieldStyle}/></label><button type="button" className="outline-action" style={{marginTop:12}} disabled={!Number.isFinite(Number(packetAmount))||Number(packetAmount)<=0} onClick={()=>setPacketPreview(true)}>Preview red packet <Gift size={14}/></button>{packetPreview&&<div style={{padding:14,borderRadius:12,marginTop:12,background:"rgba(230,170,70,.12)",border:"1px solid var(--line)"}}><strong>🎁 BinX Red Packet</strong><p>{packetNote}</p><strong>KES {Number(packetAmount).toLocaleString("en-KE")}</strong><small style={{display:"block",marginTop:6,color:"var(--muted)"}}>Preview only — no funds reserved or sent.</small></div>}</article>
-  <article className="discover-service-card" id="convert"><div className="discover-service-top"><span className="discover-service-icon"><Wallet size={19}/></span><span className="discover-available">AVAILABLE</span></div><h3>Convert</h3><p>Compare indicative currency values before moving funds.</p><Link href="/assets#convert" className="exchange-more-open">Open converter <ArrowUpRight size={13}/></Link></article>
+  <article className="discover-service-card" id="convert"><div className="discover-service-top"><span className="discover-service-icon"><Wallet size={19}/></span><span className="discover-available">AVAILABLE</span></div><h3>Convert</h3><p>Compare indicative currency values before moving funds.</p><Link href="/assets#exchange" className="exchange-more-open">Open converter <ArrowUpRight size={13}/></Link></article>
  </section><section className="discover-support-panel" id="support"><div><span className="ex-eyebrow">CUSTOMER CARE</span><h2>Need a hand?</h2><p>For account, wallet or payment questions, contact the BinX support team. Never share your password or one-time verification codes.</p></div><a className="primary-action" href="mailto:customersupportbinx@gmail.com">Email BinX support <ArrowUpRight size={14}/></a></section><section className="discover-bottom-actions"><div><strong>Keep exploring BinX</strong><small>Markets, trading workspace and your assets.</small></div><div><Link href="/markets" className="outline-action">Markets <ArrowUpRight size={14}/></Link><Link href="/assets" className="primary-action">Open assets <ArrowUpRight size={14}/></Link></div></section>
  </div><ExchangeFooter/></main>;
 }

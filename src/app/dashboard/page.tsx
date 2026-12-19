@@ -4,8 +4,10 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
-import { SignOutButton } from "@/components/sign-out-button";
+import { AccountIdentityPanel } from "@/components/account-identity-panel";
 import { KycSubmissionForm } from "@/components/kyc-submission-form";
+import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
+import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 import "./dashboard.css";
 
 type WalletBalance = {
@@ -29,6 +31,17 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
 
+  let staffRole: string | null = null;
+  try {
+    const roleService = createSupabaseAdminClient();
+    const { data: staffProfile } = await roleService.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+    if (staffProfile?.staff_status === "active") staffRole = staffProfile.role;
+  } catch {
+    // Customer dashboard remains available if the staff-role lookup is temporarily unavailable.
+  }
+  if (staffRole === "support") redirect("/support");
+  if (staffRole === "admin" || staffRole === "finance_admin") redirect("/admin");
+
   let wallets: WalletBalance[] = [];
   let walletUnavailable = false;
   try {
@@ -40,25 +53,42 @@ export default async function DashboardPage() {
     walletUnavailable = true;
   }
 
-  const metadataName = typeof user.user_metadata?.full_name === "string" ? user.user_metadata.full_name.trim() : "";
+  const metadataName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name.trim() : "";
   const firstName = metadataName ? metadataName.split(/\s+/)[0] : "there";
 
   return (
-    <main className="customer-dashboard">
-      <header className="customer-topbar">
-        <Link className="customer-brand" href="/"><span className="customer-brand-mark">B</span>binX</Link>
-        <nav className="customer-top-actions" aria-label="Account navigation">
-          <Link href="/markets">Explore markets</Link>
-          <Link href="/discover#support">Help & support</Link>
-          <SignOutButton />
-        </nav>
+    <main className="exchange-page customer-account-page">
+      <ExchangeNav />
+      <div className="customer-account-layout">
+        <aside className="customer-account-sidebar" aria-label="Account navigation">
+          <div className="customer-sidebar-title">ACCOUNT CENTRE</div>
+          <Link className="customer-sidebar-link active" href="/dashboard"><span>⌂</span> Dashboard</Link>
+          <div className="customer-sidebar-group">ASSETS</div>
+          <Link className="customer-sidebar-link" href="/assets"><span>◈</span> Overview</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=deposit"><span>↓</span> Deposit</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=withdraw"><span>↑</span> Withdraw</Link>
+          <Link className="customer-sidebar-link" href="/assets#exchange"><span>⇄</span> Convert</Link>
+          <div className="customer-sidebar-group">MARKETS & ORDERS</div>
+          <Link className="customer-sidebar-link" href="/markets"><span>⌁</span> Markets</Link>
+          <Link className="customer-sidebar-link" href="/trade"><span>▥</span> Spot trading</Link>
+          <Link className="customer-sidebar-link" href="/trade#orders"><span>◷</span> Order history</Link>
+          <div className="customer-sidebar-group">ACCOUNT & SUPPORT</div>
+          <Link className="customer-sidebar-link" href="/dashboard#verification"><span>✓</span> Verification</Link>
+          <Link className="customer-sidebar-link" href="/dashboard#security"><span>⚙</span> Account security</Link>
+          <Link className="customer-sidebar-link" href="/discover#support"><span>?</span> Help & support</Link>
+          <div className="customer-sidebar-foot">BinX account workspace</div>
+        </aside>
+        <div className="customer-dashboard">
+      <header className="customer-account-heading">
+        <div><span className="customer-eyebrow">ACCOUNT OVERVIEW</span><h1>Dashboard</h1><p>Manage your account, wallets and exchange activity.</p></div>
+        <div className="customer-profile-chip"><span className="customer-profile-avatar">{(metadataName || user.email || "B").slice(0,1).toUpperCase()}</span><div><strong>{metadataName || "BinX customer"}</strong><small>{user.email}</small></div></div>
       </header>
 
       <section className="customer-welcome">
         <div className="customer-hero-card">
           <span className="customer-eyebrow">YOUR BINX ACCOUNT</span>
           <h1>Welcome{firstName === "there" ? " to BinX" : `, ${firstName}`}.</h1>
-          <p>Your account is ready. Explore markets, set up your wallet and complete identity verification when you're ready.</p>
+          <p>Your account is ready. Explore markets, set up your wallet and complete identity verification when you&apos;re ready.</p>
           <div className="customer-hero-actions">
             <Link className="customer-primary-link" href="/markets">Explore markets</Link>
             <Link className="customer-secondary-link" href="/assets">View my assets</Link>
@@ -70,10 +100,14 @@ export default async function DashboardPage() {
             <span className="customer-status-pill">Account created</span>
           </div>
           <div>
-            <h2>You're off to a good start</h2>
-            <p>Identity verification is available below. You can complete it later, but withdrawals and other restricted account actions require approval. Your documents stay inside BinX's secure review process.</p>
+            <h2>You&apos;re off to a good start</h2>
+            <p>Identity verification is available below. You can complete it later, but withdrawals and other restricted account actions require approval. Your documents stay inside BinX&apos;s secure review process.</p>
           </div>
         </aside>
+      </section>
+
+      <section className="customer-section">
+        <AccountIdentityPanel />
       </section>
 
       <section className="customer-section">
@@ -119,14 +153,17 @@ export default async function DashboardPage() {
         <div className="customer-info-grid">
           <article className="customer-info-panel"><h3>Add funds</h3><p>Check Assets for the deposit methods currently available to your account. Review the amount and payment details before approving any prompt.</p><Link className="customer-status-pill" href="/assets#deposit">View deposit options</Link></article>
           <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Check Assets for withdrawal eligibility, fees and the current review process.</p><Link className="customer-status-pill" href="/assets#withdraw">View withdrawal options</Link></article>
-          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#convert">Open converter</Link></article>
+          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#exchange">Open converter</Link></article>
           
         </div>
       </section>
 
-      <section className="customer-section" id="verification"><KycSubmissionForm /></section>
+      <section className="customer-section" id="verification"><span id="security" /><KycSubmissionForm workflowEnabled={isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)} /></section>
 
       <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
+        </div>
+      </div>
+      <ExchangeFooter />
     </main>
   );
 }

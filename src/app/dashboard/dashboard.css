@@ -48,3 +48,37 @@
 .customer-wallet-form .btn{min-height:40px!important}
 @media(max-width:760px){.customer-dashboard{width:calc(100% - 30px);padding-top:17px}.customer-welcome{grid-template-columns:1fr;margin-top:20px}.customer-hero-card{padding:25px;min-height:0}.customer-status-card{min-height:175px}.customer-grid{grid-template-columns:1fr 1fr}.customer-info-grid{grid-template-columns:1fr}.customer-topbar{padding-bottom:17px}.customer-top-actions{gap:12px}}
 @media(max-width:460px){.customer-grid{grid-template-columns:1fr}.customer-hero-card h1{font-size:32px}.customer-section-heading{align-items:flex-start;flex-direction:column}.customer-wallet-panel{align-items:flex-start}.customer-top-actions{font-size:11px}.customer-top-actions a:first-child{display:none}}
+
+
+/* Binance-inspired account centre: persistent account navigation and compact workspace */
+.customer-account-layout{width:min(1500px,calc(100% - 48px));margin:0 auto;display:grid;grid-template-columns:218px minmax(0,1fr);gap:28px;align-items:start}
+.customer-account-sidebar{position:sticky;top:16px;min-height:calc(100vh - 110px);padding:18px 12px 14px;border-right:1px solid #252a31;background:#0d1115}
+.customer-sidebar-title,.customer-sidebar-group{padding:10px 11px;color:#77818c;font-size:9px;font-weight:850;letter-spacing:1.1px}
+.customer-sidebar-group{margin-top:16px}
+.customer-sidebar-link{display:flex;align-items:center;gap:11px;min-height:39px;padding:0 11px;border-radius:6px;color:#aeb6bf!important;font-size:11px;font-weight:600}
+.customer-sidebar-link span{width:17px;text-align:center;color:#828d98;font-size:15px}
+.customer-sidebar-link:hover,.customer-sidebar-link.active{background:#1b2026;color:#f0b90b!important}
+.customer-sidebar-link.active span{color:#f0b90b}
+.customer-sidebar-foot{margin:26px 10px 0;padding-top:14px;border-top:1px solid #252a31;color:#66717c;font-size:9px}
+.customer-dashboard{width:100%;max-width:none;margin:0;padding:26px 0 60px}
+.customer-account-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:0 0 23px;border-bottom:1px solid #252a31}
+.customer-account-heading h1{font-size:27px;letter-spacing:-.8px;margin:7px 0 4px}
+.customer-account-heading p{margin:0;color:#8e98a3;font-size:11px}
+.customer-profile-chip{display:flex;align-items:center;gap:10px;max-width:270px;padding:8px 12px;border:1px solid #2b333b;border-radius:8px;background:#12171c}
+.customer-profile-avatar{width:32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#f0b90b;color:#16181c;font-weight:900}
+.customer-profile-chip>div{display:grid;gap:3px;min-width:0}
+.customer-profile-chip strong{font-size:10px;color:#eaecef}
+.customer-profile-chip small{font-size:9px;color:#87919b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.customer-inline-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px;color:#f0b90b!important;font-size:10px;font-weight:800}
+.customer-account-page .customer-welcome{margin-top:23px}
+.customer-account-page .customer-hero-card{border-radius:10px;min-height:205px}
+.customer-account-page .customer-status-card{border-radius:10px}
+.customer-account-page .customer-action-card,.customer-account-page .customer-wallet-card,.customer-account-page .customer-info-panel{border-radius:8px}
+.customer-account-page .customer-action-card{min-height:142px}
+.customer-account-page .customer-action-card:hover{transform:none;background:#1a2026}
+.customer-account-page .customer-section{margin-top:25px}
+.customer-account-page .customer-section-heading{margin-bottom:13px}
+.customer-account-page .customer-section-heading h2{font-size:17px}
+@media(max-width:900px){.customer-account-layout{grid-template-columns:185px minmax(0,1fr);gap:18px;width:calc(100% - 32px)}.customer-account-sidebar{padding-left:5px;padding-right:5px}.customer-dashboard{padding-top:22px}.customer-account-page .customer-welcome{grid-template-columns:1fr}.customer-account-page .customer-status-card{min-height:145px}}
+@media(max-width:650px){.customer-account-layout{display:block;width:calc(100% - 28px)}.customer-account-sidebar{position:static;min-height:0;display:flex;gap:5px;overflow-x:auto;padding:10px 0;border-right:0;border-bottom:1px solid #252a31;background:transparent}.customer-sidebar-title,.customer-sidebar-group,.customer-sidebar-foot{display:none}.customer-sidebar-link{flex:none;min-height:36px;padding:0 10px;white-space:nowrap;font-size:10px}.customer-sidebar-link span{display:none}.customer-dashboard{padding-top:19px}.customer-account-heading{align-items:flex-start;flex-direction:column}.customer-profile-chip{max-width:100%;width:100%}.customer-account-page .customer-welcome{margin-top:18px}.customer-account-page .customer-hero-card{padding:22px}.customer-account-page .customer-grid{grid-template-columns:1fr 1fr}.customer-account-page .customer-info-grid{grid-template-columns:1fr}}
+@media(max-width:420px){.customer-account-page .customer-grid{grid-template-columns:1fr}.customer-account-heading h1{font-size:24px}}

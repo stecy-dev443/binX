@@ -1,15 +1,27 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
 
+function subscribeLocation(callback: () => void) {
+  window.addEventListener("popstate", callback);
+  return () => window.removeEventListener("popstate", callback);
+}
+function getLocationSearch() { return window.location.search; }
+function getServerLocationSearch() { return ""; }
+
 export default function AuthPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<"signin" | "signup">("signup");
+  const locationSearch = useSyncExternalStore(subscribeLocation, getLocationSearch, getServerLocationSearch);
+  const urlMode = new URLSearchParams(locationSearch).get("mode") === "signin" ? "signin" : "signup";
+  const [modeOverride, setModeOverride] = useState<"signin" | "signup" | null>(null);
+  const mode = modeOverride ?? urlMode;
+  const setMode = (next: "signin" | "signup") => setModeOverride(next);
+  const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -17,7 +29,6 @@ export default function AuthPage() {
   const [message, setMessage] = useState("");
 
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get("mode") === "signin") setMode("signin");
     let active = true;
     try {
       const supabase = createSupabaseBrowserClient();
@@ -55,7 +66,7 @@ export default function AuthPage() {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin + "/auth/callback" }
+          options: { emailRedirectTo: window.location.origin + "/auth/callback", data: { display_name: displayName.trim() } }
         });
         if (error) throw error;
         if (data.session) { router.replace("/dashboard"); router.refresh(); } else { setMessage("Check your email to verify your account. Once verified, you can sign in and stay signed in across BinX."); }
@@ -86,6 +97,7 @@ export default function AuthPage() {
           </div>
 
           <form onSubmit={submit} className="auth-form">
+            {registering && <><label htmlFor="binx-display-name">Your display name</label><input id="binx-display-name" required minLength={2} maxLength={40} autoComplete="nickname" placeholder="How should BinX show your name?" value={displayName} onChange={event => setDisplayName(event.target.value)} /><small className="auth-name-note">Choose the name customers and support will see. Your email remains private.</small></>}
             <label htmlFor="binx-email">Email address</label>
             <input id="binx-email" required type="email" autoComplete="email" placeholder="Enter email address" value={email} onChange={event => setEmail(event.target.value)} />
 
@@ -120,6 +132,7 @@ export default function AuthPage() {
         .auth-tabs button.active{background:#f0b90b;color:#17191d}
         .auth-form{display:grid;gap:10px}
         .auth-form label{font-size:11px;color:#c4c9d0;font-weight:650;margin-top:3px}
+        .auth-name-note{font-size:10px;line-height:1.5;color:#8f9aa5;margin:-5px 0 4px}
         .auth-form>input,.auth-password-wrap{height:46px;width:100%;box-sizing:border-box;padding:0 13px;background:#0b0e11;border:1px solid #303741;border-radius:6px;color:#eaecef;font-size:12px;outline:0}
         .auth-form>input:focus,.auth-password-wrap:focus-within{border-color:#f0b90b;box-shadow:0 0 0 2px #f0b90b16}
         .auth-form input::placeholder{color:#65707b}
