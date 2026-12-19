@@ -74,3 +74,13 @@ These are CI results against a disposable local Supabase stack, not the hosted c
 - Live Daraja enablement, custody/liquidity, real-money trading and regulatory/compliance sign-off.
 - Automated KYC vendor selection, privacy/retention/legal review.
 - Any action involving real customer funds or messages.
+
+
+## 2026-12-19 — Independent demo position rows
+
+- Replaced the one-row-per-symbol aggregation in the customer trading terminal with a deterministic fill replay that preserves each buy fill as its own position, keyed by its trade ID.
+- Sell fills reduce the oldest open position for the same symbol (FIFO); remaining entries keep their own entry price and unrealised P&L. Invalid fills and fully closed positions are excluded.
+- Added focused regression tests for separate entries, FIFO partial closes, symbol isolation and invalid/closed fills; added the suite to `npm test`.
+- This changes only the clearly labelled paper-trading position display. It does not enable real spot execution, alter balances, create liquidity, or change production controls.
+- Commit sequence: `2fcb3da` position derivation; `0bb60c1` terminal integration; `9d9755d` tests; `18c7945` test script.
+- CI result: pending at time of this update. No local runtime test or deployment is claimed.
