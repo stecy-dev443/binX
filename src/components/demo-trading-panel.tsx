@@ -13,7 +13,7 @@ export function DemoTradingPanel({symbol,marketPrice}:{symbol:string;marketPrice
  const b=snapshot?.balances;
  return <section className="terminal-order-entry demo-order-entry">
   <div className="terminal-order-head"><strong>Paper trading</strong><span className="pill-demo">DEMO · Test funds only</span></div>
-  <div className="demo-balance-strip"><div><small>Demo USDT</small><strong>{b?fmt(b.usdt,2):"10,000.00"}</strong></div><div><small>Demo BTC</small><strong>{b?fmt(b.btc,6):"0.100000"}</strong></div><div><small>Demo ETH</small><strong>{b?fmt(b.eth,6):"1.000000"}</strong></div></div>
+  <div className="demo-balance-strip"><div><small>Demo USDT</small><strong>{b?fmt(b.usdt,2):"—"}</strong></div><div><small>Demo BTC</small><strong>{b?fmt(b.btc,6):"—"}</strong></div><div><small>Demo ETH</small><strong>{b?fmt(b.eth,6):"—"}</strong></div></div>
   <div className="terminal-order-grid">
    <form className="terminal-order-form" onSubmit={submit}>
     <div className="terminal-side-switch"><button type="button" className={side==="buy"?"active buy":""} onClick={()=>setSide("buy")}>Buy</button><button type="button" className={side==="sell"?"active sell":""} onClick={()=>setSide("sell")}>Sell</button></div>
