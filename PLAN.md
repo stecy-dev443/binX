@@ -619,3 +619,13 @@ Ensure prominent customer and owner navigation links resolve to real destination
 - The documentation-only PLAN commits after the tested code commit do not change application behavior.
 - **Task status: DONE for source navigation fixes and full CI verification.** Browser/device visual QA is still outstanding; no safe Preview deployment was made.
 - Vercel continues to report a 24-hour build-rate limit. Do not retry deployment until that limit expires and the Preview's Supabase environment is isolated from production.
+
+
+## 2026-12-19 — Independent demo position rows
+
+- Replaced the one-row-per-symbol aggregation in the customer trading terminal with a deterministic fill replay that preserves each buy fill as its own position, keyed by its trade ID.
+- Sell fills reduce the oldest open position for the same symbol (FIFO); remaining entries keep their own entry price and unrealised P&L. Invalid fills and fully closed positions are excluded.
+- Added focused regression tests for separate entries, FIFO partial closes, symbol isolation and invalid/closed fills; added the suite to `npm test`.
+- This changes only the clearly labelled paper-trading position display. It does not enable real spot execution, alter balances, create liquidity, or change production controls.
+- Commit sequence: `2fcb3da` position derivation; `0bb60c1` terminal integration; `9d9755d` tests; `18c7945` test script.
+- CI result: pending at time of this update. No local runtime test or deployment is claimed.
