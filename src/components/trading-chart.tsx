@@ -202,6 +202,5 @@ export function TradingChart({ symbol }: { symbol: string }) {
         <text x="12" y="350" className="chart-axis">{new Date(candles[0].time).toLocaleString()}</text><text x="930" y="350" textAnchor="end" className="chart-axis">{new Date(candles[candles.length-1].time).toLocaleString()}</text></g>
       </svg> : <div className="bx-chart-state">{loading ? <><RefreshCw size={18} className="chart-spin"/><strong>Loading verified market candles…</strong></> : <><AlertCircle size={20}/><strong>{error || "Chart data unavailable"}</strong><span>No sample or fabricated candles are displayed.</span><button type="button" className="outline-action" onClick={() => setRefreshNonce(v => v + 1)}>Try again</button></>}</div>}
     </div>
-    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Connecting" : error ? "Last verified data" : "Auto-refresh active"}</span><span>{visiblePayload ? "Updated " + new Date(visiblePayload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>{drawingTool === "horizontal" ? "Tap chart to place a price level" : drawingTool === "trend" ? "Tap two points to draw a trend line" : "Drag to pan · select a drawing to edit · drawings are temporary"}</span></div>
   </section>;
 }
