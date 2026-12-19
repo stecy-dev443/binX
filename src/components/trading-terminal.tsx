@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Activity, Clock3, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { DemoTradingPanel } from "@/components/demo-trading-panel";
-import { LiveTradingStatus } from "@/components/live-trading-status";
 import { TradingChart } from "@/components/trading-chart";
 
 type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
 type MarketResponse = { markets: Market[]; fetchedAt: string };
 type DepthLevel = { price: string; quantity: string; total: number };
 type RecentTrade = { id: string; price: string; quantity: string; time: number; buyerMaker: boolean };
+type DemoFill = { id:string; symbol:string; side:"buy"|"sell"; quantity:string|number; reference_price:string|number; created_at:string };
 
 const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","GRAMUSDT","SUIUSDT","NEARUSDT"];
 const activityTabs = ["Open orders", "Order history", "Trade history", "Funds"];
@@ -31,6 +31,7 @@ export function TradingTerminal() {
   const [bids, setBids] = useState<DepthLevel[]>([]);
   const [asks, setAsks] = useState<DepthLevel[]>([]);
   const [trades, setTrades] = useState<RecentTrade[]>([]);
+  const [demoFills, setDemoFills] = useState<DemoFill[]>([]);
   const [socketState, setSocketState] = useState<"connecting" | "live" | "offline">("connecting");
 
   useEffect(() => {
@@ -154,6 +155,7 @@ export function TradingTerminal() {
     const query = marketSearch.trim().toLowerCase();
     return !query || item.symbol.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
   }), [data?.markets, marketSearch]);
+  const handleDemoTrades = useCallback((fills: DemoFill[]) => setDemoFills(fills), []);
   const bestBid = bids[0]?.price;
   const bestAsk = asks[0]?.price;
   const spread = bestBid && bestAsk ? Number(bestAsk) - Number(bestBid) : null;
@@ -189,7 +191,7 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null}/><LiveTradingStatus/></div>
+        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} onTrades={handleDemoTrades}/></div>
       </section>
 
       <aside className="terminal-right">
@@ -222,8 +224,20 @@ export function TradingTerminal() {
       <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{activityTabs.map(value =>
         <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>
       )}</div><span className="terminal-orders-filter">Spot</span></div>
-      <div className="orders-empty"><Clock3 size={19}/><strong>{tab === "Funds" ? "Wallet balances are available in Assets" : "No " + tab.toLowerCase() + " to display"}</strong><span>{tab === "Funds" ? "Open Assets to review your account balances." : "Your BinX account activity will appear here when the corresponding service is enabled."}</span></div>
+      {tab === "Open orders" ? (() => {
+        const grouped = new Map<string,{quantity:number;cost:number}>();
+        [...demoFills].reverse().forEach(fill => {
+          const current = grouped.get(fill.symbol) ?? {quantity:0,cost:0};
+          const qty=Number(fill.quantity), px=Number(fill.reference_price);
+          if (!Number.isFinite(qty)||!Number.isFinite(px)||qty<=0||px<=0) return;
+          if (fill.side==="buy") { current.cost += qty*px; current.quantity += qty; }
+          else if (current.quantity>0) { const sold=Math.min(qty,current.quantity); const avg=current.cost/current.quantity; current.quantity-=sold; current.cost=Math.max(0,current.cost-sold*avg); }
+          grouped.set(fill.symbol,current);
+        });
+        const positions=[...grouped.entries()].filter(([,v])=>v.quantity>0.000000001);
+        return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Pair</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(([pair,v])=>{const current=Number(data?.markets.find(x=>x.symbol===pair)?.price);const entry=v.cost/v.quantity;const pnl=Number.isFinite(current)?(current-entry)*v.quantity:null;const pct=Number.isFinite(current)&&entry>0?(current-entry)/entry*100:null;return <div className="demo-position-row" key={pair}><strong>{pair.replace("USDT","")}/USDT</strong><span>{price(v.quantity,8)}</span><span>${price(entry,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Your demo positions will appear here after a buy.</span></div>;
+      })() : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Your completed demo fills will appear here.</span></div>}
     </div>
-    <p className="terminal-disclaimer"><Activity size={13}/> Market prices, depth and recent trades are public reference data. They do not represent BinX customer orders, liquidity or executed trades.</p>
+    
   </div>;
 }
