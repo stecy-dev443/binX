@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Activity, Clock3, Search } from "lucide-react";
 import { DemoTradingPanel } from "@/components/demo-trading-panel";
+import { LiveTradingStatus } from "@/components/live-trading-status";
 import { TradingChart } from "@/components/trading-chart";
 
 type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
@@ -188,7 +189,7 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null}/>
+        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null}/><LiveTradingStatus/></div>
       </section>
 
       <aside className="terminal-right">
