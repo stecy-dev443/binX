@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { DemoTradingPanel } from "@/components/demo-trading-panel";
 import { TradingChart } from "@/components/trading-chart";
+import { deriveDemoPositions } from "@/lib/trading/demo-positions";
 
 type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
 type MarketResponse = { markets: Market[]; fetchedAt: string };
@@ -225,17 +226,8 @@ export function TradingTerminal() {
         <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>
       )}</div><span className="terminal-orders-filter">Spot</span></div>
       {tab === "Open orders" ? (() => {
-        const grouped = new Map<string,{quantity:number;cost:number}>();
-        [...demoFills].reverse().forEach(fill => {
-          const current = grouped.get(fill.symbol) ?? {quantity:0,cost:0};
-          const qty=Number(fill.quantity), px=Number(fill.reference_price);
-          if (!Number.isFinite(qty)||!Number.isFinite(px)||qty<=0||px<=0) return;
-          if (fill.side==="buy") { current.cost += qty*px; current.quantity += qty; }
-          else if (current.quantity>0) { const sold=Math.min(qty,current.quantity); const avg=current.cost/current.quantity; current.quantity-=sold; current.cost=Math.max(0,current.cost-sold*avg); }
-          grouped.set(fill.symbol,current);
-        });
-        const positions=[...grouped.entries()].filter(([,v])=>v.quantity>0.000000001);
-        return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Pair</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(([pair,v])=>{const current=Number(data?.markets.find(x=>x.symbol===pair)?.price);const entry=v.cost/v.quantity;const pnl=Number.isFinite(current)?(current-entry)*v.quantity:null;const pct=Number.isFinite(current)&&entry>0?(current-entry)/entry*100:null;return <div className="demo-position-row" key={pair}><strong>{pair.replace("USDT","")}/USDT</strong><span>{price(v.quantity,8)}</span><span>${price(entry,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Your demo positions will appear here after a buy.</span></div>;
+        const positions = deriveDemoPositions(demoFills);
+        return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Position</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(position=>{const current=Number(data?.markets.find(x=>x.symbol===position.symbol)?.price);const pnl=Number.isFinite(current)?(current-position.entryPrice)*position.quantity:null;const pct=Number.isFinite(current)&&position.entryPrice>0?(current-position.entryPrice)/position.entryPrice*100:null;return <div className="demo-position-row" key={position.id}><strong>{position.symbol.replace("USDT","")}/USDT <small>#{position.id.slice(0,8)}</small></strong><span>{price(position.quantity,8)}</span><span>${price(position.entryPrice,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Each demo buy appears as a separate position.</span></div>;
       })() : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Your completed demo fills will appear here.</span></div>}
     </div>
     
