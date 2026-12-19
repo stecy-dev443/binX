@@ -1131,3 +1131,26 @@ html{scroll-behavior:auto}
 .live-gates li:before{content:"";position:absolute;left:1px;top:5px;width:6px;height:6px;border:1px solid #9b7837;border-radius:50%}
 .live-trading-foot{margin:13px 0 0;padding-top:10px;border-top:1px solid #30363a;color:#87949e;font-size:9px;line-height:1.55}
 @media(max-width:760px){.trading-modes-grid{grid-template-columns:1fr}.live-trading-status{min-height:0}}
+
+
+/* Customer trading activity: live demo positions and compact exchange rows */
+.demo-positions-table,.demo-activity-table{width:100%;overflow-x:auto}
+.demo-position-head,.demo-position-row,.demo-activity-head,.demo-activity-row{min-width:620px;display:grid;grid-template-columns:1fr .9fr 1fr 1fr 1.35fr;gap:12px;align-items:center;padding:11px 14px;border-bottom:1px solid #27313a;font-size:10px;font-variant-numeric:tabular-nums}
+.demo-position-head,.demo-activity-head{background:#171d23;color:#89949e;font-size:9px}
+.demo-position-row{color:#cbd2d9}
+.demo-position-row>strong:first-child,.demo-activity-row>strong{color:#edf1f4}
+.demo-position-row>strong:last-child{white-space:nowrap}
+.demo-position-row small{font-size:9px;font-weight:700}
+.demo-activity-row{grid-template-columns:1fr .7fr 1fr 1fr 1.35fr}
+.demo-activity-row time{color:#8d98a2;text-align:right}
+.terminal-market-list>button{min-height:33px;padding-top:4px;padding-bottom:4px}
+.terminal-market-head{padding-top:6px;padding-bottom:6px}
+.trading-modes-grid{grid-template-columns:minmax(0,1fr)}
+.demo-order-entry .demo-notice{display:flex;gap:6px;padding:9px 11px}
+.demo-order-entry .demo-notice p{font-size:9px}
+.bx-chart-toolbar{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;background:#171d23;border-bottom:1px solid #303942}
+.bx-chart-intervals,.bx-chart-modes{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.bx-chart-intervals button,.bx-chart-modes button{min-height:28px;padding:0 8px;border:1px solid #343e47;border-radius:4px;background:#202830;color:#aeb8c1;font-size:9px}
+.bx-chart-intervals button.active,.bx-chart-modes button.active{border-color:#8b6c19;background:#302916;color:#f0c44e}
+.bx-chart-stage{min-height:300px}
+@media(max-width:640px){.demo-position-head,.demo-position-row,.demo-activity-head,.demo-activity-row{min-width:560px;padding:10px}.bx-chart-toolbar{align-items:flex-start}.bx-chart-modes{width:100%}.bx-chart-stage{min-height:245px}}
