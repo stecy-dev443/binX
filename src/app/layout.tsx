@@ -1,5 +1,15 @@
 import type { Metadata } from "next";
+import { IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
+
+const binxSans = IBM_Plex_Sans({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  preload: true,
+  adjustFontFallback: true,
+  variable: "--font-binx-sans"
+});
 
 export const metadata: Metadata = {
   title: "BinX — Trade Beyond Limits",
@@ -8,5 +18,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en" className={binxSans.variable} data-theme="dark"><body>{children}</body></html>;
 }

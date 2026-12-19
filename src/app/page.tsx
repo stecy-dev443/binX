@@ -1,44 +1,76 @@
 import Link from "next/link";
-import { MarketWatch } from "@/components/market-watch";
-import { CurrencyConverter } from "@/components/currency-converter";
+import {
+  ArrowDownToLine, ArrowLeftRight, ArrowUpRight, CandlestickChart,
+  ShieldCheck, Wallet, Activity, Globe2, LockKeyhole
+} from "lucide-react";
+import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import { MarketBoard } from "@/components/market-board";
 
-const features = [
-  { icon: "◈", title: "Multi-currency wallet", text: "A clear view of supported currency accounts, with every balance tracked independently." },
-  { icon: "⇄", title: "Transparent conversion", text: "See the rate source, quote time, fees and final amount before confirming a conversion." },
-  { icon: "⌁", title: "Controlled withdrawals", text: "Withdrawal requests follow a review, reservation and verified-payout workflow." }
+const actions = [
+  { title: "Deposit", detail: "Fund your wallet", href: "/assets#deposit", icon: ArrowDownToLine },
+  { title: "Spot trading", detail: "Open the trading terminal", href: "/trade", icon: CandlestickChart },
+  { title: "Assets", detail: "View your balances", href: "/assets", icon: Wallet },
+  { title: "Convert", detail: "Convert supported currencies", href: "/assets#exchange", icon: ArrowLeftRight }
 ];
 
 export default function Home() {
   return (
-    <main>
-      <header className="topbar"><div className="shell" style={{display:"flex",alignItems:"center",width:"100%"}}>
-        <a className="brand" href="#"><span className="brand-mark">B</span>binX</a>
-        <nav className="nav"><a href="#markets">Markets</a><a href="#convert">Convert</a><a href="#features">Products</a><a href="#security">Security</a></nav>
-        <div className="actions"><Link className="btn btn-ghost" href="/auth">Sign in</Link><Link className="btn btn-primary" href="/auth">Get started</Link></div>
-      </div></header>
-      <section className="shell hero">
-        <div>
-          <div className="eyebrow">A clearer way to move value</div>
-          <h1>Trade beyond <span>limits.</span></h1>
-          <p className="hero-copy">One place for digital assets and multiple currencies. Built around transparent pricing, accountable operations and financial controls that put trust first.</p>
-          <div className="hero-actions"><Link className="btn btn-primary" href="/auth">Create your account <span aria-hidden="true"> ↗</span></Link><a className="btn btn-ghost" href="#security">How we protect you</a></div>
-          <p className="trust">Built with a ledger-first architecture · Security before speed</p>
-        </div>
-        <MarketWatch />
-      </section>
-      <section className="shell section" id="convert">
-        <div className="section-head"><div><div className="eyebrow">Currency reference</div><h2>Know the rate before you move.</h2></div><span className="muted" style={{fontSize:12}}>Daily reference feed · Not an executable quote</span></div>
-        <CurrencyConverter />
-      </section>
-      <section className="shell section" id="features">
-        <div className="section-head"><div><div className="eyebrow">The BinX platform</div><h2>Built for clarity. Engineered for trust.</h2></div><span className="muted" style={{fontSize:12}}>A foundation for responsible finance</span></div>
-        <div className="feature-grid">{features.map((f) => <article className="feature" key={f.title}><div className="feature-icon">{f.icon}</div><h3>{f.title}</h3><p>{f.text}</p></article>)}</div>
-      </section>
-      <section className="shell section" id="security">
-        <div className="notice"><strong>Development preview:</strong> BinX is not currently accepting deposits, withdrawals or live trades. Crypto prices are public market data; currency rates are daily reference data. Never send funds to this preview.</div>
-      </section>
-      <section className="shell section" id="status"><div className="eyebrow">Early development</div><h2>The foundation is being built.</h2><p className="hero-copy">Account access, safeguarded wallet accounting, payment integrations and trading controls will be enabled only after their required testing and approvals.</p></section>
-      <footer className="shell footer"><span>© {new Date().getFullYear()} BinX. Trade Beyond Limits.</span><span>Development preview · Not a financial service offer</span></footer>
+    <main className="exchange-page bx-home">
+      <ExchangeNav />
+      <div className="exchange-container">
+        <div className="page-breadcrumb">BinX <span>/</span> Exchange</div>
+
+        <section className="bx-home-hero">
+          <div className="bx-home-copy">
+            <span className="ex-eyebrow"><i className="bx-status-live" /> BINX DIGITAL ASSET EXCHANGE</span>
+            <h1>Markets move.<br /><span>Stay in control.</span></h1>
+            <p>Follow live public-market references, explore spot pairs and manage your wallet from one focused exchange workspace.</p>
+            <div className="bx-home-actions">
+              <Link href="/markets" className="bx-home-primary">Explore markets <ArrowUpRight size={16}/></Link>
+              <Link href="/trade" className="bx-home-secondary">Open spot terminal <CandlestickChart size={15}/></Link>
+            </div>
+          </div>
+          <div className="bx-home-status" aria-label="Platform status">
+            <div><span><Activity size={13}/> Market data</span><strong><i className="bx-status-live"/> Live public reference feed</strong></div>
+            <div><span><Wallet size={13}/> Customer wallet</span><strong><i className="bx-status-live"/> Ledger-based balances</strong></div>
+            <div><span><LockKeyhole size={13}/> Spot execution</span><strong className="bx-status-paused">Not enabled yet</strong></div>
+          </div>
+        </section>
+
+        <section className="bx-home-markets" aria-labelledby="market-overview-title">
+          <div className="section-title-row">
+            <div><div className="ex-eyebrow">MARKET OVERVIEW</div><h2 id="market-overview-title">Spot markets</h2><p>Track prices, 24-hour movement and current ask references across popular assets.</p></div>
+            <Link href="/markets" className="trade-link">View all markets <ArrowUpRight size={14}/></Link>
+          </div>
+          <MarketBoard />
+        </section>
+
+        <section className="bx-home-actions-section" aria-labelledby="workspace-title">
+          <div className="section-title-row">
+            <div><div className="ex-eyebrow">YOUR WORKSPACE</div><h2 id="workspace-title">Quick access</h2></div>
+            <span className="heading-note">Account tools in one place</span>
+          </div>
+          <div className="bx-home-action-grid">
+            {actions.map(item => {
+              const Icon = item.icon;
+              return <Link href={item.href} className="bx-home-action" key={item.title}><span><Icon size={19}/></span><div><strong>{item.title}</strong><small>{item.detail}</small></div><ArrowUpRight size={15}/></Link>;
+            })}
+          </div>
+        </section>
+
+        <section className="bx-home-security">
+          <ShieldCheck size={20}/>
+          <div><strong>Security and transparency come first</strong><span>Wallet balances are sourced from authenticated ledger records. Market prices are public references, not BinX order-book liquidity or guaranteed execution prices.</span></div>
+          <Link href="/dashboard">My account <ArrowUpRight size={14}/></Link>
+        </section>
+
+        <section className="bx-home-trust-row">
+          <span><Globe2 size={15}/> Multi-currency wallet tools</span>
+          <span><ShieldCheck size={15}/> Account-level access controls</span>
+          <span><Activity size={15}/> Market feed status shown in-product</span>
+        </section>
+      </div>
+      <ExchangeFooter />
     </main>
   );
 }

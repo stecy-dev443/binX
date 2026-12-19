@@ -1,61 +1,78 @@
 # BinX acceptance checklist
 
-## Verified repository and local CI baseline
-- [x] Repository inspected; it was empty before development.
-- [x] Next.js 16 / TypeScript application foundation committed.
-- [x] Responsive black-and-yellow BinX homepage.
-- [x] Public crypto market watch with source/time and fail-closed UI.
-- [x] Daily reference FX converter with source, timestamp and attribution.
-- [x] Supabase email/password auth flow and confirmation callback implemented.
-- [x] Protected customer dashboard and sign-out.
-- [x] Wallet opening API and ledger-backed wallet balance read API implemented.
-- [x] Exact minor-unit money arithmetic and conversion rounding library.
-- [x] Double-entry journal schema with per-currency posting guard.
-- [x] Wallet reservation, admin review and payout-posting SQL routines written.
-- [x] Admin withdrawal queue and AAL2/TOTP guard implemented.
-- [x] Daraja OAuth, STK Push, STK Query, callback correlation and verified KES deposit posting path written.
-- [x] KES withdrawal request API, destination capture and owner-controlled fee schedule written.
-- [x] Committed npm lockfile and locked CI installation.
-- [x] npm audit: zero reported vulnerabilities in the verified CI run.
-- [x] TypeScript, six financial unit tests, ESLint and Next.js production build passed in the verified CI run.
-- [x] All seven migrations apply successfully to a fresh local Supabase PostgreSQL database in CI.
-- [x] Local pgTAP integration test passes for deposit posting, duplicate protection, withdrawal reservation, admin approval, payout posting and per-currency reconciliation.
-- [x] Journal immutability corrected: draft entries can post; posted entries cannot be edited or deleted.
-- [x] Dedicated BinX Supabase project created and verified ACTIVE_HEALTHY.
-- [x] All eight repository migrations applied to the dedicated BinX Supabase project and recorded in migration history.
-- [x] Server-only `service_role` has direct CRUD privileges; authenticated browser users have only RLS-protected SELECT grants; anonymous profile access is denied.
-- [x] Seventeen foreign-key indexes added and verified.
-- [x] Added 12 pgTAP assertions for API role privileges and RLS; all 12 passed in GitHub Actions run #56.
-- [x] Expected public tables verified; RLS is enabled on all public application tables.
-- [x] Supabase security, performance and health checks queried after migration; informational findings recorded for follow-up.
-- [x] Vercel project `binx` linked to `stecy-dev443/binX` on `main`.
-- [x] Initial Git-triggered production-target deployment reached READY; SSO protection is enabled for default Vercel domains. This is not a public production launch.
-- [x] Added `vercel.json` to disable automatic Git deployments from `main`; non-main branches can still create previews.
-- [x] Supabase project URL and publishable key configured as Vercel environment variables for Preview, Production and Development.
+Last reviewed: 18 December 2026.
 
-## Database and provider integration — outstanding
-- [ ] Supabase registration, email confirmation, sign-in, sign-out and session refresh tested end-to-end.
-- [ ] Customer/admin RLS and role separation tested with real Auth identities.
-- [ ] Admin role provisioning and TOTP/AAL2 flow tested against Supabase Auth.
-- [ ] Server-only `SUPABASE_SERVICE_ROLE_KEY` configured in Vercel encrypted environment settings.
-- [ ] Supabase Auth site URL, email confirmation and allowed redirect URLs configured for the Vercel deployment URL.
-- [ ] Daraja sandbox credentials configured.
-- [ ] STK Push success, cancellation, failure and timeout tested against Safaricom sandbox.
-- [ ] Callback persistence, provider status query and duplicate callback protection tested end-to-end.
-- [ ] Verified deposit posting and settlement reconciliation tested against sandbox payments.
-- [ ] Daraja B2C payout integration and provider-confirmed payout reconciliation implemented and tested.
-- [ ] Live FX quote provider with approved terms and transaction quote locking implemented.
-- [ ] Cross-currency customer conversions and fee accounting implemented.
-- [ ] Spot order lifecycle, matching, fees, balances and execution settlement implemented.
-- [ ] KYC/AML, sanctions screening, support and full admin operations implemented.
-- [ ] Penetration test, security review, backup/restore and incident-response tests completed.
+## Source and CI verification
+
+- [x] Next.js 16 / TypeScript application foundation and locked npm dependencies.
+- [x] Responsive BinX customer experience and exchange terminal source.
+- [x] Email/password Auth flow, confirmation callback, protected account centre and sign-out implemented.
+- [x] Wallet opening and ledger-derived balance read paths implemented.
+- [x] Exact minor-unit financial arithmetic and double-entry journal controls implemented.
+- [x] Wallet reservations, withdrawal request flow and admin review foundation implemented.
+- [x] MFA-protected KES withdrawal fee configuration is available to authorized administrators; customer submission is disabled until the audited fee schedule is enabled.
+- [x] Customer withdrawal UI displays fee availability and prevents submission when the fee schedule is unavailable or disabled.
+- [x] Admin finance actions protected by staff authority and AAL2/TOTP checks in source.
+- [x] Daraja OAuth, STK Push, STK Query, callback token validation, callback correlation and verified-deposit posting path implemented.
+- [x] STK unknown-outcome handling prevents unsafe blind retry and false failure.
+- [x] Customer deposit form locks pending intents and supports explicit status checks.
+- [x] KYC submission/review source and private storage foundation exist; hosted submission migration/RPCs are missing, so the workflow is NOT operational.
+- [x] Fail-closed BINX_KYC_WORKFLOW_ENABLED gate hides customer uploads and pauses admin review by default; unit tests cover the default-off behavior. Automated identity provider is not connected.
+- [x] Staff invitation/authority foundation implemented. Transactional email outbox is not integrated into the release branch.
+- [x] Public market/reference data clearly distinguished from BinX liquidity and executable prices.
+- [x] Fifteen migrations recorded in hosted Supabase history; migration reconciliation found two hosted-only and two release-only migration entries (see Deployment runbook).
+- [x] Hosted Supabase project last checked ACTIVE_HEALTHY.
+- [x] Latest inspected release-branch GitHub Actions PR run #344 passed dependency installation, npm audit at the configured high-severity threshold, TypeScript, unit tests, ESLint, local Supabase startup, migration reset, database tests, Next.js production build and cleanup.
+
+## Hosted integration and customer-flow verification — outstanding
+
+- [ ] Confirm SUPABASE_SERVICE_ROLE_KEY is populated and valid in the intended Vercel test environment; never expose or print its value.
+- [ ] Test Supabase registration, email confirmation, sign-in, sign-out and session refresh with isolated test identities.
+- [ ] Verify customer RLS isolation, staff role separation, staff invitation and admin AAL2/TOTP against isolated hosted identities.
+- [ ] Configure and verify Daraja sandbox consumer credentials, shortcode, passkey and callback token.
+- [ ] Deploy the current callback implementation to a public HTTPS host reachable by Safaricom without interactive SSO.
+- [ ] Test STK success, cancellation, failure, timeout, duplicate callback, invalid token and mismatched metadata.
+- [ ] Verify provider-confirmed payment event, balanced KES journal entry and wallet balance after sandbox payment.
+- [ ] Define and test audited support reconciliation for STK requests whose provider response is lost before CheckoutRequestID is stored.
+- [ ] Implement and test Daraja B2C payout initiation/result callbacks before any approved withdrawal can be paid automatically.
+- [ ] Verify withdrawal reservation races, rejection/cancellation release, approval and payout reconciliation.
+- [ ] Complete manual responsive browser QA on current code using an isolated test database.
+- [ ] Reconcile the 15-entry hosted migration history with the 15 release-branch migration files before any further hosted schema changes.
+- [ ] Apply and verify the KYC submission migration only after isolated database testing; until then, keep BINX_KYC_WORKFLOW_ENABLED=false.
+- [ ] Decide whether transactional email outbox work from its separate feature branch belongs in the release scope; do not treat the hosted outbox table alone as an integrated feature.
+
+## Product capabilities not yet implemented
+
+- [ ] Persistent spot order placement/cancellation, matching, fees, risk checks and atomic settlement.
+- [ ] Custody, crypto deposit/withdrawal and reconciliation for each supported network.
+- [ ] P2P escrow, dispute handling, release controls and settlement.
+- [ ] Approved automated KYC/AML and sanctions provider; current KYC cases require manual review.
+- [ ] Cross-currency customer conversions with approved executable quotes and fee accounting.
+- [ ] Full customer support, complaints and operational monitoring.
 
 ## Production gates
-- [ ] Kenyan legal/regulatory review and required authorizations.
-- [ ] Safaricom production API onboarding and approval.
-- [ ] Verified settlement accounts and reserve reconciliation.
-- [ ] Custody/liquidity arrangements for every offered asset.
-- [ ] KYC/AML and sanctions-screening providers/processes.
-- [ ] Owner-approved fees, limits, supported assets and withdrawal policies.
+
+- [ ] Kenyan legal/regulatory review and required authorizations for the exact activities offered.
+- [ ] Safaricom production onboarding and approval.
+- [ ] Verified safeguarded settlement accounts, reserves and reconciliation.
+- [ ] Custody and liquidity arrangements for every offered asset.
+- [ ] KYC/AML, sanctions screening, customer support and dispute processes.
+- [ ] Owner-approved fees, limits, supported assets, terms and withdrawal policies.
+- [ ] Independent security review, penetration test, backup/restore and incident-response tests.
 - [ ] Production secrets and monitored deployment environment.
-- [ ] Public financial activity explicitly enabled only after all gates pass.
+- [ ] Public financial activity explicitly enabled only after every required gate passes.
+
+## Release safety
+
+- Keep DARAJA_ENVIRONMENT=sandbox and DARAJA_LIVE_ENABLED=false.
+- Keep spot order submission disabled; no persistent matching/settlement engine is available.
+- Keep P2P unavailable; a preview destination is not a marketplace.
+- Do not treat a READY Vercel deployment or passing CI as proof of provider, financial, legal or production readiness.
+- Do not run authenticated or data-mutating tests on the current Preview while it shares the hosted Supabase project.
+
+
+## Confirmed hosted migration drift
+
+The hosted migration history and current release-branch migration directory each contain 15 entries, but only 13 versions/names match exactly. Two repository migrations (KYC submission and spot trading foundation) are not applied. Two hosted migrations (Daraja failure-timestamp correction and transactional email outbox) are not present in the release branch. Related same-name SQL files exist on separate branches with different migration versions; exact SQL equality has not been established.
+
+The hosted kyc_cases table lacks the four columns added by the KYC submission migration, and generated hosted database types do not expose submit_kyc_case or review_kyc_case. KYC submission is therefore blocked in the hosted environment. The hosted database also contains email_delivery_events and its claim/finish functions, but the release branch has no corresponding email worker. No hosted schema change was made during this audit.

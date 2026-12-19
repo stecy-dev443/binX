@@ -1,75 +1,168 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { Smartphone, ArrowRight, CheckCircle2, Loader2, AlertCircle, RefreshCw } from "lucide-react";
+
+type DepositResult = {
+  depositIntentId?: string;
+  checkoutRequestId?: string | null;
+  status?: string;
+  message?: string;
+  error?: string;
+  receiptNumber?: string | null;
+  failureReason?: string | null;
+};
+
+function normalizeKenyanPhone(value: string): string {
+  const digits = value.replace(/\D/g, "");
+  if (/^0[17]\d{8}$/.test(digits)) return "254" + digits.slice(1);
+  if (/^254[17]\d{8}$/.test(digits)) return digits;
+  return "";
+}
+
+function isTerminalDepositStatus(status?: string): boolean {
+  return status === "reconciled" || status === "failed" || status === "expired";
+}
 
 export function DepositForm() {
-  const [phoneNumber, setPhoneNumber] = useState("2547");
-  const [amountKes, setAmountKes] = useState("100");
-  const [depositId, setDepositId] = useState("");
-  const [status, setStatus] = useState("");
-  const [message, setMessage] = useState("");
+  const [amount, setAmount] = useState("");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [statusBusy, setStatusBusy] = useState(false);
+  const [result, setResult] = useState<DepositResult | null>(null);
+  const [error, setError] = useState("");
+  const [statusError, setStatusError] = useState("");
 
-  useEffect(() => {
-    if (!depositId || status === "reconciled" || status === "failed" || status === "expired") return;
-    let active = true;
-    const poll = async () => {
-      try {
-        const response = await fetch("/api/deposits/" + depositId, { cache: "no-store" });
-        if (!response.ok) return;
-        const result = await response.json();
-        if (!active) return;
-        setStatus(result.status);
-        if (result.status === "reconciled") setMessage("Payment verified and credited to your KES ledger. Receipt: " + result.receiptNumber);
-        else if (result.status === "failed") setMessage(result.failureReason ?? "Payment was not completed. No balance was credited.");
-      } catch { /* Keep the last known status; never infer payment success. */ }
-    };
-    void poll();
-    const interval = window.setInterval(() => void poll(), 5000);
-    return () => { active = false; window.clearInterval(interval); };
-  }, [depositId, status]);
+  const amountKes = Number(amount);
+  const validAmount = Number.isSafeInteger(amountKes) && amountKes >= 1 && amountKes <= 150000;
+  const validPhone = Boolean(normalizeKenyanPhone(phone));
+  const depositPending = Boolean(result?.depositIntentId && !isTerminalDepositStatus(result.status));
 
-  async function submit() {
-    const amount = Number(amountKes);
-    if (!/^254(?:7|1)\d{8}$/.test(phoneNumber) || !Number.isSafeInteger(amount) || amount < 1) {
-      setMessage("Enter a Kenyan mobile number and a whole KES amount.");
-      return;
-    }
-    setBusy(true); setMessage(""); setDepositId(""); setStatus("");
+  function clearTerminalResult() {
+    if (result && isTerminalDepositStatus(result.status)) setResult(null);
+    setError("");
+    setStatusError("");
+  }
+
+  async function submitDeposit() {
+    if (!validAmount || !validPhone || busy || depositPending) return;
+    setBusy(true);
+    setError("");
+    setStatusError("");
+    setResult(null);
     try {
       const response = await fetch("/api/deposits/stk-push", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phoneNumber, amountKes: amount, idempotencyKey: crypto.randomUUID() })
+        credentials: "same-origin",
+        body: JSON.stringify({
+          phoneNumber: normalizeKenyanPhone(phone),
+          amountKes,
+          idempotencyKey: crypto.randomUUID()
+        })
       });
-      const result = await response.json();
-      if (!response.ok && response.status !== 202) {
-        if (result.depositIntentId) { setDepositId(result.depositIntentId); setStatus("initiating"); }
-        throw new Error(result.error ?? "Deposit request failed.");
+      const payload = await response.json() as DepositResult;
+      if (!response.ok) {
+        if (payload.depositIntentId) {
+          setResult({
+            ...payload,
+            status: payload.status || "initiating",
+            message: payload.error || "The provider accepted or may have accepted this request. Check its status before doing anything else."
+          });
+          return;
+        }
+        throw new Error(payload.error || "The M-Pesa request could not be started.");
       }
-      setDepositId(result.depositIntentId ?? "");
-      setStatus(result.status ?? "pending");
-      setMessage(result.message ?? "Deposit request created.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Deposit request failed.");
-    } finally { setBusy(false); }
+      setResult(payload);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The deposit service is temporarily unavailable.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  return <section className="market-card" style={{marginTop:24,maxWidth:650}}>
-    <div className="market-head"><div><strong>M-Pesa sandbox deposit</strong><br/><small>KES deposits only · provider verification required</small></div><span className="pill">SANDBOX</span></div>
-    <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,paddingTop:20}}>
-      <label style={{fontSize:11,color:"var(--muted)"}}>M-Pesa phone number
-        <input value={phoneNumber} onChange={e=>setPhoneNumber(e.target.value.replace(/\D/g,"").slice(0,12))} inputMode="numeric" style={fieldStyle}/>
-      </label>
-      <label style={{fontSize:11,color:"var(--muted)"}}>Amount (KES, whole shillings)
-        <input value={amountKes} onChange={e=>setAmountKes(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" style={fieldStyle}/>
-      </label>
-    </div>
-    <button type="button" className="btn btn-primary" disabled={busy || Boolean(depositId && status !== "reconciled" && status !== "failed" && status !== "expired")} onClick={submit} style={{marginTop:14}}>{busy?"Sending request…":depositId && status !== "reconciled" && status !== "failed" && status !== "expired"?"Deposit already pending":"Send STK Push"}</button>
-    {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:14}}>{message}</p>}
-    {depositId && <p style={{fontSize:10,color:"var(--muted)",overflowWrap:"anywhere"}}>Deposit reference: {depositId} · Status: {status}</p>}
-    <p style={{fontSize:10,color:"var(--muted)",lineHeight:1.6,marginBottom:0}}>Sandbox only. An STK prompt or accepted request is not a completed deposit. Your balance changes only after callback correlation, provider status query and balanced ledger posting succeed.</p>
-  </section>;
+  async function checkDepositStatus() {
+    if (!result?.depositIntentId || statusBusy) return;
+    setStatusBusy(true);
+    setStatusError("");
+    try {
+      const response = await fetch(`/api/deposits/${encodeURIComponent(result.depositIntentId)}`, {
+        method: "GET",
+        credentials: "same-origin",
+        cache: "no-store"
+      });
+      const payload = await response.json() as {
+        id?: string;
+        status?: string;
+        receiptNumber?: string | null;
+        failureReason?: string | null;
+      } & DepositResult;
+      if (!response.ok) throw new Error(payload.error || "The deposit status is temporarily unavailable.");
+      let message = "Payment is still awaiting verified confirmation. Do not submit another deposit.";
+      if (payload.status === "reconciled") message = "Payment verified and wallet credit recorded.";
+      else if (payload.status === "failed") message = payload.failureReason || "The provider rejected this payment. No wallet credit was recorded.";
+      else if (payload.status === "expired") message = "This deposit request expired before submission. You can start a new request.";
+      else if (payload.status === "initiating") message = "The payment request is still being resolved. Do not submit another deposit; contact support if it remains here.";
+      else if (payload.status === "submitted" || payload.status === "confirmed") message = "The provider has the request. Wallet credit is pending verified reconciliation.";
+      setResult(previous => ({
+        ...previous,
+        depositIntentId: payload.id || previous?.depositIntentId,
+        status: payload.status || previous?.status,
+        receiptNumber: payload.receiptNumber,
+        failureReason: payload.failureReason,
+        message
+      }));
+    } catch (cause) {
+      setStatusError(cause instanceof Error ? cause.message : "The deposit status is temporarily unavailable.");
+    } finally {
+      setStatusBusy(false);
+    }
+  }
+
+  return (
+    <section className="market-card" style={{ marginTop: 20, maxWidth: 680 }}>
+      <div className="market-head">
+        <div><strong>Add funds</strong><br /><small>Use M-Pesa STK Push to deposit</small></div>
+        <span className="pill">DEPOSIT</span>
+      </div>
+      <span className="pill" style={{display:"inline-flex",alignItems:"center",gap:7,marginTop:18}}>
+        <Smartphone size={15}/> M-Pesa STK Push
+      </span>
+      {(
+        <div style={{ display: "grid", gap: 12, paddingTop: 18 }}>
+          <label style={labelStyle}>Deposit amount (KES)
+            <input value={amount} disabled={depositPending} onChange={e => { setAmount(e.target.value.replace(/[^0-9]/g, "")); clearTerminalResult(); }} inputMode="numeric" placeholder="e.g. 1,000" style={fieldStyle} />
+          </label>
+          <label style={labelStyle}>M-Pesa phone number
+            <input value={phone} disabled={depositPending} onChange={e => { setPhone(e.target.value.replace(/[^0-9+ ]/g, "").slice(0, 16)); clearTerminalResult(); }} inputMode="tel" placeholder="07XX XXX XXX or 2547XX XXX XXX" style={fieldStyle} />
+          </label>
+          <button type="button" className="btn btn-primary" disabled={!validAmount || !validPhone || busy || depositPending} onClick={submitDeposit}>
+            {busy ? <><Loader2 size={15} className="animate-spin" /> Sending request…</> : <>Request M-Pesa prompt <ArrowRight size={15} /></>}
+          </button>
+          {error && <div role="alert" style={noticeStyle}><AlertCircle size={17} /><div><strong>Request not completed</strong><p>{error}</p><p>No wallet balance has been credited.</p></div></div>}
+          {result && <div role="status" style={reviewStyle}>
+            <CheckCircle2 size={17} />
+            <div>
+              <strong>{result.status === "reconciled" ? "Deposit successful" : result.status === "failed" || result.status === "expired" ? "Deposit request ended" : result.status === "submitted" ? "M-Pesa prompt requested" : "Deposit request pending"}</strong>
+              <p>{result.message || "Your deposit request has been recorded."}</p>
+              {depositPending && <p>Do not submit another deposit while this request is pending.</p>}
+              {result.receiptNumber && <p> M-Pesa receipt: {result.receiptNumber}</p>}
+              {result.depositIntentId && <small>Reference: {result.depositIntentId}</small>}
+              {result.depositIntentId && <button type="button" className="outline-action" style={{ marginTop: 10 }} disabled={statusBusy} onClick={checkDepositStatus}>
+                {statusBusy ? <><Loader2 size={14} className="animate-spin" /> Checking…</> : <><RefreshCw size={14} /> Check payment status</>}
+              </button>}
+              {statusError && <p role="alert" style={{ color: "#f0a0a0" }}>{statusError}</p>}
+            </div>
+          </div>}
+          <small style={copyStyle}>Only approve the prompt on your own phone after checking the amount and merchant details. Your wallet is credited only after provider verification.</small>
+        </div>
+      )}
+    </section>
+  );
 }
 
-const fieldStyle = {display:"block",marginTop:7,background:"#090a0b",border:"1px solid #34393d",borderRadius:8,padding:12,color:"#f4f5f2",width:"100%"};
+const labelStyle = { fontSize: 12, color: "var(--muted)" };
+const fieldStyle = { display: "block", marginTop: 7, background: "#090a0b", border: "1px solid #34393d", borderRadius: 8, padding: 12, color: "#f4f5f2", width: "100%" };
+const copyStyle = { fontSize: 12, color: "var(--muted)", lineHeight: 1.6 };
+const reviewStyle = { display: "flex", gap: 10, alignItems: "flex-start", padding: 14, border: "1px solid var(--line)", borderRadius: 10, fontSize: 12, color: "var(--green)" };
+const noticeStyle = { display: "flex", gap: 10, alignItems: "flex-start", padding: 14, border: "1px solid #8b4545", borderRadius: 10, fontSize: 12, color: "#f0a0a0" };

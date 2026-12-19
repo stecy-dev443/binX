@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 
 const currencies = ["KES", "USD", "EUR", "GBP"];
 
-export function OpenWalletForm() {
+export function OpenWalletForm({ onSuccess }: { onSuccess?: () => void }) {
   const router = useRouter();
   const [currencyCode, setCurrencyCode] = useState("KES");
   const [busy, setBusy] = useState(false);
@@ -24,6 +24,7 @@ export function OpenWalletForm() {
       if (!response.ok) throw new Error(result.error ?? "Wallet could not be opened.");
       setMessage(currencyCode + " wallet is ready.");
       router.refresh();
+      onSuccess?.();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Wallet could not be opened.");
     } finally {

@@ -1,28 +1,50 @@
-# Deposit flow
+# Deposit workflow
 
-## Implemented server-side flow
+## Implemented KES M-Pesa flow
 
-1. Authenticated customer submits a Kenyan phone number, whole KES amount and idempotency key.
-2. The server creates a pending KES deposit intent before contacting Daraja.
-3. A database claim moves the intent to `initiating`, preventing a retried browser request from sending a second STK prompt.
-4. The server sends STK Push using the configured Daraja environment.
-5. MerchantRequestID and CheckoutRequestID are attached to the existing intent.
-6. The public callback endpoint correlates the callback to that saved CheckoutRequestID.
-7. Callback metadata must match the stored merchant request, amount and phone.
-8. The server queries Daraja STK status and requires a successful provider result.
-9. A service-role-only database function inserts the unique payment event, posts the balanced KES deposit journal entry and marks the intent reconciled atomically.
-10. Duplicate callbacks return the already-posted journal entry and cannot credit twice.
+1. An authenticated customer enters a Kenyan mobile number and whole-KES amount.
+2. The server creates a pending deposit intent with an idempotency key before calling Daraja.
+3. A database claim prevents a retried browser request from sending a second STK prompt.
+4. The server initiates STK Push and stores the MerchantRequestID and CheckoutRequestID returned by Daraja.
+5. The customer interface locks new submissions while the intent is pending and offers an explicit status check.
+6. The callback endpoint requires the configured shared callback token and correlates both provider request identifiers to the saved intent.
+7. BinX queries Daraja status and checks callback amount, phone and receipt against the original intent.
+8. A service-role-only database function records the unique payment event, posts the balanced KES journal entry and marks the intent reconciled atomically.
+9. Duplicate callbacks cannot create a second wallet credit.
 
-## Important trust boundary
+The callback is a notification, not cryptographic proof of payment. Unknown, mismatched, cancelled, failed or unverified callbacks must never credit a wallet.
 
-The callback is not treated as a cryptographically signed payment proof. It is only a notification. Unknown callbacks are acknowledged without creating a deposit. A callback that cannot be verified against the saved intent and Daraja's status query cannot credit a wallet.
+## Unknown outcome and customer protection
 
-If Daraja accepts an STK request but the application cannot persist its CheckoutRequestID, the customer is instructed not to retry. That intent requires manual reconciliation; a second prompt is not sent automatically.
+If the STK request times out or the connection resets after it is sent, Daraja may have accepted the request even though BinX did not receive the CheckoutRequestID. The intent remains initiating; the form locks a new deposit and instructs the customer not to retry blindly.
+
+Because no CheckoutRequestID is available in that case, the current callback cannot automatically associate the payment. Support must reconcile only against provider-confirmed transaction evidence. Never match a payment by phone, amount or approximate time alone.
+
+## Hosted database status
+
+The dedicated BinX Supabase project is healthy and its migration history currently records 15 migrations. The deposit RPCs are part of the deployed database foundation. This does not prove that a payment provider request or wallet credit has succeeded.
+
+## Required before sandbox payment testing
+
+- A working server-only SUPABASE_SERVICE_ROLE_KEY in Vercel.
+- Daraja sandbox consumer key/secret, shortcode and passkey.
+- A high-entropy DARAJA_CALLBACK_TOKEN.
+- A publicly reachable HTTPS callback URL containing the same token, registered exactly in the Daraja sandbox application.
+- A fresh deployment after environment variables are saved.
+- A test environment that is safe for authenticated wallet operations.
+
+Do not use a SSO-protected default Vercel deployment URL as the Daraja callback. The callback must be reachable by Safaricom without interactive authentication.
+
+## Withdrawal fee control
+
+The administrator page now includes an MFA-protected KES withdrawal fee setting. It reads the withdrawal_fee_settings table and updates the fee through the audited set_withdrawal_fee database function. The fee remains disabled by default; the customer withdrawal panel displays the fee state and disables submission until an authorized administrator enables it. The reserve_mpesa_withdrawal database function independently rechecks that the configured fee is enabled and matches the submitted fee, preventing a client-side bypass.
+
+A withdrawal request reserves funds and waits for administrator review. Approval is not payout. Daraja B2C payout execution is not implemented, so no automatic M-Pesa payout is sent.
 
 ## Current limitations
 
-- KES only. Cross-currency deposit conversion is not enabled.
-- No production Daraja mode until owner approval.
-- No database migration has been applied to a BinX Supabase project.
-- No live or sandbox payment has yet been executed.
-- Provider callback delivery, timeout and reconciliation need end-to-end sandbox testing.
+- KES only; cross-currency deposit conversion is not enabled.
+- No successful sandbox payment has been executed end-to-end.
+- No production payment is enabled.
+- Card deposits are not connected to an approved acquiring provider; do not collect card details.
+- A lost STK response without a stored CheckoutRequestID requires provider-confirmed support reconciliation; automatic matching is not implemented.
