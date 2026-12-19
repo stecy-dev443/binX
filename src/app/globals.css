@@ -1110,3 +1110,24 @@ html{scroll-behavior:auto}
 .demo-history-row{display:grid;grid-template-columns:1fr .8fr .9fr 1.5fr;gap:8px;align-items:center;padding:7px 0;border-top:1px solid #26313a;font-size:10px;font-variant-numeric:tabular-nums}
 .demo-history-row time{text-align:right;color:#8996a1;font-size:9px}
 @media(max-width:520px){.demo-balance-strip{padding:9px 10px;gap:5px}.demo-balance-strip strong{font-size:10px}.demo-history-row{grid-template-columns:1fr .7fr .8fr;gap:5px}.demo-history-row time{grid-column:1/-1;text-align:left}}
+
+/* Dual-mode trading terminal: demo available, live gated */
+.trading-modes-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.85fr);gap:12px;align-items:start}
+.trading-modes-grid>.terminal-order-entry{min-width:0}
+.live-trading-status{min-width:0;min-height:100%;padding:15px;border:1px solid #493d27;border-radius:10px;background:linear-gradient(155deg,#1b2023 0%,#151a1e 70%,#191b1b 100%);color:#dce2e7}
+.live-trading-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.live-trading-head>div{display:flex;align-items:center;gap:7px;color:#c4a45a;font-size:9px;font-weight:850;letter-spacing:1px}
+.live-lock-dot{width:7px;height:7px;border-radius:50%;background:#d5a94b;box-shadow:0 0 9px #d5a94b66}
+.live-locked-pill{border:1px solid #715a2c;border-radius:999px;padding:4px 8px;background:#2a2419;color:#e0bd69;font-size:8px;font-weight:850;letter-spacing:.6px}
+.live-trading-status h3{margin:15px 0 7px;color:#f0f2f4;font-size:15px}
+.live-trading-summary{margin:0;color:#9eabb5;font-size:10px;line-height:1.6}
+.live-control-state{display:grid;gap:5px;margin:13px 0;padding:10px;border:1px solid #3e3a2c;border-radius:7px;background:#201f1a}
+.live-control-state strong{color:#e5c66e;font-size:10px}
+.live-control-state span{color:#9ea8b0;font-size:9px}
+.live-gates{display:grid;gap:8px}
+.live-gates>strong{font-size:10px;color:#d8e0e5}
+.live-gates ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.live-gates li{position:relative;padding-left:15px;color:#aab4bc;font-size:9px;line-height:1.5}
+.live-gates li:before{content:"";position:absolute;left:1px;top:5px;width:6px;height:6px;border:1px solid #9b7837;border-radius:50%}
+.live-trading-foot{margin:13px 0 0;padding-top:10px;border-top:1px solid #30363a;color:#87949e;font-size:9px;line-height:1.55}
+@media(max-width:760px){.trading-modes-grid{grid-template-columns:1fr}.live-trading-status{min-height:0}}
