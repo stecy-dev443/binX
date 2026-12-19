@@ -4,11 +4,11 @@ import { RefreshCw, ShieldCheck } from "lucide-react";
 type Trade = {id:string;symbol:string;side:"buy"|"sell";quantity:string|number;reference_price:string|number;created_at:string};
 type Snapshot = {balances:{usdt:string|number;btc:string|number;eth:string|number};trades:Trade[]};
 const fmt=(v:string|number,d=6)=>Number(v).toLocaleString("en-US",{maximumFractionDigits:d});
-export function DemoTradingPanel({symbol,marketPrice}:{symbol:string;marketPrice:string|null}) {
+export function DemoTradingPanel({symbol,marketPrice,onTrades}:{symbol:string;marketPrice:string|null;onTrades?:(trades:Trade[])=>void}) {
  const [side,setSide]=useState<"buy"|"sell">("buy"),[quantity,setQuantity]=useState("0.001"),[snapshot,setSnapshot]=useState<Snapshot|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState("");
  const supported=symbol==="BTCUSDT"||symbol==="ETHUSDT";
  const refresh=useCallback(async()=>{try{const r=await fetch("/api/demo-trading",{cache:"no-store"});const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo account unavailable.");setSnapshot(j);}catch(e){setMessage(e instanceof Error?e.message:"Demo account unavailable.");}},[]);
- useEffect(()=>{void refresh();},[refresh]);
+ useEffect(()=>{void refresh();},[refresh]);\n useEffect(()=>{onTrades?.(snapshot?.trades??[]);},[snapshot?.trades,onTrades]);
  async function submit(e:React.FormEvent<HTMLFormElement>){e.preventDefault();const qty=Number(quantity);if(!supported||!Number.isFinite(qty)||qty<=0)return;setBusy(true);setMessage("");try{const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({symbol,side,quantity:qty})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo order failed.");setMessage("Simulated demo fill recorded at the latest public reference quote.");await refresh();}catch(e){setMessage(e instanceof Error?e.message:"Demo order failed.");}finally{setBusy(false);}}
  const b=snapshot?.balances;
  return <section className="terminal-order-entry demo-order-entry">
@@ -24,8 +24,8 @@ export function DemoTradingPanel({symbol,marketPrice}:{symbol:string;marketPrice
     {!supported&&<p className="demo-hint">Demo execution is currently enabled for BTC/USDT and ETH/USDT. Other markets remain view-only.</p>}
     {message&&<p className="demo-feedback" role="status">{message}</p>}
    </form>
-   <div className="terminal-order-notice demo-notice"><ShieldCheck size={20}/><strong>Simulated execution only</strong><p>Orders use the latest public Binance reference price and isolated test credits. They do not enter a real order book, use BinX liquidity, or move customer funds.</p><button type="button" className="demo-refresh" onClick={()=>void refresh()} disabled={busy}><RefreshCw size={13}/> Refresh demo account</button></div>
+   <div className="terminal-order-notice demo-notice"><ShieldCheck size={18}/><strong>Demo account</strong><p>Practice orders use test funds and public reference prices. No real money is involved.</p></div>
   </div>
-  <div className="demo-history"><strong>Recent demo fills</strong>{snapshot?.trades?.length?snapshot.trades.slice(0,8).map(t=><div className="demo-history-row" key={t.id}><span className={t.side==="buy"?"market-up":"market-down"}>{t.side.toUpperCase()} {t.symbol.replace("USDT","")}</span><span>{fmt(t.quantity,8)}</span><span>${fmt(t.reference_price,2)}</span><time>{new Date(t.created_at).toLocaleString()}</time></div>):<p className="demo-hint">No demo fills yet. Your test activity will appear here.</p>}</div>
+  
  </section>;
 }
