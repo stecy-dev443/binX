@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Activity, Clock3, LockKeyhole, Search, ShieldCheck } from "lucide-react";
+import { Activity, Clock3, Search } from "lucide-react";
+import { DemoTradingPanel } from "@/components/demo-trading-panel";
 import { TradingChart } from "@/components/trading-chart";
 
 type Market = { symbol: string; name: string; price: string; changePercent: string; observedAt: string };
@@ -12,7 +13,6 @@ type RecentTrade = { id: string; price: string; quantity: string; time: number; 
 
 const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","GRAMUSDT","SUIUSDT","NEARUSDT"];
 const activityTabs = ["Open orders", "Order history", "Trade history", "Funds"];
-const orderTypes = ["Limit", "Market", "Stop-limit"];
 
 function price(value: string | number, maximumFractionDigits = 8) {
   const number = Number(value);
@@ -25,8 +25,6 @@ export function TradingTerminal() {
   const [symbol, setSymbol] = useState(pairs.includes(requested) ? requested : "BTCUSDT");
   const [data, setData] = useState<MarketResponse | null>(null);
   const [tab, setTab] = useState(activityTabs[0]);
-  const [orderType, setOrderType] = useState("Limit");
-  const [orderSide, setOrderSide] = useState<"buy" | "sell">("buy");
   const [marketSearch, setMarketSearch] = useState("");
   const [rightTab, setRightTab] = useState<"markets" | "trades">("markets");
   const [bids, setBids] = useState<DepthLevel[]>([]);
@@ -190,29 +188,7 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <section className="terminal-order-entry">
-          <div className="terminal-order-head"><strong>Spot</strong><span className="pill-disabled">Trading unavailable</span></div>
-          <div className="terminal-order-grid">
-            <div className="terminal-order-form">
-              <div className="terminal-side-switch">
-                <button type="button" className={orderSide === "buy" ? "active buy" : ""} onClick={() => setOrderSide("buy")}>Buy</button>
-                <button type="button" className={orderSide === "sell" ? "active sell" : ""} onClick={() => setOrderSide("sell")}>Sell</button>
-              </div>
-              <div className="terminal-order-types">{orderTypes.map(type =>
-                <button type="button" key={type} className={orderType === type ? "active" : ""} onClick={() => setOrderType(type)}>{type}</button>
-              )}</div>
-              <label className="terminal-order-field"><span>Price</span><input disabled placeholder={orderType === "Market" ? "Market price" : "0.00"}/><b>USDT</b></label>
-              <label className="terminal-order-field"><span>Amount</span><input disabled placeholder="0.00000000"/><b>{symbol.replace("USDT", "")}</b></label>
-              <div className="terminal-order-total"><span>Available</span><strong>— {orderSide === "buy" ? "USDT" : symbol.replace("USDT", "")}</strong></div>
-              <button type="button" className={"terminal-order-submit " + orderSide} disabled><LockKeyhole size={14}/> Trading not enabled</button>
-            </div>
-            <div className="terminal-order-notice">
-              <ShieldCheck size={20}/>
-              <strong>Order execution is not enabled</strong>
-              <p>BinX will activate Buy and Sell after its matching engine, settlement liquidity, risk controls and operational approvals are connected.</p>
-            </div>
-          </div>
-        </section>
+        <DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null}/>
       </section>
 
       <aside className="terminal-right">
