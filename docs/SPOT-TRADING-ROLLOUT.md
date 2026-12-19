@@ -41,3 +41,10 @@ Do not enable order entry until the owner selects the execution model and approv
 - An isolated Supabase migration test and hosted reconciliation before any schema deployment.
 
 No customer orders, fake balances or simulated liquidity are permitted in production.
+
+
+## Parallel paper-trading track — 19 December 2026
+
+An authenticated demo paper-trading path is now available in the terminal for BTC/USDT and ETH/USDT. Each customer receives an isolated virtual account (10,000 test USDT, 0.1 test BTC and 1 test ETH). Demo market orders are recorded in dedicated demo tables and execute only at a current public reference quote. Every fill is explicitly labelled `SIMULATED_PAPER_FILL`. This is a learning/testing simulation, not exchange execution, not a real order book, and never touches production wallet balances.
+
+The live-trading schema foundation has also been applied to the hosted database. It currently contains zero configured live markets, zero live orders and zero live fills. All live execution controls remain OFF. The schema is groundwork only: it does not provide order entry, funds reservation, a production matching transaction, custody or settlement. Continue the live rollout gates above before considering activation.
