@@ -14,7 +14,7 @@ type RecentTrade = { id: string; price: string; quantity: string; time: number; 
 type DemoFill = { id:string; symbol:string; side:"buy"|"sell"; quantity:string|number; reference_price:string|number; created_at:string };
 
 const pairs = ["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","GRAMUSDT","SUIUSDT","NEARUSDT"];
-const activityTabs = ["Open orders", "Order history", "Trade history", "Funds"];
+const activityTabs = ["Open positions", "Order history", "Trade history", "Funds"];
 
 function price(value: string | number, maximumFractionDigits = 8) {
   const number = Number(value);
@@ -175,7 +175,7 @@ export function TradingTerminal() {
 
     <div className="terminal-workspace">
       <aside className="terminal-left">
-        <div className="terminal-panel-head"><strong>Order book</strong><span className="terminal-book-unit">USDT</span></div>
+        <div className="terminal-panel-head"><strong>Live order book</strong><span className="terminal-book-unit">USDT</span></div>
         <div className="orderbook-columns"><span>Price (USDT)</span><span>Amount</span><span>Total</span></div>
         <div className="depth-levels depth-asks">{asks.slice().reverse().map((level, index) =>
           <div className="depth-row ask" key={"a" + index}><span>{price(level.price)}</span><span>{price(level.quantity, 5)}</span><span>{price(level.total, 2)}</span></div>
@@ -225,10 +225,10 @@ export function TradingTerminal() {
       <div className="terminal-panel-head"><div className="terminal-tabs" role="tablist" aria-label="Account activity">{activityTabs.map(value =>
         <button type="button" role="tab" aria-selected={tab === value} key={value} className={tab === value ? "active" : ""} onClick={() => setTab(value)}>{value}</button>
       )}</div><span className="terminal-orders-filter">Spot</span></div>
-      {tab === "Open orders" ? (() => {
+      {tab === "Open positions" ? (() => {
         const positions = deriveDemoPositions(demoFills);
-        return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Position</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(position=>{const current=Number(data?.markets.find(x=>x.symbol===position.symbol)?.price);const pnl=Number.isFinite(current)?(current-position.entryPrice)*position.quantity:null;const pct=Number.isFinite(current)&&position.entryPrice>0?(current-position.entryPrice)/position.entryPrice*100:null;return <div className="demo-position-row" key={position.id}><strong>{position.symbol.replace("USDT","")}/USDT <small>#{position.id.slice(0,8)}</small></strong><span>{price(position.quantity,8)}</span><span>${price(position.entryPrice,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Each demo buy appears as a separate position.</span></div>;
-      })() : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Your completed demo fills will appear here.</span></div>}
+        return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Position</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(position=>{const current=Number(data?.markets.find(x=>x.symbol===position.symbol)?.price);const pnl=Number.isFinite(current)?(current-position.entryPrice)*position.quantity:null;const pct=Number.isFinite(current)&&position.entryPrice>0?(current-position.entryPrice)/position.entryPrice*100:null;return <div className="demo-position-row" key={position.id}><strong>{position.symbol.replace("USDT","")}/USDT <small>#{position.id.slice(0,8)}</small></strong><span>{price(position.quantity,8)}</span><span>${price(position.entryPrice,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Your live-market simulated positions will appear here.</span></div>;
+      })() : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Every simulated fill is recorded here.</span></div>}
     </div>
     
   </div>;
