@@ -48,6 +48,7 @@ export function TradingTerminal() {
       }
     };
     void load();
+    const marketFallback = window.setInterval(() => void load(), 5000);
     let socket: WebSocket | null = null;
     let retry: number | undefined;
     let delay = 1500;
@@ -83,7 +84,7 @@ export function TradingTerminal() {
       }
     };
     connect();
-    return () => { active = false; if (retry) window.clearTimeout(retry); socket?.close(); };
+    return () => { active = false; window.clearInterval(marketFallback); if (retry) window.clearTimeout(retry); socket?.close(); };
   }, []);
 
   useEffect(() => {
