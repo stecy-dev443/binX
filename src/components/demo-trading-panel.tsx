@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ShieldCheck, Radio, RefreshCw, XCircle, LockKeyhole } from "lucide-react";
+import { ShieldCheck, Radio, RefreshCw, XCircle } from "lucide-react";
 import { calculateDemoPnl } from "@/lib/trading/demo-positions";
 
 type Trade = { id:string; symbol:string; side:"buy"|"sell"; quantity:string|number; reference_price:string|number; created_at:string };
@@ -83,7 +83,6 @@ export function DemoTradingPanel({symbol,marketPrice,marketPrices,onTrades,onOrd
   <div className="terminal-order-head"><strong>Demo order ticket</strong><span className="pill-demo"><Radio size={12}/> PUBLIC MARKET · VIRTUAL FUNDS</span></div>
   <div className="demo-account-overview">
    <article className="demo-account-card active"><div><span>DEMO ACCOUNT</span><b className="demo-account-state">SIMULATED</b></div><small>Total account balance · USDT value</small><strong className="demo-account-value">{snapshot?money(accountValue):"Loading…"}</strong><div className="demo-pnl-pair"><span>Realised P&L <b className={pnl.realized>=0?"market-up":"market-down"}>{snapshot?money(pnl.realized):"—"}</b></span><span>Unrealised P&L <b className={pnl.unrealized>=0?"market-up":"market-down"}>{snapshot?money(pnl.unrealized):"—"}</b></span></div><div className="demo-total-pnl"><span>Total trading P&L</span><strong className={pnl.total>=0?"market-up":"market-down"}>{snapshot?money(pnl.total):"—"}</strong></div></article>
-   <article className="demo-account-card live-locked"><div><span>LIVE ACCOUNT</span><b className="demo-account-state locked"><LockKeyhole size={11}/> LOCKED</b></div><small>Real-money account balance</small><strong className="demo-account-value">Not connected</strong><div className="demo-live-note">Live execution is deliberately disabled. The live ledger, custody, liquidity and settlement track is being developed separately alongside DEMO; no simulated balance is shown as real money.</div></article>
   </div>
   <div className="demo-balance-strip">
    <div><small>Available USDT</small><strong>{balances?fmt(balances.USDT??0,2):loading?"Loading…":"—"}</strong></div>
