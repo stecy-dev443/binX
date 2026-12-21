@@ -158,7 +158,8 @@ export function TradingTerminal() {
     const query = marketSearch.trim().toLowerCase();
     return !query || item.symbol.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
   }), [data?.markets, marketSearch]);
-  const handleDemoTrades = useCallback((fills: DemoFill[]) => setDemoFills(fills), []);\n  const handleDemoOrders = useCallback((orders: DemoOrder[]) => setDemoOrders(orders), []);
+  const handleDemoTrades = useCallback((fills: DemoFill[]) => setDemoFills(fills), []);
+  const handleDemoOrders = useCallback((orders: DemoOrder[]) => setDemoOrders(orders), []);
   const bestBid = bids[0]?.price;
   const bestAsk = asks[0]?.price;
   const spread = bestBid && bestAsk ? Number(bestAsk) - Number(bestBid) : null;
