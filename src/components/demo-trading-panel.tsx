@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ShieldCheck, Radio, RefreshCw, XCircle } from "lucide-react";
+import { ShieldCheck, Radio, RefreshCw, XCircle, LockKeyhole } from "lucide-react";
+import { calculateDemoPnl } from "@/lib/trading/demo-positions";
 
 type Trade = { id:string; symbol:string; side:"buy"|"sell"; quantity:string|number; reference_price:string|number; created_at:string };
 export type DemoOrder = { id:string; symbol:string; side:"buy"|"sell"; order_type:"limit"|"stop"; quantity:string|number; trigger_price:string|number; status:"open"|"filled"|"cancelled"; filled_price?:string|number|null; created_at:string };
@@ -8,10 +9,10 @@ type Snapshot = { balances:Record<string,string|number>; trades:Trade[]; orders:
 const fmt=(v:string|number,d=6)=>Number(v).toLocaleString("en-US",{maximumFractionDigits:d});
 const pct=[25,50,75,100] as const;
 
-export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:string;marketPrice:string|null;onTrades?:(trades:Trade[])=>void;onOrders?:(orders:DemoOrder[])=>void}) {
+export function DemoTradingPanel({symbol,marketPrice,marketPrices,onTrades,onOrders}:{symbol:string;marketPrice:string|null;marketPrices:Record<string,number>;onTrades?:(trades:Trade[])=>void;onOrders?:(orders:DemoOrder[])=>void}) {
  const [side,setSide]=useState<"buy"|"sell">("buy");
  const [orderType,setOrderType]=useState<"market"|"limit"|"stop">("market");
- const [quantity,setQuantity]=useState("0.001");
+ const [quantity,setQuantity]=useState("1");
  const [triggerPrice,setTriggerPrice]=useState("");
  const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
  const [busy,setBusy]=useState(false);
@@ -27,6 +28,13 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:
  const qty=Number(quantity);
  const notional=Number.isFinite(qty)&&qty>0&&executionPrice>0?qty*executionPrice:0;
  const openOrders=(snapshot?.orders??[]).filter(order=>order.status==="open"&&order.symbol===symbol);
+ const accountValue=Object.entries(balances??{}).reduce((sum,[asset,raw])=>{
+  const amount=Number(raw);if(!Number.isFinite(amount)||amount<0)return sum;
+  if(asset==="USDT")return sum+amount;
+  const mark=marketPrices[asset+"USDT"];return sum+(Number.isFinite(mark)&&mark>0?amount*mark:0);
+ },0);
+ const pnl=calculateDemoPnl(snapshot?.trades??[],marketPrices);
+ const money=(value:number)=> (value<0?"-$":"$")+Math.abs(value).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 
  const refresh=useCallback(async()=>{
   try {
@@ -56,7 +64,7 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:
    const pending=orderType!=="market";
    const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending?{action:"pending",symbol,side,quantity:qty,orderType,triggerPrice:executionPrice}:{action:"market",symbol,side,quantity:qty})});
    const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo order failed.");
-   await refresh();setMessage(pending?side.toUpperCase()+" "+orderType+" order placed and funds reserved.":side.toUpperCase()+" filled: "+fmt(qty,8)+" "+base+" at the public market reference.");
+   await refresh();const executed=Number(j.trade?.quantity??j.order?.quantity??qty);setMessage(pending?side.toUpperCase()+" "+orderType+" order placed: "+fmt(executed,8)+" "+base+". Funds reserved.":side.toUpperCase()+" filled exactly "+fmt(executed,8)+" "+base+" at the public market reference.");
   } catch(e) {setMessage(e instanceof Error?e.message:"Demo order failed.");}
   finally {setBusy(false);}
  }
@@ -73,6 +81,10 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:
 
  return <section className="terminal-order-entry demo-order-entry">
   <div className="terminal-order-head"><strong>Demo order ticket</strong><span className="pill-demo"><Radio size={12}/> PUBLIC MARKET · VIRTUAL FUNDS</span></div>
+  <div className="demo-account-overview">
+   <article className="demo-account-card active"><div><span>DEMO ACCOUNT</span><b className="demo-account-state">SIMULATED</b></div><small>Total account balance · USDT value</small><strong className="demo-account-value">{snapshot?money(accountValue):"Loading…"}</strong><div className="demo-pnl-pair"><span>Realised P&L <b className={pnl.realized>=0?"market-up":"market-down"}>{snapshot?money(pnl.realized):"—"}</b></span><span>Unrealised P&L <b className={pnl.unrealized>=0?"market-up":"market-down"}>{snapshot?money(pnl.unrealized):"—"}</b></span></div><div className="demo-total-pnl"><span>Total trading P&L</span><strong className={pnl.total>=0?"market-up":"market-down"}>{snapshot?money(pnl.total):"—"}</strong></div></article>
+   <article className="demo-account-card live-locked"><div><span>LIVE ACCOUNT</span><b className="demo-account-state locked"><LockKeyhole size={11}/> LOCKED</b></div><small>Real-money account balance</small><strong className="demo-account-value">Not connected</strong><div className="demo-live-note">Live execution is deliberately disabled. The live ledger, custody, liquidity and settlement track is being developed separately alongside DEMO; no simulated balance is shown as real money.</div></article>
+  </div>
   <div className="demo-balance-strip">
    <div><small>Available USDT</small><strong>{balances?fmt(balances.USDT??0,2):loading?"Loading…":"—"}</strong></div>
    <div><small>Available {base}</small><strong>{balances?fmt(balances[base]??0,8):loading?"Loading…":"—"}</strong></div>
@@ -82,7 +94,7 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:
    <div className="terminal-side-switch"><button type="button" className={side==="buy"?"active buy":""} onClick={()=>setSide("buy")}>Buy / Long</button><button type="button" className={side==="sell"?"active sell":""} onClick={()=>setSide("sell")}>Sell</button></div>
    <label className="terminal-order-field"><span>Order type</span><select value={orderType} onChange={e=>setOrderType(e.target.value as "market"|"limit"|"stop")}><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop trigger</option></select><b>DEMO</b></label>
    {orderType!=="market"&&<label className="terminal-order-field"><span>{orderType==="limit"?"Limit price":"Stop price"}</span><input type="number" min="0.00000001" step="any" value={triggerPrice} onChange={e=>setTriggerPrice(e.target.value)} placeholder="USDT price" required/><b>USDT</b></label>}
-   <label className="terminal-order-field"><span>Amount</span><input type="number" min="0.00000001" max="1000000" step="any" value={quantity} onChange={e=>setQuantity(e.target.value)} required/><b>{base}</b></label>
+   <label className="terminal-order-field"><span>Amount ({base})</span><input type="number" min="0.00000001" max="1000000" step="any" value={quantity} onChange={e=>setQuantity(e.target.value)} required/><b>{base}</b></label>
    <div className="demo-size-row">{pct.map(p=><button type="button" key={p} onClick={()=>setPercent(p)}>{p}%</button>)}</div>
    <div className="terminal-order-total"><span>Available to {side}</span><strong>{fmt(available,8)} {side==="buy"?"USDT":base}</strong></div>
    <div className="terminal-order-total"><span>Estimated order value</span><strong>{executionPrice>0?"$"+estimated:"Waiting for price"}</strong></div>
