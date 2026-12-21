@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { PointerEvent } from "react";
 import { Activity, AlertCircle, RefreshCw, Minus, TrendingUp, Trash2, ZoomIn, ZoomOut, Maximize2 } from "lucide-react";
 
@@ -8,6 +8,7 @@ type Candle = { time: number; open: number; high: number; low: number; close: nu
 type ChartPayload = { symbol: string; interval: string; fetchedAt: string; candles: Candle[] };
 const intervals = ["1m", "5m", "15m", "1h", "4h", "1d"] as const;
 type Interval = typeof intervals[number];
+const EMPTY_CANDLES: Candle[] = [];
 
 function price(value: number) {
   return value >= 1000 ? value.toLocaleString("en-US", { maximumFractionDigits: 2 }) : value >= 1 ? value.toFixed(4) : value.toPrecision(5);
@@ -18,9 +19,8 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [kind, setKind] = useState<"Candles" | "Line">("Candles");
   const [showEma, setShowEma] = useState(false);
   const [payload, setPayload] = useState<ChartPayload | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState("");
+  const [requestState, setRequestState] = useState<{ key: string; status: "idle" | "success" | "error"; error: string }>({ key: "", status: "idle", error: "" });
+  const [streamError, setStreamError] = useState("");
   const [pointerX, setPointerX] = useState<number | null>(null);
   const [zoom, setZoom] = useState(1);
   const [panOffset, setPanOffset] = useState(0);
@@ -28,19 +28,15 @@ export function TradingChart({ symbol }: { symbol: string }) {
   const [selectedDrawing, setSelectedDrawing] = useState<number | null>(null);
   const [editing, setEditing] = useState<{index:number;point:"start"|"end"}|null>(null);
   const [refreshNonce, setRefreshNonce] = useState(0);
+  const requestKey = `${symbol}:${interval}:${refreshNonce}`;
   const [drawingTool, setDrawingTool] = useState<"none" | "horizontal" | "trend">("none");
   const [pendingPoint, setPendingPoint] = useState<{x:number;y:number}|null>(null);
   const [drawings, setDrawings] = useState<Array<{x1:number;y1:number;x2:number;y2:number}>>([]);
-  const hasPayload = useRef(false);
-  hasPayload.current = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
+  const hasMatchingPayload = Boolean(payload && payload.symbol === symbol && payload.interval === interval);
 
   useEffect(() => {
     let mounted = true;
     const controller = new AbortController();
-    if (!hasPayload.current) setLoading(true);
-    else setRefreshing(true);
-    setError("");
-
     async function loadHistory() {
       try {
         const response = await fetch(`/api/markets/klines?symbol=${encodeURIComponent(symbol)}&interval=${interval}&limit=100`, {
@@ -56,23 +52,20 @@ export function TradingChart({ symbol }: { symbol: string }) {
           (i === 0 || c.time > all[i - 1].time)
         );
         if (!valid) throw new Error("The chart provider returned incomplete or out-of-order candles.");
-        if (mounted) { setPayload(result); hasPayload.current = true; setError(""); }
+        if (mounted) { setPayload(result); setRequestState({ key: requestKey, status: "success", error: "" }); setStreamError(""); }
       } catch (cause) {
         if (mounted && !(cause instanceof DOMException && cause.name === "AbortError")) {
-          if (!hasPayload.current) setError(cause instanceof Error ? cause.message : "Chart data is temporarily unavailable.");
-          else setError("Live stream reconnecting — showing the last verified candles.");
+          setRequestState({ key: requestKey, status: "error", error: cause instanceof Error ? cause.message : "Chart data is temporarily unavailable." });
         }
-      } finally {
-        if (mounted) { setLoading(false); setRefreshing(false); }
       }
     }
 
     void loadHistory();
     return () => { mounted = false; controller.abort(); };
-  }, [symbol, interval, refreshNonce]);
+  }, [symbol, interval, refreshNonce, requestKey]);
 
   useEffect(() => {
-    if (!payload || payload.symbol !== symbol || payload.interval !== interval) return;
+    if (!hasMatchingPayload) return;
     let mounted = true;
     let socket: WebSocket | null = null;
     let reconnectTimer: number | undefined;
@@ -103,7 +96,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         else return previous;
         return { ...previous, candles: next.slice(-200), fetchedAt: new Date().toISOString() };
       });
-      setError("");
+      setStreamError("");
     };
 
     const connect = () => {
@@ -113,7 +106,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         socket.onopen = () => {
           reconnectDelay = 2000;
           if (fallbackTimer !== undefined) { window.clearInterval(fallbackTimer); fallbackTimer = undefined; }
-          setError("");
+          setStreamError("");
         };
         socket.onmessage = event => {
           try { applyLiveCandle(JSON.parse(String(event.data))); } catch { /* ignore malformed stream frames */ }
@@ -121,7 +114,7 @@ export function TradingChart({ symbol }: { symbol: string }) {
         socket.onerror = () => socket?.close();
         socket.onclose = () => {
           if (!mounted) return;
-          setError("Live feed reconnecting — retaining the last verified price.");
+          setStreamError("Live feed reconnecting — retaining the last verified price.");
           if (fallbackTimer === undefined) {
             fallbackTimer = window.setInterval(async () => {
               try {
@@ -151,10 +144,14 @@ export function TradingChart({ symbol }: { symbol: string }) {
       if (fallbackTimer !== undefined) window.clearInterval(fallbackTimer);
       socket?.close();
     };
-  }, [symbol, interval, Boolean(payload && payload.symbol === symbol && payload.interval === interval)]);
+  }, [symbol, interval, hasMatchingPayload]);
 
   const visiblePayload = payload?.symbol === symbol && payload.interval === interval ? payload : null;
-  const candles = visiblePayload?.candles ?? [];
+  const requestMatches = requestState.key === requestKey;
+  const loading = !visiblePayload && !(requestMatches && requestState.status === "error");
+  const refreshing = Boolean(visiblePayload) && !(requestMatches && requestState.status === "success");
+  const error = requestMatches && requestState.status === "error" ? requestState.error : streamError;
+  const candles = visiblePayload?.candles ?? EMPTY_CANDLES;
   const geometry = useMemo(() => {
     if (candles.length < 2) return null;
     const left = 12, top = 16, width = 900, height = 300;
@@ -205,6 +202,5 @@ export function TradingChart({ symbol }: { symbol: string }) {
         <text x="12" y="350" className="chart-axis">{new Date(candles[0].time).toLocaleString()}</text><text x="930" y="350" textAnchor="end" className="chart-axis">{new Date(candles[candles.length-1].time).toLocaleString()}</text></g>
       </svg> : <div className="bx-chart-state">{loading ? <><RefreshCw size={18} className="chart-spin"/><strong>Loading verified market candles…</strong></> : <><AlertCircle size={20}/><strong>{error || "Chart data unavailable"}</strong><span>No sample or fabricated candles are displayed.</span><button type="button" className="outline-action" onClick={() => setRefreshNonce(v => v + 1)}>Try again</button></>}</div>}
     </div>
-    <div className="bx-chart-footer"><span><Activity size={13}/> {loading ? "Connecting" : error ? "Last verified data" : "Auto-refresh active"}</span><span>{visiblePayload ? "Updated " + new Date(visiblePayload.fetchedAt).toLocaleTimeString() : "Waiting for provider"}</span><span>{drawingTool === "horizontal" ? "Tap chart to place a price level" : drawingTool === "trend" ? "Tap two points to draw a trend line" : "Drag to pan · select a drawing to edit · drawings are temporary"}</span></div>
   </section>;
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { AdminWithdrawalQueue, type WithdrawalQueueItem } from "@/components/admin-withdrawal-queue";
+import { AdminWithdrawalFeeSettings } from "@/components/admin-withdrawal-fee-settings";
 
 export default async function AdminPage() {
   let session;
@@ -28,8 +29,12 @@ export default async function AdminPage() {
     </main>;
   }
 
-  const { data, error } = await admin.rpc("get_withdrawal_queue", { p_limit: 100 });
+  const [{ data, error }, { data: feeSettings, error: feeError }] = await Promise.all([
+    admin.rpc("get_withdrawal_queue", { p_limit: 100 }),
+    admin.from("withdrawal_fee_settings").select("fee_minor,enabled").eq("currency_code", "KES").maybeSingle()
+  ]);
   const withdrawals = (data ?? []) as WithdrawalQueueItem[];
+  const initialFee = { enabled: Boolean(feeSettings?.enabled), feeMinor: String(feeSettings?.fee_minor ?? "0") };
   return <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
     <header style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
       <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
@@ -38,6 +43,7 @@ export default async function AdminPage() {
     <div className="eyebrow" style={{marginTop:50}}>Financial operations</div>
     <h1 style={{fontSize:42,letterSpacing:-2}}>Withdrawal review.</h1>
     <p className="hero-copy">Approve or reject reserved requests. Approval is not payout confirmation; only verified provider settlement can mark a request paid.</p>
+    <AdminWithdrawalFeeSettings initialFee={initialFee} initialError={Boolean(feeError)} />
     {error ? <div className="notice">Withdrawal queue could not be loaded. Check that the latest database migrations have been applied.</div> : <AdminWithdrawalQueue initialItems={withdrawals} />}
   </main>;
 }

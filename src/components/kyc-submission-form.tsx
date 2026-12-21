@@ -24,7 +24,7 @@ const statusCopy: Record<string, { title: string; detail: string }> = {
   expired: { title: "Verification expired", detail: "Submit updated identity documents to renew your verification." }
 };
 
-export function KycSubmissionForm() {
+export function KycSubmissionForm({ workflowEnabled }: { workflowEnabled: boolean }) {
   const [kycCase, setKycCase] = useState<KycCase | null>(null);
   const [loading, setLoading] = useState(true);
   const [statusUnavailable, setStatusUnavailable] = useState(false);
@@ -39,8 +39,6 @@ export function KycSubmissionForm() {
   const [consent, setConsent] = useState(false);
 
   async function loadStatus() {
-    setLoading(true);
-    setStatusUnavailable(false);
     try {
       const response = await fetch("/api/kyc", { cache: "no-store" });
       const payload = await response.json();
@@ -53,7 +51,23 @@ export function KycSubmissionForm() {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void loadStatus(); }, []);
+  useEffect(() => {
+    let active = true;
+    fetch("/api/kyc", { cache: "no-store" })
+      .then(async response => {
+        const payload = await response.json();
+        if (!response.ok) throw new Error(payload.error || "Verification status could not be loaded.");
+        if (active) { setKycCase(payload.case ?? null); setStatusUnavailable(false); }
+      })
+      .catch(error => {
+        if (active) {
+          setStatusUnavailable(true);
+          setMessage(error instanceof Error ? error.message : "Verification status could not be loaded.");
+        }
+      })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -98,7 +112,7 @@ export function KycSubmissionForm() {
       <span className="kyc-customer-icon"><ShieldCheck size={22}/></span>
     </div>
     {loading ? <div className="kyc-customer-state">Loading your verification status…</div>
-    : statusUnavailable ? <div className="kyc-customer-state" role="alert"><strong>Verification status unavailable</strong><p>We could not safely confirm your current case. Please retry before submitting documents.</p><button type="button" className="customer-primary-link" onClick={() => void loadStatus()}>Try again</button></div>
+    : statusUnavailable ? <div className="kyc-customer-state" role="alert"><strong>Verification status unavailable</strong><p>We could not safely confirm your current case. Please retry before submitting documents.</p><button type="button" className="customer-primary-link" onClick={() => { setLoading(true); setStatusUnavailable(false); setMessage(""); void loadStatus(); }}>Try again</button></div>
     : copy ? <div className={"kyc-customer-state kyc-status-" + status}>
         <div className="kyc-customer-state-title"><FileCheck2 size={18}/><strong>{copy.title}</strong></div>
         <p>{copy.detail}</p>
@@ -107,7 +121,10 @@ export function KycSubmissionForm() {
         {kycCase?.expires_at && <small>Valid until {new Date(kycCase.expires_at).toLocaleDateString()}</small>}
       </div>
     : <div className="kyc-customer-state"><strong>Not started</strong><p>You can complete verification later. Some account actions will remain restricted until your identity is approved.</p></div>}
-    {!loading && !statusUnavailable && status !== "approved" && status !== "pending" && status !== "suspended" && (
+    {!loading && !statusUnavailable && !workflowEnabled && status !== "approved" && status !== "pending" && status !== "suspended" && (
+      <div className="kyc-customer-state" role="status"><strong>Verification submissions temporarily unavailable</strong><p>Your existing case status is still available, but new documents cannot be accepted safely while the verification service is being prepared. Please do not send identity documents through chat or email.</p></div>
+    )}
+    {workflowEnabled && !loading && !statusUnavailable && status !== "approved" && status !== "pending" && status !== "suspended" && (
       <form className="kyc-customer-form" onSubmit={submit}>
         <div className="kyc-form-grid">
           <label>Full legal name<input required minLength={2} maxLength={120} autoComplete="name" value={fullLegalName} onChange={e=>setFullLegalName(e.target.value)} placeholder="As shown on your document"/></label>
@@ -117,7 +134,7 @@ export function KycSubmissionForm() {
         </div>
         <div className="kyc-upload-grid">
           <label className="kyc-upload"><UploadCloud size={19}/><strong>Identity document</strong><span>JPG, PNG, WebP or PDF · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp,application/pdf" onChange={e=>setIdentityDocument(e.target.files?.[0] ?? null)}/><small>{identityDocument?.name ?? "Choose ID or passport file"}</small></label>
-          <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 10 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
+          <label className="kyc-upload"><UploadCloud size={19}/><strong>Selfie photograph</strong><span>JPG, PNG or WebP · Max 2 MB</span><input required type="file" accept="image/jpeg,image/png,image/webp" onChange={e=>setSelfie(e.target.files?.[0] ?? null)}/><small>{selfie?.name ?? "Choose a clear selfie"}</small></label>
         </div>
         <label className="kyc-consent"><input type="checkbox" required checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>I confirm these details are accurate and agree to BinX processing my identity documents for verification and account security.</span></label>
         <p className="kyc-privacy-note">Your files are private and visible only to authorized verification reviewers. Never send identity documents through chat or email.</p>

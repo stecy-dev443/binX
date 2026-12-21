@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -24,6 +25,9 @@ export async function GET() {
   try {
     const actor = await getReviewer();
     if ("response" in actor) return actor.response;
+    if (!isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)) {
+      return NextResponse.json({ error: "KYC review is temporarily unavailable while the hosted verification schema is being reconciled." }, { status: 503 });
+    }
     const { data, error } = await actor.service.from("kyc_cases")
       .select("id,user_id,full_legal_name,date_of_birth,identity_document_type,issuing_country,status,automation_status,automation_provider,automation_flags,document_object_paths,selfie_object_path,submitted_at")
       .in("status", ["pending", "needs_more_info"])
@@ -65,6 +69,9 @@ export async function PATCH(request: NextRequest) {
     if (request.headers.get("origin") !== request.nextUrl.origin) return NextResponse.json({ error: "Cross-origin request rejected." }, { status: 403 });
     const actor = await getReviewer();
     if ("response" in actor) return actor.response;
+    if (!isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)) {
+      return NextResponse.json({ error: "KYC review is temporarily unavailable while the hosted verification schema is being reconciled." }, { status: 503 });
+    }
     const parsed = decisionSchema.safeParse(await request.json());
     if (!parsed.success) return NextResponse.json({ error: "Invalid KYC decision." }, { status: 400 });
     if (!parsed.data.reason) {

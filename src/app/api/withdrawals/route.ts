@@ -19,9 +19,15 @@ export async function GET() {
     const { data: { user } } = await session.auth.getUser();
     if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
     const admin = createSupabaseAdminClient();
-    const { data, error } = await admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 });
-    if (error) throw error;
-    return NextResponse.json({ withdrawals: data ?? [] }, { headers: { "Cache-Control": "no-store" } });
+    const [{ data, error }, { data: feeSettings, error: feeError }] = await Promise.all([
+      admin.rpc("get_customer_withdrawals", { p_owner_id: user.id, p_limit: 30 }),
+      admin.from("withdrawal_fee_settings").select("fee_minor,enabled").eq("currency_code", "KES").maybeSingle()
+    ]);
+    if (error || feeError) throw error ?? feeError;
+    return NextResponse.json({
+      withdrawals: data ?? [],
+      fee: { enabled: Boolean(feeSettings?.enabled), feeMinor: String(feeSettings?.fee_minor ?? "0") }
+    }, { headers: { "Cache-Control": "no-store" } });
   } catch {
     return NextResponse.json({ error: "Withdrawal history is unavailable." }, { status: 503 });
   }
@@ -67,11 +73,15 @@ export async function POST(request: NextRequest) {
     }
     if (amountMinor <= 0n) return NextResponse.json({ error: "Withdrawal amount must be greater than zero." }, { status: 400 });
 
-    const { data: feeSettings, error: feeError } = await admin.rpc("get_withdrawal_fee", { p_currency_code: "KES" });
-    if (feeError || !feeSettings?.enabled) {
+    const { data: feeSettings, error: feeError } = await admin.from("withdrawal_fee_settings")
+      .select("fee_minor,enabled").eq("currency_code", "KES").maybeSingle();
+    if (feeError) {
+      return NextResponse.json({ error: "KES withdrawal fee schedule could not be verified. Please try again later." }, { status: 503 });
+    }
+    if (!feeSettings?.enabled) {
       return NextResponse.json({ error: "KES withdrawal fee schedule is not enabled. Withdrawal requests are disabled until fees are approved." }, { status: 409 });
     }
-    const feeMinor = BigInt(feeSettings.feeMinor);
+    const feeMinor = BigInt(feeSettings.fee_minor);
 
     const { data: withdrawalId, error } = await admin.rpc("reserve_mpesa_withdrawal", {
       p_owner_id: user.id,

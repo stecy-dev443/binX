@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 
 export const dynamic = "force-dynamic";
-const allowedSymbols = new Set(["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","TONUSDT","SUIUSDT","NEARUSDT"]);
+const allowedSymbols = new Set(["BTCUSDT","ETHUSDT","BNBUSDT","SOLUSDT","XRPUSDT","ADAUSDT","DOGEUSDT","TRXUSDT","LINKUSDT","AVAXUSDT","DOTUSDT","LTCUSDT","BCHUSDT","GRAMUSDT","SUIUSDT","NEARUSDT"]);
 const allowedIntervals = new Set(["1m", "5m", "15m", "1h", "4h", "1d"]);
 type BinanceKline = [number, string, string, string, string, string, ...unknown[]];
 

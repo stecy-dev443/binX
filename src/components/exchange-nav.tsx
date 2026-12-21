@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { SignOutButton } from "@/components/sign-out-button";
@@ -14,11 +15,11 @@ import {
 
 const serviceLinks = [
   { title: "Promotions", description: "Campaigns, bonuses and rewards", href: "/discover#promotions", icon: Gift },
-  { title: "P2P marketplace", description: "Buy and sell directly with people", href: "/discover#p2p", icon: Users },
-  { title: "Learn & Earn", description: "Learn crypto and collect rewards", href: "/discover#learn-earn", icon: GraduationCap, soon: true },
+  { title: "P2P marketplace", description: "Preview of the planned peer-to-peer marketplace", href: "/discover#p2p", icon: Users, soon: true },
+  { title: "Learn & Earn", description: "Learn crypto and collect rewards", href: "/discover#learn-earn", icon: GraduationCap },
   { title: "BinX Alpha", description: "Explore emerging projects", href: "/discover#binx-alpha", icon: Sparkles, soon: true },
-  { title: "Convert", description: "Convert between supported currencies", href: "/assets#convert", icon: ArrowLeftRight },
-  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-the-day", icon: BookOpen, soon: true },
+  { title: "Convert", description: "Convert between supported currencies", href: "/assets#exchange", icon: ArrowLeftRight },
+  { title: "Word of the Day", description: "A daily crypto learning bite", href: "/discover#word-of-day", icon: BookOpen },
   { title: "Pay Red Packet", description: "Send digital gifts and rewards", href: "/discover#red-packet", icon: Package, soon: true }
 ];
 
@@ -27,16 +28,31 @@ function NavLink({ href, children, onClick, className = "" }: { href: string; ch
 }
 
 export function ExchangeNav() {
+  const pathname = usePathname();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [accountEmail, setAccountEmail] = useState<string | null>(null);
+  const [customerId, setCustomerId] = useState<string | null>(null);
+  const [customerName, setCustomerName] = useState<string | null>(null);
+  const [copiedCustomerName, setCopiedCustomerName] = useState(false);
   const closeDrawer = () => setDrawerOpen(false);
   useEffect(() => {
     try {
       const supabase = createSupabaseBrowserClient();
-      void supabase.auth.getUser().then(({data}) => setAccountEmail(data.user?.email ?? null));
-      const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,session) => setAccountEmail(session?.user?.email ?? null));
+      const syncAccount = (email: string | null) => {
+        setAccountEmail(email);
+        setCustomerId(null);
+        setCustomerName(null);
+        if (email) {
+          void fetch("/api/profile", { cache: "no-store" })
+            .then(response => response.ok ? response.json() : null)
+            .then(payload => { setCustomerId(typeof payload?.profile?.customerId === "string" ? payload.profile.customerId : null); setCustomerName(typeof payload?.profile?.displayName === "string" ? payload.profile.displayName : null); })
+            .catch(() => setCustomerId(null));
+        }
+      };
+      void supabase.auth.getUser().then(({data}) => syncAccount(data.user?.email ?? null));
+      const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,session) => syncAccount(session?.user?.email ?? null));
       return () => subscription.unsubscribe();
-    } catch { setAccountEmail(null); }
+    } catch { /* Auth client unavailable; keep the signed-out preview state. */ }
   }, []);
 
   return <>
@@ -55,7 +71,7 @@ export function ExchangeNav() {
       <aside className="binx-customer-drawer" id="binx-customer-drawer" aria-label="BinX customer sidebar">
         <div className="binx-drawer-header"><div className="binx-drawer-brand"><span className="binx-drawer-mark">B</span><div><strong>BinX account</strong><small>Your customer workspace</small></div></div><button type="button" className="binx-drawer-close" aria-label="Close sidebar" onClick={closeDrawer}><X size={19}/></button></div>
         <section className="exchange-sidebar-account">
-          <div className="exchange-sidebar-user"><span className="exchange-sidebar-avatar"><UserRound size={19}/></span><div><strong>{accountEmail ? "Your profile" : "Customer profile"}</strong><small>{accountEmail ?? "Guest preview · Not signed in"}</small></div></div>
+          <div className="exchange-sidebar-user"><span className="exchange-sidebar-avatar"><UserRound size={19}/></span><div><strong>{accountEmail ? (customerName || "Complete your profile") : "Customer profile"}</strong><small>{accountEmail ? "Your BinX customer account" : "Guest preview · Not signed in"}</small>{customerName && <button type="button" className="exchange-sidebar-copy-name" onClick={() => { void navigator.clipboard.writeText(customerName).then(() => { setCopiedCustomerName(true); window.setTimeout(() => setCopiedCustomerName(false), 1600); }); }}>{copiedCustomerName ? "Name copied ✓" : "Copy customer name"}</button>}{customerId && <span className="exchange-sidebar-customer-id">BinX ID · {customerId}</span>}</div></div>
           <Link href={accountEmail ? "/dashboard" : "/auth?mode=signin"} className="exchange-sidebar-signin" onClick={closeDrawer}>{accountEmail ? "Open account dashboard" : "Log in / Create account"} <ArrowUpRight size={12}/></Link>{accountEmail && <div className="exchange-sidebar-signout"><SignOutButton /></div>}
           <div className="exchange-sidebar-verification"><span>{accountEmail ? "Verify your account" : "Verification status"}</span><strong><i/> {accountEmail ? "View verification status" : "Sign-in required"}</strong><small>{accountEmail ? "Check your current review status and submit identity documents from your dashboard." : "Your identity verification status will appear here after you sign in."}</small>{accountEmail && <Link href="/dashboard#verification" onClick={closeDrawer}>Open verification <ArrowUpRight size={12}/></Link>}</div>
         </section>
@@ -74,7 +90,7 @@ export function ExchangeNav() {
             <NavLink href="/trade" onClick={closeDrawer}><CandlestickChart/><strong>Spot trading</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><History/><strong>Open orders</strong></NavLink>
             <NavLink href="/trade#orders" onClick={closeDrawer}><ChartNoAxesCombined/><strong>Order & trade history</strong></NavLink>
-            <NavLink href="/markets#favorites" onClick={closeDrawer}><Sparkles/><strong>Favorite pairs</strong></NavLink>
+            <div className="binx-drawer-tile-disabled" aria-disabled="true"><Sparkles/><strong>Favorite pairs</strong><em>SOON</em></div>
             <div className="binx-drawer-tile-disabled" aria-disabled="true"><Bell/><strong>Price alerts</strong><em>SOON</em></div>
           </div>
         </div>
@@ -84,7 +100,7 @@ export function ExchangeNav() {
             <NavLink href="/assets" onClick={closeDrawer}><Wallet/><strong>Assets overview</strong></NavLink>
             <NavLink href="/assets#deposit" onClick={closeDrawer}><ArrowDownToLine/><strong>Deposit</strong></NavLink>
             <NavLink href="/assets#withdraw" onClick={closeDrawer}><ArrowUpFromLine/><strong>Withdraw</strong></NavLink>
-            <NavLink href="/assets#convert" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
+            <NavLink href="/assets#exchange" onClick={closeDrawer}><ArrowLeftRight/><strong>Convert</strong></NavLink>
             <NavLink href="/assets#withdraw" onClick={closeDrawer}><History/><strong>Withdrawal history</strong></NavLink>
           </div>
         </div>
@@ -105,7 +121,7 @@ export function ExchangeNav() {
       </aside>
     </div>}
 
-    <div className="ex-mobile-nav"><Link href="/markets"><Compass size={16}/>Markets</Link><Link href="/trade"><CandlestickChart size={16}/>Trade</Link><Link href="/assets"><Wallet size={16}/>Assets</Link><Link href="/discover"><LayoutDashboard size={16}/>Discover</Link></div>
+    <nav className="ex-mobile-nav" aria-label="Mobile navigation"><Link href="/" aria-label="Home" aria-current={pathname === "/" ? "page" : undefined}><LayoutDashboard size={17}/><span>Home</span></Link><Link href="/markets" aria-label="Markets" aria-current={pathname.startsWith("/markets") ? "page" : undefined}><Compass size={17}/><span>Markets</span></Link><Link href="/trade" aria-label="Trade" aria-current={pathname.startsWith("/trade") ? "page" : undefined}><CandlestickChart size={17}/><span>Trade</span></Link><Link href="/assets" aria-label="Assets" aria-current={pathname.startsWith("/assets") ? "page" : undefined}><Wallet size={17}/><span>Assets</span></Link><Link href="/discover" aria-label="Services" aria-current={pathname.startsWith("/discover") ? "page" : undefined}><Package size={17}/><span>Services</span></Link></nav>
 </>;
 }
 

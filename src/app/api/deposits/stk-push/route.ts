@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import { initiateStkPush } from "@/lib/payments/daraja";
+import { initiateStkPush, isDarajaStkPushOutcomeUnknown } from "@/lib/payments/daraja";
 
 export const dynamic = "force-dynamic";
 
@@ -71,13 +71,22 @@ export async function POST(request: NextRequest) {
         status: "submitted",
         message: "STK Push sent. Payment is pending provider verification."
       }, { status: 202, headers: { "Cache-Control": "no-store" } });
-    } catch {
+    } catch (error) {
+      if (isDarajaStkPushOutcomeUnknown(error)) {
+        // Never mark a potentially accepted provider request as failed. Keep the
+        // intent initiating so the customer is not invited to submit a duplicate.
+        return NextResponse.json({
+          depositIntentId: intentId,
+          status: "initiating",
+          message: "Payment request status is being checked. Do not submit another deposit; contact support if no prompt or update arrives."
+        }, { status: 202, headers: { "Cache-Control": "no-store" } });
+      }
       await admin.rpc("fail_deposit_intent", {
         p_deposit_intent_id: intentId,
-        p_reason: "STK Push initiation failed",
+        p_reason: "STK Push initiation failed before provider acceptance",
         p_result_code: null
       });
-      return NextResponse.json({ error: "STK Push could not be initiated. No wallet balance was credited." }, { status: 502 });
+      return NextResponse.json({ error: "STK Push was not accepted. No wallet balance was credited." }, { status: 502 });
     }
   } catch {
     return NextResponse.json({ error: "Deposit service is not configured or temporarily unavailable." }, { status: 503 });

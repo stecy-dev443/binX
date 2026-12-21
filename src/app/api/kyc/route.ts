@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -64,6 +65,9 @@ export async function POST(request: NextRequest) {
     }
     const actor = await getCustomer();
     if (!actor) return NextResponse.json({ error: "Sign in before submitting identity documents." }, { status: 401 });
+    if (!isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)) {
+      return NextResponse.json({ error: "Identity verification submissions are temporarily unavailable. Please try again later." }, { status: 503 });
+    }
 
     const form = await request.formData();
     const schema = z.object({
@@ -89,7 +93,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Upload a valid ID or passport image/PDF no larger than 2 MB." }, { status: 400 });
     }
     if (!(selfie instanceof File) || selfie.size === 0 || !selfieMimeTypes.has(selfie.type) || selfie.size > MAX_FILE_BYTES) {
-      return NextResponse.json({ error: "Upload a clear selfie image (JPG, PNG or WebP) no larger than 10 MB." }, { status: 400 });
+      return NextResponse.json({ error: "Upload a clear selfie image (JPG, PNG or WebP) no larger than 2 MB." }, { status: 400 });
     }
 
     if (document.size + selfie.size > 4 * 1024 * 1024) {
