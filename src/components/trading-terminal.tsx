@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
-import { DemoTradingPanel } from "@/components/demo-trading-panel";
+import { DemoTradingPanel, type DemoOrder } from "@/components/demo-trading-panel";
 import { TradingChart } from "@/components/trading-chart";
 import { deriveDemoPositions } from "@/lib/trading/demo-positions";
 
@@ -32,7 +32,7 @@ export function TradingTerminal() {
   const [bids, setBids] = useState<DepthLevel[]>([]);
   const [asks, setAsks] = useState<DepthLevel[]>([]);
   const [trades, setTrades] = useState<RecentTrade[]>([]);
-  const [demoFills, setDemoFills] = useState<DemoFill[]>([]);
+  const [demoFills, setDemoFills] = useState<DemoFill[]>([]);\n  const [demoOrders, setDemoOrders] = useState<DemoOrder[]>([]);
   const [socketState, setSocketState] = useState<"connecting" | "live" | "offline">("connecting");
 
   useEffect(() => {
@@ -157,7 +157,7 @@ export function TradingTerminal() {
     const query = marketSearch.trim().toLowerCase();
     return !query || item.symbol.toLowerCase().includes(query) || item.name.toLowerCase().includes(query);
   }), [data?.markets, marketSearch]);
-  const handleDemoTrades = useCallback((fills: DemoFill[]) => setDemoFills(fills), []);
+  const handleDemoTrades = useCallback((fills: DemoFill[]) => setDemoFills(fills), []);\n  const handleDemoOrders = useCallback((orders: DemoOrder[]) => setDemoOrders(orders), []);
   const bestBid = bids[0]?.price;
   const bestAsk = asks[0]?.price;
   const spread = bestBid && bestAsk ? Number(bestAsk) - Number(bestBid) : null;
@@ -193,7 +193,7 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} onTrades={handleDemoTrades}/></div>
+        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} onTrades={handleDemoTrades} onOrders={handleDemoOrders}/></div>
       </section>
 
       <aside className="terminal-right">
@@ -229,7 +229,7 @@ export function TradingTerminal() {
       {tab === "Open positions" ? (() => {
         const positions = deriveDemoPositions(demoFills);
         return positions.length ? <div className="demo-positions-table"><div className="demo-position-head"><span>Position</span><span>Amount</span><span>Entry price</span><span>Mark price</span><span>Unrealised P&L</span></div>{positions.map(position=>{const current=Number(data?.markets.find(x=>x.symbol===position.symbol)?.price);const pnl=Number.isFinite(current)?(current-position.entryPrice)*position.quantity:null;const pct=Number.isFinite(current)&&position.entryPrice>0?(current-position.entryPrice)/position.entryPrice*100:null;return <div className="demo-position-row" key={position.id}><strong>{position.symbol.replace("USDT","")}/USDT <small>#{position.id.slice(0,8)}</small></strong><span>{price(position.quantity,8)}</span><span>${price(position.entryPrice,2)}</span><span>{Number.isFinite(current)?"$"+price(current,2):"—"}</span><strong className={pnl===null?"":pnl>=0?"market-up":"market-down"}>{pnl===null?"—":(pnl>=0?"+":"-")+"$"+price(Math.abs(pnl),4)} <small>{pct===null?"":(pct>=0?"+":"")+pct.toFixed(2)+"%"}</small></strong></div>})}</div> : <div className="orders-empty"><strong>No open positions</strong><span>Your live-market simulated positions will appear here.</span></div>;
-      })() : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Every simulated fill is recorded here.</span></div>}
+      })() : tab === "Order history" ? demoOrders.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side / Type</span><span>Amount</span><span>Trigger / Fill</span><span>Status</span></div>{demoOrders.map(order=><div className="demo-activity-row" key={order.id}><strong>{order.symbol.replace("USDT","")}/USDT</strong><b className={order.side==="buy"?"market-up":"market-down"}>{order.side.toUpperCase()} · {order.order_type.toUpperCase()}</b><span>{price(order.quantity,8)}</span><span>${price(order.filled_price ?? order.trigger_price,4)}</span><strong>{order.status.toUpperCase()}</strong></div>)}</div> : <div className="orders-empty"><strong>No demo orders yet</strong><span>Market, limit and stop order activity will appear here.</span></div> : tab === "Funds" ? <div className="orders-empty"><strong>Demo funds are shown above</strong><span>Your demo balance is separate from your customer wallet.</span></div> : demoFills.length ? <div className="demo-activity-table"><div className="demo-activity-head"><span>Pair</span><span>Side</span><span>Filled amount</span><span>Price</span><span>Time</span></div>{demoFills.map(fill=><div className="demo-activity-row" key={fill.id}><strong>{fill.symbol.replace("USDT","")}/USDT</strong><b className={fill.side==="buy"?"market-up":"market-down"}>{fill.side.toUpperCase()}</b><span>{price(fill.quantity,8)}</span><span>${price(fill.reference_price,2)}</span><time>{new Date(fill.created_at).toLocaleString()}</time></div>)}</div> : <div className="orders-empty"><strong>No demo trades yet</strong><span>Every simulated fill is recorded here.</span></div>}
     </div>
     
   </div>;
