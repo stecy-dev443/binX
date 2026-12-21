@@ -195,7 +195,17 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} marketPrices={Object.fromEntries((data?.markets ?? []).map(item => [item.symbol, Number(item.price)]))} onTrades={handleDemoTrades} onOrders={handleDemoOrders}/></div>
+        <div className="trading-modes-grid">
+          <DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} marketPrices={Object.fromEntries((data?.markets ?? []).map(item => [item.symbol, Number(item.price)]))} onTrades={handleDemoTrades} onOrders={handleDemoOrders}/>
+          <aside className="live-trading-status">
+            <div className="live-trading-head"><div><i className="live-lock-dot"/> LIVE ACCOUNT</div><span className="live-locked-pill">EXECUTION LOCKED</span></div>
+            <h3>Real-money trading track</h3>
+            <p className="live-trading-summary">The live account is being developed alongside DEMO, using a separate real-money ledger and execution path. Demo funds and fills never appear in this account.</p>
+            <div className="live-control-state"><strong>Live balance: Not connected</strong><span>No real account balance is displayed until a verified funding and custody ledger is connected.</span></div>
+            <div className="live-gates"><strong>Live release workstream</strong><ul><li>Dedicated customer cash and asset ledger with reconciliation.</li><li>Approved liquidity venue and authenticated order execution.</li><li>Deposit/withdrawal settlement, risk limits and audit trail.</li><li>Safaricom Daraja sandbox acceptance before payment activation.</li></ul></div>
+            <p className="live-trading-foot">Live orders are disabled. This panel is a development status, not a live trading account or a promise that real-money execution is available.</p>
+          </aside>
+        </div>
       </section>
 
       <aside className="terminal-right">
