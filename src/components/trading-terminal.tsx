@@ -32,7 +32,8 @@ export function TradingTerminal() {
   const [bids, setBids] = useState<DepthLevel[]>([]);
   const [asks, setAsks] = useState<DepthLevel[]>([]);
   const [trades, setTrades] = useState<RecentTrade[]>([]);
-  const [demoFills, setDemoFills] = useState<DemoFill[]>([]);\n  const [demoOrders, setDemoOrders] = useState<DemoOrder[]>([]);
+  const [demoFills, setDemoFills] = useState<DemoFill[]>([]);
+  const [demoOrders, setDemoOrders] = useState<DemoOrder[]>([]);
   const [socketState, setSocketState] = useState<"connecting" | "live" | "offline">("connecting");
 
   useEffect(() => {
