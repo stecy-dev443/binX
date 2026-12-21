@@ -4,9 +4,11 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { formatMinorUnits } from "@/lib/finance/money";
 import { OpenWalletForm } from "@/components/open-wallet-form";
-import { SignOutButton } from "@/components/sign-out-button";
-import { DepositForm } from "@/components/deposit-form";
-import { WithdrawalPanel } from "@/components/withdrawal-panel";
+import { AccountIdentityPanel } from "@/components/account-identity-panel";
+import { KycSubmissionForm } from "@/components/kyc-submission-form";
+import { isKycWorkflowEnabled } from "@/lib/kyc/availability";
+import { ExchangeNav, ExchangeFooter } from "@/components/exchange-nav";
+import "./dashboard.css";
 
 type WalletBalance = {
   wallet_account_id: string;
@@ -29,55 +31,139 @@ export default async function DashboardPage() {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/auth");
 
+  let staffRole: string | null = null;
+  try {
+    const roleService = createSupabaseAdminClient();
+    const { data: staffProfile } = await roleService.from("profiles").select("role,staff_status").eq("id", user.id).maybeSingle();
+    if (staffProfile?.staff_status === "active") staffRole = staffProfile.role;
+  } catch {
+    // Customer dashboard remains available if the staff-role lookup is temporarily unavailable.
+  }
+  if (staffRole === "support") redirect("/support");
+  if (staffRole === "admin" || staffRole === "finance_admin") redirect("/admin");
+
   let wallets: WalletBalance[] = [];
-  let walletError = "";
+  let walletUnavailable = false;
   try {
     const admin = createSupabaseAdminClient();
     const { data, error } = await admin.rpc("get_wallet_balances", { p_owner_id: user.id });
     if (error) throw error;
     wallets = (data ?? []) as WalletBalance[];
   } catch {
-    walletError = "Wallet database is not connected yet. No sample balances are shown.";
+    walletUnavailable = true;
   }
 
+  const metadataName = typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name.trim() : "";
+  const firstName = metadataName ? metadataName.split(/\s+/)[0] : "there";
+
   return (
-    <main className="shell" style={{paddingTop:42,paddingBottom:70}}>
-      <header style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:16}}>
-        <Link className="brand" href="/"><span className="brand-mark">B</span>binX</Link>
-        <div style={{display:"flex",alignItems:"center",gap:12}}><span className="pill">DEVELOPMENT PREVIEW</span><SignOutButton /></div>
+    <main className="exchange-page customer-account-page">
+      <ExchangeNav />
+      <div className="customer-account-layout">
+        <aside className="customer-account-sidebar" aria-label="Account navigation">
+          <div className="customer-sidebar-title">ACCOUNT CENTRE</div>
+          <Link className="customer-sidebar-link active" href="/dashboard"><span>⌂</span> Dashboard</Link>
+          <div className="customer-sidebar-group">ASSETS</div>
+          <Link className="customer-sidebar-link" href="/assets"><span>◈</span> Overview</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=deposit"><span>↓</span> Deposit</Link>
+          <Link className="customer-sidebar-link" href="/assets?funding=withdraw"><span>↑</span> Withdraw</Link>
+          <Link className="customer-sidebar-link" href="/assets#exchange"><span>⇄</span> Convert</Link>
+          <div className="customer-sidebar-group">MARKETS & ORDERS</div>
+          <Link className="customer-sidebar-link" href="/markets"><span>⌁</span> Markets</Link>
+          <Link className="customer-sidebar-link" href="/trade"><span>▥</span> Spot trading</Link>
+          <Link className="customer-sidebar-link" href="/trade#orders"><span>◷</span> Order history</Link>
+          <div className="customer-sidebar-group">ACCOUNT & SUPPORT</div>
+          <Link className="customer-sidebar-link" href="/dashboard#verification"><span>✓</span> Verification</Link>
+          <Link className="customer-sidebar-link" href="/dashboard#security"><span>⚙</span> Account security</Link>
+          <Link className="customer-sidebar-link" href="/discover#support"><span>?</span> Help & support</Link>
+          <div className="customer-sidebar-foot">BinX account workspace</div>
+        </aside>
+        <div className="customer-dashboard">
+      <header className="customer-account-heading">
+        <div><span className="customer-eyebrow">ACCOUNT OVERVIEW</span><h1>Dashboard</h1><p>Manage your account, wallets and exchange activity.</p></div>
+        <div className="customer-profile-chip"><span className="customer-profile-avatar">{(metadataName || user.email || "B").slice(0,1).toUpperCase()}</span><div><strong>{metadataName || "BinX customer"}</strong><small>{user.email}</small></div></div>
       </header>
-      <section style={{marginTop:56}}>
-        <div className="eyebrow">Customer workspace</div>
-        <h1 style={{fontSize:42,letterSpacing:-2}}>Welcome to BinX.</h1>
-        <p className="hero-copy">Signed in as {user.email}. Your account session is active.</p>
+
+      <section className="customer-welcome">
+        <div className="customer-hero-card">
+          <span className="customer-eyebrow">YOUR BINX ACCOUNT</span>
+          <h1>Welcome{firstName === "there" ? " to BinX" : `, ${firstName}`}.</h1>
+          <p>Your account is ready. Explore markets, set up your wallet and complete identity verification when you&apos;re ready.</p>
+          <div className="customer-hero-actions">
+            <Link className="customer-primary-link" href="/markets">Explore markets</Link>
+            <Link className="customer-secondary-link" href="/assets">View my assets</Link>
+          </div>
+        </div>
+        <aside className="customer-status-card">
+          <div className="customer-status-top">
+            <span className="customer-status-icon" aria-hidden="true">✓</span>
+            <span className="customer-status-pill">Account created</span>
+          </div>
+          <div>
+            <h2>You&apos;re off to a good start</h2>
+            <p>Identity verification is available below. You can complete it later, but withdrawals and other restricted account actions require approval. Your documents stay inside BinX&apos;s secure review process.</p>
+          </div>
+        </aside>
       </section>
-      <section style={{marginTop:34}}>
-        <div className="section-head"><div><div className="eyebrow">Your accounts</div><h2>Multi-currency wallet</h2></div>{!walletError && <OpenWalletForm />}</div>
-        {walletError && <div className="notice">{walletError}</div>}
-        {!walletError && wallets.length === 0 && <div className="feature"><h3>No currency wallets yet</h3><p>Open a supported currency wallet to get started. Opening an account does not create a balance or move funds.</p></div>}
-        {!walletError && wallets.length > 0 && <div className="feature-grid">{wallets.map(wallet=><article className="feature" key={wallet.wallet_account_id}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><div className="feature-icon">{wallet.currency_code.slice(0,1)}</div><span className="pill">{wallet.status.toUpperCase()}</span></div>
-          <h3>{wallet.currency_code} · {wallet.currency_name}</h3>
-          <p>Ledger balance</p>
-          <div style={{fontSize:24,fontWeight:800,margin:"8px 0 14px"}}>{wallet.currency_code} {formatMinorUnits(BigInt(wallet.posted_balance_minor),wallet.minor_unit)}</div>
-          <p>Reserved: {formatMinorUnits(BigInt(wallet.reserved_minor),wallet.minor_unit)} {wallet.currency_code}</p>
-          <p>Available: <strong style={{color:"var(--yellow)"}}>{formatMinorUnits(BigInt(wallet.available_minor),wallet.minor_unit)} {wallet.currency_code}</strong></p>
-        </article>)}</div>}
+
+      <section className="customer-section">
+        <AccountIdentityPanel />
       </section>
-      <section style={{marginTop:40}}>
-        <div className="eyebrow">Fund your wallet</div><h2>Deposit with M-Pesa</h2>
-        <div className="notice" style={{marginTop:18}}>Sandbox KES deposits only. Funds are credited only after provider verification and ledger reconciliation.</div>
-        {!walletError && <DepositForm />}
+
+      <section className="customer-section">
+        <div className="customer-section-heading">
+          <div><span className="customer-eyebrow">GETTING STARTED</span><h2>Your next steps</h2><p>Everything you need is easy to find, right here.</p></div>
+        </div>
+        <div className="customer-grid">
+          <Link className="customer-action-card" href="/markets"><span className="customer-action-icon">↗</span><strong>Explore markets</strong><span>Browse supported assets and follow market movements.</span></Link>
+          <Link className="customer-action-card" href="/trade"><span className="customer-action-icon">⌁</span><strong>Discover trading</strong><span>Explore the trading workspace and available market tools.</span></Link>
+          <Link className="customer-action-card" href="/discover#support"><span className="customer-action-icon">?</span><strong>Visit the help centre</strong><span>Find answers and learn how BinX works.</span></Link>
+        </div>
       </section>
-      <section style={{marginTop:40}}>
-        <div className="eyebrow">Withdraw funds</div><h2>Request an M-Pesa payout</h2>
-        {!walletError && <WithdrawalPanel wallets={wallets.map(wallet=>({wallet_account_id:wallet.wallet_account_id,currency_code:wallet.currency_code,minor_unit:wallet.minor_unit}))} />}
-        {walletError && <div className="notice" style={{marginTop:18}}>Withdrawal requests are unavailable until the wallet database is connected.</div>}
+
+      <section className="customer-section">
+        <div className="customer-section-heading">
+          <div><span className="customer-eyebrow">YOUR MONEY</span><h2>Wallet overview</h2><p>Your balances will appear here once you open a wallet.</p></div>
+          {!walletUnavailable && wallets.length > 0 && <span className="customer-status-pill">Private to your account</span>}
+        </div>
+        {walletUnavailable ? (
+          <div className="customer-info-panel"><h3>Your wallet is temporarily unavailable</h3><p>Please try again later. Your account and sign-in are not affected.</p></div>
+        ) : wallets.length === 0 ? (
+          <div className="customer-wallet-panel">
+            <div><h3>Set up your first wallet</h3><p>Choose a currency to create your wallet. Opening a wallet does not deposit money or create a balance.</p></div>
+            <div className="customer-wallet-form"><OpenWalletForm /></div>
+          </div>
+        ) : (
+          <div className="customer-wallet-list">{wallets.map(wallet => (
+            <article className="customer-wallet-card" key={wallet.wallet_account_id}>
+              <span className="customer-status-pill">{wallet.status.replace(/_/g, " ")}</span>
+              <h3>{wallet.currency_code} · {wallet.currency_name}</h3>
+              <small>Available balance</small>
+              <div className="customer-wallet-balance">{formatMinorUnits(BigInt(wallet.available_minor), wallet.minor_unit)} {wallet.currency_code}</div>
+              <p>Reserved: {formatMinorUnits(BigInt(wallet.reserved_minor), wallet.minor_unit)} {wallet.currency_code}</p>
+            </article>
+          ))}</div>
+        )}
       </section>
-      <section style={{marginTop:40}}>
-        <div className="eyebrow">Currency conversion</div><h2>Move between currencies</h2>
-        <div className="notice" style={{marginTop:18}}>The reference converter is available on the homepage. Conversions of customer funds remain disabled until an approved transaction-rate provider, fee schedule and atomic FX ledger workflow are configured.</div>
+
+      <section className="customer-section">
+        <div className="customer-section-heading">
+          <div><span className="customer-eyebrow">FUNDING & TRANSFERS</span><h2>Funding & transfers</h2><p>Open Assets to see the funding and transfer methods currently available to your account.</p></div>
+        </div>
+        <div className="customer-info-grid">
+          <article className="customer-info-panel"><h3>Add funds</h3><p>Check Assets for the deposit methods currently available to your account. Review the amount and payment details before approving any prompt.</p><Link className="customer-status-pill" href="/assets#deposit">View deposit options</Link></article>
+          <article className="customer-info-panel"><h3>Withdraw funds</h3><p>Check Assets for withdrawal eligibility, fees and the current review process.</p><Link className="customer-status-pill" href="/assets#withdraw">View withdrawal options</Link></article>
+          <article className="customer-info-panel"><h3>Convert currencies</h3><p>The Assets converter currently displays indicative reference rates only; it does not move customer funds.</p><Link className="customer-status-pill" href="/assets#exchange">Open converter</Link></article>
+          
+        </div>
       </section>
+
+      <section className="customer-section" id="verification"><span id="security" /><KycSubmissionForm workflowEnabled={isKycWorkflowEnabled(process.env.BINX_KYC_WORKFLOW_ENABLED)} /></section>
+
+      <p className="customer-footnote">Your account balance only changes after a transaction is confirmed and recorded. BinX will never ask you to share your password, verification code or private wallet keys with support.</p>
+        </div>
+      </div>
+      <ExchangeFooter />
     </main>
   );
 }

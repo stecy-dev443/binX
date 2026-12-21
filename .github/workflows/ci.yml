@@ -2,12 +2,21 @@ name: BinX CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - "**"
+  workflow_dispatch:
 
 permissions:
   contents: read
+
+# Push and pull-request events for the same branch share one CI slot.
+# Cancel stale runs so Supabase integration tests do not compete for runner resources.
+concurrency:
+  group: binx-ci-${{ github.head_ref || github.ref_name }}
+  cancel-in-progress: true
 
 jobs:
   verify:

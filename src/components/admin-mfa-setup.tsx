@@ -30,7 +30,7 @@ export function AdminMfaSetup() {
         setFactorId(data.id);
         setSecret(data.totp.secret);
         setQrCode(data.totp.qr_code);
-        setMessage("Scan the QR code or enter the secret into your authenticator app, then verify a code.");
+        setMessage("Scan the QR code with your authenticator app, then verify a code.");
       }
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "MFA setup failed.");
@@ -46,7 +46,21 @@ export function AdminMfaSetup() {
       if (challengeError) throw challengeError;
       const { error } = await supabase.auth.mfa.verify({ factorId, challengeId: challenge.id, code });
       if (error) throw error;
-      setMessage("Authenticator verified. Your session now has elevated assurance.");
+
+      const { data: assurance, error: assuranceError } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (assuranceError) throw assuranceError;
+      if (assurance.currentLevel !== "aal2") {
+        throw new Error("Authenticator verified, but the session has not reached the required security level. Please sign in again and retry.");
+      }
+
+      const { data: { user }, error: userError } = await supabase.auth.getUser();
+      if (userError || !user) throw userError ?? new Error("Your session could not be confirmed.");
+      const { data: profile, error: profileError } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (profileError) throw profileError;
+      const destination = profile?.role === "super_admin" ? "/owner" : "/admin";
+
+      setMessage("Authenticator verified. Opening your secure BinX workspace…");
+      router.replace(destination);
       router.refresh();
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Authenticator verification failed.");
@@ -63,7 +77,7 @@ export function AdminMfaSetup() {
       <label style={{fontSize:12,color:"var(--muted)"}}>Six-digit authenticator code
         <input value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,"").slice(0,6))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} style={{display:"block",marginTop:7,background:"#090a0b",border:"1px solid #34393d",borderRadius:8,padding:12,color:"#f4f5f2",width:"100%"}}/>
       </label>
-      <button className="btn btn-primary" type="button" disabled={busy} onClick={verify}>Verify authenticator</button>
+      <button className="btn btn-primary" type="button" disabled={busy} onClick={verify}>{busy?"Verifying…":"Verify authenticator"}</button>
     </div>}
     {message && <p role="status" style={{fontSize:12,color:"var(--yellow)",lineHeight:1.6,marginTop:15}}>{message}</p>}
   </section>;

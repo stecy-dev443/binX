@@ -1,3 +1,5 @@
+import { timingSafeEqual } from "node:crypto";
+
 type DarajaEnvironment = "sandbox" | "production";
 
 type DarajaConfig = {
@@ -14,6 +16,50 @@ type TokenResponse = { access_token?: string; expires_in?: string };
 
 let tokenCache: { token: string; expiresAt: number; baseUrl: string } | null = null;
 
+export function isValidDarajaCallbackToken(supplied: string | null, expected: string | undefined): boolean {
+  if (!supplied || !expected) return false;
+  const actualBytes = Buffer.from(supplied, "utf8");
+  const expectedBytes = Buffer.from(expected, "utf8");
+  return actualBytes.length === expectedBytes.length && timingSafeEqual(actualBytes, expectedBytes);
+}
+
+export function canReconcileStkCallback(intent: {
+  status: string;
+  failureReason?: string | null;
+  providerResultCode?: string | null;
+}): boolean {
+  if (intent.status === "submitted") return true;
+  return intent.status === "failed"
+    && intent.providerResultCode == null
+    && Boolean(intent.failureReason?.startsWith("STK Push initiation failed"));
+}
+
+function callbackUrlMatchesToken(callbackUrl: string | undefined, token: string | undefined): boolean {
+  if (!callbackUrl || !token) return false;
+  try {
+    const url = new URL(callbackUrl);
+    return url.protocol === "https:" && url.searchParams.get("token") === token;
+  } catch { return false; }
+}
+
+export function getDarajaReadiness(): "configured-not-probed" | "missing-credentials" | "invalid-environment" | "invalid-callback-url" | "live-disabled" {
+  const environment = process.env.DARAJA_ENVIRONMENT ?? "sandbox";
+  if (environment !== "sandbox" && environment !== "production") return "invalid-environment";
+  if (environment === "production" && process.env.DARAJA_LIVE_ENABLED !== "true") return "live-disabled";
+  const required = [
+    process.env.DARAJA_CONSUMER_KEY,
+    process.env.DARAJA_CONSUMER_SECRET,
+    process.env.DARAJA_SHORTCODE,
+    process.env.DARAJA_PASSKEY,
+    process.env.DARAJA_CALLBACK_URL,
+    process.env.DARAJA_CALLBACK_TOKEN
+  ];
+  if (!required.every(value => Boolean(value?.trim()))) return "missing-credentials";
+  return callbackUrlMatchesToken(process.env.DARAJA_CALLBACK_URL, process.env.DARAJA_CALLBACK_TOKEN)
+    ? "configured-not-probed"
+    : "invalid-callback-url";
+}
+
 function getConfig(): DarajaConfig {
   const environment = (process.env.DARAJA_ENVIRONMENT ?? "sandbox") as DarajaEnvironment;
   if (environment !== "sandbox" && environment !== "production") {
@@ -27,11 +73,12 @@ function getConfig(): DarajaConfig {
   const shortcode = process.env.DARAJA_SHORTCODE;
   const passkey = process.env.DARAJA_PASSKEY;
   const callbackUrl = process.env.DARAJA_CALLBACK_URL;
-  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackUrl) {
+  const callbackToken = process.env.DARAJA_CALLBACK_TOKEN;
+  if (!consumerKey || !consumerSecret || !shortcode || !passkey || !callbackUrl || !callbackToken) {
     throw new Error("Daraja is not configured. Add the required server-side credentials and HTTPS callback URL.");
   }
   const callback = new URL(callbackUrl);
-  if (callback.protocol !== "https:" || callback.hostname === "localhost" || callback.hostname === "127.0.0.1") {
+  if (callback.protocol !== "https:" || callback.hostname === "localhost" || callback.hostname === "127.0.0.1" || callback.searchParams.get("token") !== callbackToken) {
     throw new Error("Daraja callback URL must be a public HTTPS endpoint.");
   }
   return {
@@ -104,12 +151,23 @@ function validateStkInput(input: {
 }
 
 type StkPushResponse = {
-  ResponseCode?: string;
+  ResponseCode?: string | number;
   ResponseDescription?: string;
   MerchantRequestID?: string;
   CheckoutRequestID?: string;
   CustomerMessage?: string;
 };
+
+export class DarajaStkPushError extends Error {
+  constructor(message: string, readonly outcome: "rejected" | "unknown") {
+    super(message);
+    this.name = "DarajaStkPushError";
+  }
+}
+
+export function isDarajaStkPushOutcomeUnknown(error: unknown): boolean {
+  return error instanceof DarajaStkPushError && error.outcome === "unknown";
+}
 
 export async function initiateStkPush(input: {
   phoneNumber: string;
@@ -134,16 +192,32 @@ export async function initiateStkPush(input: {
     AccountReference: input.accountReference,
     TransactionDesc: input.transactionDesc
   };
-  const response = await fetch(config.baseUrl + "/mpesa/stkpush/v1/processrequest", {
-    method: "POST",
-    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-    cache: "no-store",
-    signal: AbortSignal.timeout(12_000)
-  });
-  const result = await response.json() as StkPushResponse;
-  if (!response.ok || result.ResponseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
-    throw new Error("Daraja did not accept the STK Push request. No customer balance has been credited.");
+  let response: Response;
+  try {
+    response = await fetch(config.baseUrl + "/mpesa/stkpush/v1/processrequest", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+      cache: "no-store",
+      signal: AbortSignal.timeout(12_000)
+    });
+  } catch {
+    throw new DarajaStkPushError("Daraja STK request outcome is unknown.", "unknown");
+  }
+
+  let result: StkPushResponse;
+  try {
+    result = await response.json() as StkPushResponse;
+  } catch {
+    throw new DarajaStkPushError("Daraja response could not be read; request outcome is unknown.", "unknown");
+  }
+
+  const responseCode = result.ResponseCode === undefined ? undefined : String(result.ResponseCode);
+  if (responseCode !== undefined && responseCode !== "0") {
+    throw new DarajaStkPushError("Daraja explicitly rejected the STK Push request.", "rejected");
+  }
+  if (!response.ok || responseCode !== "0" || !result.MerchantRequestID || !result.CheckoutRequestID) {
+    throw new DarajaStkPushError("Daraja response was incomplete; request outcome is unknown.", "unknown");
   }
   return {
     merchantRequestId: result.MerchantRequestID,
@@ -175,16 +249,16 @@ export async function queryStkPush(checkoutRequestId: string): Promise<{
     signal: AbortSignal.timeout(12_000)
   });
   const result = await response.json() as {
-    ResponseCode?: string;
+    ResponseCode?: string | number;
     ResponseDescription?: string;
-    ResultCode?: string;
+    ResultCode?: string | number;
     ResultDesc?: string;
   };
   if (!response.ok) throw new Error("Daraja STK status query failed.");
   return {
-    responseCode: result.ResponseCode ?? null,
+    responseCode: result.ResponseCode === undefined ? null : String(result.ResponseCode),
     responseDescription: result.ResponseDescription ?? null,
-    resultCode: result.ResultCode ?? null,
+    resultCode: result.ResultCode === undefined ? null : String(result.ResultCode),
     resultDescription: result.ResultDesc ?? null
   };
 }
