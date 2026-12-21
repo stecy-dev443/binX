@@ -195,7 +195,7 @@ export function TradingTerminal() {
           <div className="terminal-panel-head"><strong>Price chart</strong><span className="source-label"><i/> Public market feed</span></div>
           <TradingChart symbol={symbol}/>
         </div>
-        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} onTrades={handleDemoTrades} onOrders={handleDemoOrders}/></div>
+        <div className="trading-modes-grid"><DemoTradingPanel symbol={symbol} marketPrice={market?.price ?? null} marketPrices={Object.fromEntries((data?.markets ?? []).map(item => [item.symbol, Number(item.price)]))} onTrades={handleDemoTrades} onOrders={handleDemoOrders}/></div>
       </section>
 
       <aside className="terminal-right">
