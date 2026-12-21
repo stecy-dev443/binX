@@ -30,14 +30,18 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:
 
  const refresh=useCallback(async()=>{
   try {
-   if(supported&&Number(marketPrice)>0) await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"process",symbol,marketPrice:Number(marketPrice)})});
    const r=await fetch("/api/demo-trading",{cache:"no-store"});
-   const j=await r.json();
+   let j=await r.json();
    if(!r.ok)throw new Error(j.error||"Demo account unavailable.");
+   const symbols=Array.from(new Set([symbol,...(j.orders??[]).filter((order:DemoOrder)=>order.status==="open").map((order:DemoOrder)=>order.symbol)]));
+   await Promise.all(symbols.filter(pair=>/^[A-Z0-9]{2,12}USDT$/.test(pair)).map(pair=>fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"process",symbol:pair})})));
+   const latest=await fetch("/api/demo-trading",{cache:"no-store"});
+   j=await latest.json();
+   if(!latest.ok)throw new Error(j.error||"Demo account unavailable.");
    setSnapshot(j);setLastSync(Date.now());setMessage("");
   } catch(e) {setMessage(e instanceof Error?e.message:"Demo account unavailable.");}
   finally {setLoading(false);}
- },[marketPrice,supported,symbol]);
+ },[symbol]);
 
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),3000);return()=>window.clearInterval(timer);},[refresh]);
  useEffect(()=>{onTrades?.(snapshot?.trades??[]);},[snapshot?.trades,onTrades]);
