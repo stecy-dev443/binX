@@ -1,15 +1,18 @@
 "use client";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ShieldCheck, Radio, RefreshCw } from "lucide-react";
+import { ShieldCheck, Radio, RefreshCw, XCircle } from "lucide-react";
 
-type Trade={id:string;symbol:string;side:"buy"|"sell";quantity:string|number;reference_price:string|number;created_at:string};
-type Snapshot={balances:Record<string,string|number>;trades:Trade[]};
+type Trade = { id:string; symbol:string; side:"buy"|"sell"; quantity:string|number; reference_price:string|number; created_at:string };
+export type DemoOrder = { id:string; symbol:string; side:"buy"|"sell"; order_type:"limit"|"stop"; quantity:string|number; trigger_price:string|number; status:"open"|"filled"|"cancelled"; filled_price?:string|number|null; created_at:string };
+type Snapshot = { balances:Record<string,string|number>; trades:Trade[]; orders:DemoOrder[] };
 const fmt=(v:string|number,d=6)=>Number(v).toLocaleString("en-US",{maximumFractionDigits:d});
 const pct=[25,50,75,100] as const;
 
-export function DemoTradingPanel({symbol,marketPrice,onTrades}:{symbol:string;marketPrice:string|null;onTrades?:(trades:Trade[])=>void}) {
+export function DemoTradingPanel({symbol,marketPrice,onTrades,onOrders}:{symbol:string;marketPrice:string|null;onTrades?:(trades:Trade[])=>void;onOrders?:(orders:DemoOrder[])=>void}) {
  const [side,setSide]=useState<"buy"|"sell">("buy");
+ const [orderType,setOrderType]=useState<"market"|"limit"|"stop">("market");
  const [quantity,setQuantity]=useState("0.001");
+ const [triggerPrice,setTriggerPrice]=useState("");
  const [snapshot,setSnapshot]=useState<Snapshot|null>(null);
  const [busy,setBusy]=useState(false);
  const [loading,setLoading]=useState(true);
@@ -19,71 +22,73 @@ export function DemoTradingPanel({symbol,marketPrice,onTrades}:{symbol:string;ma
  const balances=snapshot?.balances;
  const available=Number(balances?.[side==="buy"?"USDT":base]??0);
  const quote=Number(marketPrice);
- const maxQuantity=side==="buy"&&quote>0?available/quote:available;
+ const executionPrice=orderType==="market"?quote:Number(triggerPrice);
+ const maxQuantity=side==="buy"&&executionPrice>0?available/executionPrice:available;
  const qty=Number(quantity);
- const notional=Number.isFinite(qty)&&qty>0&&quote>0?qty*quote:0;
+ const notional=Number.isFinite(qty)&&qty>0&&executionPrice>0?qty*executionPrice:0;
+ const openOrders=(snapshot?.orders??[]).filter(order=>order.status==="open"&&order.symbol===symbol);
 
  const refresh=useCallback(async()=>{
   try {
+   if(supported&&Number(marketPrice)>0) await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"process",symbol,marketPrice:Number(marketPrice)})});
    const r=await fetch("/api/demo-trading",{cache:"no-store"});
    const j=await r.json();
    if(!r.ok)throw new Error(j.error||"Demo account unavailable.");
    setSnapshot(j);setLastSync(Date.now());setMessage("");
-  } catch(e) {
-   setMessage(e instanceof Error?e.message:"Demo account unavailable.");
-  } finally {setLoading(false);}
- },[]);
+  } catch(e) {setMessage(e instanceof Error?e.message:"Demo account unavailable.");}
+  finally {setLoading(false);}
+ },[marketPrice,supported,symbol]);
 
  useEffect(()=>{void refresh();const timer=window.setInterval(()=>void refresh(),3000);return()=>window.clearInterval(timer);},[refresh]);
  useEffect(()=>{onTrades?.(snapshot?.trades??[]);},[snapshot?.trades,onTrades]);
+ useEffect(()=>{onOrders?.(snapshot?.orders??[]);},[snapshot?.orders,onOrders]);
 
- function setPercent(percent:number){
-  if(!Number.isFinite(maxQuantity)||maxQuantity<=0)return;
-  const amount=maxQuantity*percent/100;
-  setQuantity(String(Number(amount.toPrecision(8))));
- }
+ function setPercent(percent:number){if(maxQuantity>0)setQuantity(String(Number((maxQuantity*percent/100).toPrecision(8))));}
  async function submit(e:React.FormEvent<HTMLFormElement>){
-  e.preventDefault();
-  if(!supported||!Number.isFinite(qty)||qty<=0||busy)return;
+  e.preventDefault();if(!supported||!Number.isFinite(qty)||qty<=0||busy)return;
+  if(orderType!=="market"&&(!Number.isFinite(executionPrice)||executionPrice<=0)){setMessage("Enter a valid trigger price.");return;}
   setBusy(true);setMessage("");
   try {
-   const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({symbol,side,quantity:qty})});
-   const j=await r.json();
-   if(!r.ok)throw new Error(j.error||"Demo order failed.");
-   await refresh();
-   setMessage((side==="buy"?"BUY":"SELL")+" filled: "+fmt(qty,8)+" "+base+" at the latest public market reference.");
+   const pending=orderType!=="market";
+   const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(pending?{action:"pending",symbol,side,quantity:qty,orderType,triggerPrice:executionPrice}:{action:"market",symbol,side,quantity:qty})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error||"Demo order failed.");
+   await refresh();setMessage(pending?side.toUpperCase()+" "+orderType+" order placed and funds reserved.":side.toUpperCase()+" filled: "+fmt(qty,8)+" "+base+" at the public market reference.");
   } catch(e) {setMessage(e instanceof Error?e.message:"Demo order failed.");}
   finally {setBusy(false);}
+ }
+ async function cancel(orderId:string){
+  setBusy(true);setMessage("");
+  try{
+   const r=await fetch("/api/demo-trading",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"cancel",orderId})});
+   const j=await r.json();if(!r.ok)throw new Error(j.error||"Cancellation failed.");
+   await refresh();setMessage("Order cancelled. Reserved demo funds returned to your available balance.");
+  }catch(e){setMessage(e instanceof Error?e.message:"Cancellation failed.");}
+  finally{setBusy(false);}
  }
  const estimated=useMemo(()=>notional.toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2}),[notional]);
 
  return <section className="terminal-order-entry demo-order-entry">
-  <div className="terminal-order-head"><strong>Live demo trading</strong><span className="pill-demo"><Radio size={12}/> LIVE MARKET · VIRTUAL FUNDS</span></div>
+  <div className="terminal-order-head"><strong>Demo order ticket</strong><span className="pill-demo"><Radio size={12}/> PUBLIC MARKET · VIRTUAL FUNDS</span></div>
   <div className="demo-balance-strip">
    <div><small>Available USDT</small><strong>{balances?fmt(balances.USDT??0,2):loading?"Loading…":"—"}</strong></div>
    <div><small>Available {base}</small><strong>{balances?fmt(balances[base]??0,8):loading?"Loading…":"—"}</strong></div>
    <div><small>Market quote</small><strong>{marketPrice?"$"+fmt(marketPrice,4):"Waiting…"}</strong></div>
   </div>
   <div className="terminal-order-grid"><form className="terminal-order-form" onSubmit={submit}>
-   <div className="terminal-side-switch">
-    <button type="button" className={side==="buy"?"active buy":""} onClick={()=>setSide("buy")}>Buy / Long</button>
-    <button type="button" className={side==="sell"?"active sell":""} onClick={()=>setSide("sell")}>Sell</button>
-   </div>
-   <label className="terminal-order-field"><span>Execution</span><input value="Market · simulated fill" readOnly/><b>DEMO</b></label>
+   <div className="terminal-side-switch"><button type="button" className={side==="buy"?"active buy":""} onClick={()=>setSide("buy")}>Buy / Long</button><button type="button" className={side==="sell"?"active sell":""} onClick={()=>setSide("sell")}>Sell</button></div>
+   <label className="terminal-order-field"><span>Order type</span><select value={orderType} onChange={e=>setOrderType(e.target.value as "market"|"limit"|"stop")}><option value="market">Market</option><option value="limit">Limit</option><option value="stop">Stop trigger</option></select><b>DEMO</b></label>
+   {orderType!=="market"&&<label className="terminal-order-field"><span>{orderType==="limit"?"Limit price":"Stop price"}</span><input type="number" min="0.00000001" step="any" value={triggerPrice} onChange={e=>setTriggerPrice(e.target.value)} placeholder="USDT price" required/><b>USDT</b></label>}
    <label className="terminal-order-field"><span>Amount</span><input type="number" min="0.00000001" max="1000000" step="any" value={quantity} onChange={e=>setQuantity(e.target.value)} required/><b>{base}</b></label>
    <div className="demo-size-row">{pct.map(p=><button type="button" key={p} onClick={()=>setPercent(p)}>{p}%</button>)}</div>
    <div className="terminal-order-total"><span>Available to {side}</span><strong>{fmt(available,8)} {side==="buy"?"USDT":base}</strong></div>
-   <div className="terminal-order-total"><span>Estimated order value</span><strong>{marketPrice?"$"+estimated:"Waiting for live quote"}</strong></div>
-   <button type="submit" className={"terminal-order-submit "+side} disabled={!supported||!marketPrice||!snapshot||!Number.isFinite(qty)||qty<=0||qty>maxQuantity+1e-10||busy}>
-    {busy?"Matching demo order…":side==="buy"?"Buy / Open demo position":"Sell / Close demo position"}
-   </button>
+   <div className="terminal-order-total"><span>Estimated order value</span><strong>{executionPrice>0?"$"+estimated:"Waiting for price"}</strong></div>
+   <button type="submit" className={"terminal-order-submit "+side} disabled={!supported||!marketPrice||!snapshot||!Number.isFinite(qty)||qty<=0||qty>maxQuantity+1e-10||busy||(orderType!=="market"&&(!triggerPrice||executionPrice<=0))}>{busy?"Processing…":orderType==="market"?(side==="buy"?"Buy / Open demo position":"Sell / Close demo position"):"Place "+orderType+" "+side+" order"}</button>
    {!supported&&<p className="demo-hint">Choose a supported USDT spot market.</p>}
    {qty>maxQuantity&&maxQuantity>=0&&<p className="demo-hint">Amount exceeds available demo funds or asset balance.</p>}
    {message&&<p className="demo-feedback" role="status">{message}</p>}
-  </form><div className="terminal-order-notice demo-notice">
-   <ShieldCheck size={18}/><strong>Real-market simulation</strong>
-   <p>Live public market quotes drive simulated market fills. Your virtual balances, fills, trade history and mark-to-market positions are kept in your private demo account. No real funds are moved.</p>
-   <small><RefreshCw size={11}/> {lastSync?"Account synced "+new Date(lastSync).toLocaleTimeString():"Syncing demo account…"}</small>
-  </div></div>
+  </form><div className="terminal-order-notice demo-notice"><ShieldCheck size={18}/><strong>Real-market simulation</strong><p>Market orders fill at the current public reference. Limit and stop orders stay pending until the public reference reaches their trigger. Funds are reserved and returned on cancellation. No customer wallet or real funds are touched.</p><small><RefreshCw size={11}/> {lastSync?"Account synced "+new Date(lastSync).toLocaleTimeString():"Syncing demo account…"}</small></div></div>
+  <div className="demo-pending-orders"><div className="terminal-panel-head"><strong>Open orders · {openOrders.length}</strong><span className="terminal-orders-filter">DEMO</span></div>
+   {openOrders.length?openOrders.map(order=><div className="demo-activity-row" key={order.id}><strong>{order.symbol.replace("USDT","")}/USDT</strong><b className={order.side==="buy"?"market-up":"market-down"}>{order.side.toUpperCase()} · {order.order_type.toUpperCase()}</b><span>{fmt(order.quantity,8)}</span><span>$"+fmt(order.trigger_price,4)</span><button type="button" onClick={()=>void cancel(order.id)} disabled={busy} aria-label={"Cancel "+order.id}><XCircle size={15}/> Cancel</button></div>):<div className="orders-empty"><strong>No pending orders</strong><span>Your limit and stop orders will appear here.</span></div>}
+  </div>
  </section>;
 }
