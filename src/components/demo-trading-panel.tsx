@@ -20,6 +20,7 @@ export function DemoTradingPanel({symbol,marketPrice,marketPrices,onTrades,onOrd
  const [message,setMessage]=useState("");
  const [lastSync,setLastSync]=useState<number|null>(null);
  const refreshTask=useRef<Promise<void>|null>(null);
+ const refreshAgain=useRef(false);
  const supported=/^[A-Z0-9]{2,12}USDT$/.test(symbol),base=symbol.replace(/USDT$/,"");
  const balances=snapshot?.balances;
  const available=Number(balances?.[side==="buy"?"USDT":base]??0);
@@ -38,7 +39,7 @@ export function DemoTradingPanel({symbol,marketPrice,marketPrices,onTrades,onOrd
  const money=(value:number)=> (value<0?"-$":"$")+Math.abs(value).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 
  const refresh=useCallback(async()=>{
-  if(refreshTask.current) return refreshTask.current;
+  if(refreshTask.current) { refreshAgain.current=true; await refreshTask.current; if(refreshAgain.current){refreshAgain.current=false;await refresh();} return; }
   const task=(async()=>{
    try {
     const r=await fetch("/api/demo-trading",{cache:"no-store"});
