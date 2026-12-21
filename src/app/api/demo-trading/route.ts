@@ -66,8 +66,7 @@ export async function POST(request: NextRequest) {
     const symbol = typeof body.symbol === "string" ? body.symbol.toUpperCase() : "";
     if (!validSymbol.test(symbol)) return NextResponse.json({ error: "Choose a supported USDT spot market." }, { status: 400 });
     if (action === "process") {
-      const marketPrice = Number(body.marketPrice);
-      if (!Number.isFinite(marketPrice) || marketPrice <= 0) return NextResponse.json({ error: "A valid public market reference is required." }, { status: 400 });
+      const marketPrice = await publicPrice(symbol);
       const { data, error } = await supabase.rpc("process_demo_pending_orders", { p_symbol: symbol, p_market_price: marketPrice });
       if (error) return NextResponse.json({ error: "Pending demo orders could not be checked." }, { status: 400 });
       return NextResponse.json({ ...data, mode: "DEMO" });
