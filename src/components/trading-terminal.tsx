@@ -201,7 +201,7 @@ export function TradingTerminal() {
             <div className="live-trading-head"><div><i className="live-lock-dot"/> LIVE ACCOUNT</div><span className="live-locked-pill">EXECUTION LOCKED</span></div>
             <h3>Real-money trading track</h3>
             <p className="live-trading-summary">The live account is being developed alongside DEMO, using a separate real-money ledger and execution path. Demo funds and fills never appear in this account.</p>
-            <div className="live-control-state"><strong>Live balance: Not connected</strong><span>No real account balance is displayed until a verified funding and custody ledger is connected.</span></div>
+            <div className="live-control-state"><div><strong>Live account balance</strong><b>Not connected</b></div><div><strong>Live P&amp;L</strong><b>Not available</b></div><span>No real balance or P&amp;L is invented or copied from DEMO. Both will be populated from the separate verified live ledger once connected.</span></div>
             <div className="live-gates"><strong>Live release workstream</strong><ul><li>Dedicated customer cash and asset ledger with reconciliation.</li><li>Approved liquidity venue and authenticated order execution.</li><li>Deposit/withdrawal settlement, risk limits and audit trail.</li><li>Safaricom Daraja sandbox acceptance before payment activation.</li></ul></div>
             <p className="live-trading-foot">Live orders are disabled. This panel is a development status, not a live trading account or a promise that real-money execution is available.</p>
           </aside>
